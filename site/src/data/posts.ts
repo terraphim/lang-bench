@@ -56,7 +56,7 @@ export const POSTS = [
 		id: 'six',
 		title: 'Six languages, one bit-exact benchmark',
 		subtitle:
-			"We re-ran our Goose substrate benchmark with two new verified languages. On the benchmark's default seeds, every port matches the Rust crates bit for bit. Cleverlang, with its checks left on, runs at or below our Rust baseline on Linux.",
+			"We re-ran our Goose substrate benchmark with two new verified languages. On the benchmark's default seeds, every port matches the Rust crates bit for bit. Cleverlang, with its checks left on, runs below our Rust baseline on seven of the eight Linux workloads.",
 		url: post('six-languages-one-bit-exact-benchmark'),
 		date: '2026-12-04',
 		finding:

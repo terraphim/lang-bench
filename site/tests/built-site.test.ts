@@ -164,6 +164,10 @@ describe('built site', () => {
 			for (const chart of readFileSync(file, 'utf8').split('data-chart="').slice(1)) {
 				const session = chart.slice(0, chart.indexOf('"'));
 				const [min, max] = session.includes('macos') ? [0.1, 130] : [0.1, 30];
+				const lines = [...chart.matchAll(/style="--rust: ([\d.]+)%"/g)].map((match) => match[1]);
+				const rust = ((100 * Math.log(1 / min!)) / Math.log(max! / min!)).toFixed(2);
+				expect(lines.length).toBeGreaterThan(0);
+				expect({ file, session, lines }).toEqual({ file, session, lines: lines.map(() => rust) });
 				for (const row of chart.match(/<div class="lb-chart-row[\s\S]*?<\/div>/g) ?? []) {
 					const port = row.match(/data-chart-port="([^"]+)"/)![1]!;
 					const metric = row.match(/data-chart-metric="([^"]+)"/)![1]!;
