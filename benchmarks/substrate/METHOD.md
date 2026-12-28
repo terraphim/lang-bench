@@ -26,7 +26,7 @@ Every port runs the same three bench programs and prints CSV lines of `key,value
 
 ## Sinks and seeds
 
-Defaults: `WORD_SEED_MUL=2654435761`, `AC_HAY_SEED=7`, `BT_SEED=11400714819323198485` (`0x9e3779b97f4a7c15`), `RM_ITERS=100000`. The Rust reference and the Blood port parse these from the environment; the other ports use the default values (see the seed column in [README.md](README.md)).
+Defaults: `WORD_SEED_MUL=2654435761`, `AC_HAY_SEED=7`, `BT_SEED=11400714819323198485` (`0x9e3779b97f4a7c15`), `RM_ITERS=100000`. The Rust reference, the Blood port and the Rattle port parse these from the environment; the other ports use the default values (see the seed column in [README.md](README.md)).
 
 Rust reference sink values for the three seed sets used in verification:
 
@@ -41,10 +41,10 @@ These three rows were reproduced from the Rust reference in this repository whil
 ## Session protocol
 
 - One process per language run; each round runs every selected language once in a shuffled order drawn from the recorded shuffle seed.
-- On Linux the harness pins every run to one core with `taskset -c N` (CPU 10 in the published sessions). It refuses `--pin-cpu` on platforms without taskset.
-- The harness records the one-minute load average before and after each run. With `--load-gate` set, a round does not start above the gate; the published Linux sessions used a gate of 4.
+- On Linux the harness pins every run to one core with `taskset -c N` ([ENVIRONMENT.md](ENVIRONMENT.md) names the core of each session). It refuses `--pin-cpu` on platforms without taskset.
+- The harness records the one-minute load average before and after each run. With `--load-gate` set, a round does not start above the gate. The sessions of the first posts used a gate of 4. The Rattle sessions and the sessions with other seeds used none, because they ran on a core that the host keeps free.
 - The harness stops the whole session and writes no file if any sink differs from the Rust reference. When multiple languages are selected, they share the same child environment, so an alternate seed assignment is only valid for ports that honour those seeds.
-- The harness runs no warm-up and adds no repeats beyond the rounds. Individual ports differ: Rust and Blood have no untimed warm-up scan; V and Strata perform one untimed Aho-Corasick scan before the timed scans; Osprey likewise scans once before timing.
+- The harness runs no warm-up and adds no repeats beyond the rounds. Individual ports differ: Rust, Blood and Rattle have no untimed warm-up scan; V and Strata perform one untimed Aho-Corasick scan before the timed scans; Osprey likewise scans once before timing.
 
 ## Ratio definition
 
@@ -63,7 +63,7 @@ For a session and a metric, the ratio of a language is its **median runtime divi
 - **Osprey:** Aho-Corasick states, buffers and the clock live behind a C bridge (`bridge.c`, 171 lines), including the 128-bit multiply; the tree and automaton logic run in Osprey. Fixed default seeds; one untimed scan; `verify` replays the files in `testdata/`.
 - **Cleverlang:** seed constants are compile time values in `bench.clvr`. `Cleverlang` is the binary built from the compiler's generated C with `clang -O3 -march=native`; `Cleverlang-O2` is the compiler's default C build (`cc -O2`). Overflow and bounds checks stay on in both.
 - **Strata:** 0.5.8 ships for macOS arm64 only, so its rows exist only in the loaded Mac session. The faithful port calls `strata_enter`/`strata_leave` on every function entry and exit, which dominates its hashing rows (about 85x Rust); `Strata-inlined` narrows the hash code and lands near 10x to 13x. Seeds are CLI options `--word-mul`, `--hay-seed`, `--bt-seed`; there is no removal-count option. One untimed scan.
-- **Rattle:** no timing yet. A port of these four workloads exists since 28 December 2026 and is not in this repository. Nothing here is a Rattle port or measurement.
+- **Rattle:** follows the design of the Blood port: one reused match buffer, flat key buffers and a B+ tree with fanout 64. `Rattle` is the build with memory safety proofs and `Rattle-unproved` is the same source without them. No foreign code. The proofs do not cover the correctness of the results. No untimed scan.
 
 ## Limits of the evidence
 

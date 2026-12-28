@@ -31,7 +31,7 @@ export const SIDEBAR_PAGES: readonly Page[] = [
 	{
 		label: 'Rattle',
 		path: '/compared/rattle/',
-		description: 'Rattle and Goose compared on design. Rattle is not benchmarked.',
+		description: 'Rattle and Goose compared on design.',
 		group: 'Compared',
 	},
 	{

@@ -183,9 +183,10 @@ describe('pages', () => {
 		}
 	});
 
-	test('the Rattle page says that nothing was benchmarked, and shows no speed', () => {
+	test('the Rattle design page shows no speed, and links to the timings', () => {
 		const shown = text(main(page('/compared/rattle/')));
-		expect(shown).toContain('Not benchmarked yet. We built the Rattle compiler on 25 December 2026. Since 28 December 2026 we also have a Rattle port of the four workloads. We have not published a timing of it yet.');
+		expect(shown).toContain('This page compares the design only.');
+		expect(main(page('/compared/rattle/'))).toContain('href="/languages/rattle/"');
 		expect(shown).not.toMatch(/\d+(\.\d+)?x\b/);
 		expect(shown).not.toMatch(/\d\s?(ns|µs|ms|seconds|minutes|hours)\b/);
 		expect(shown).not.toMatch(/\b(fast|faster|slow|slower)\b/i);
@@ -255,7 +256,7 @@ describe('environment page', () => {
 			[...row[0].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) => text(cell[1]!)),
 		);
 		const expected = documentVersions().sort((a, b) => a[0]!.localeCompare(b[0]!, 'en-GB'));
-		expect(expected.length).toBe(7);
+		expect(expected.length).toBe(8);
 		expect(rows).toEqual(expected);
 	});
 
@@ -276,7 +277,7 @@ describe('data endpoint', () => {
 		expect(served).toEqual(data());
 		const cells = served.sessions.flatMap((session) => session.rows.flatMap((row) => row.cells));
 		const benched = cells.filter((cell) => cell.benched);
-		expect(benched.length).toBe(40);
+		expect(benched.length).toBe(56);
 		for (const cell of benched) expect(Object.keys(cell).sort()).toEqual(['benched', 'port']);
 	});
 });
@@ -410,9 +411,20 @@ describe('links to the repository', () => {
 		expect(checked).toBeGreaterThanOrEqual(12);
 	});
 
-	test('every raw session has a run log, except the one from the Mac', () => {
+	test('every raw session has a run log, except the Mac and the files that hold their own order and load', () => {
 		const without = data().sessions.filter((session) => rawFiles(session.id).length !== 2);
-		expect(without.map((session) => session.id)).toEqual(['interleave-macos-loaded']);
+		const selfContained = without.filter((session) => {
+			const raw = JSON.parse(readFileSync(join(REPO, RAW, `${session.id}.json`), 'utf8'));
+			return (
+				raw.schema_version === 1 &&
+				raw.config.shuffle_seed > 0 &&
+				raw.rows.every((row: { load1: unknown }) => typeof row.load1 === 'number')
+			);
+		});
+		expect(selfContained.length).toBe(4);
+		expect(without.filter((session) => !selfContained.includes(session)).map((session) => session.id)).toEqual([
+			'interleave-macos-loaded',
+		]);
 	});
 
 	test('every post links to its code and raw data above the text, and to its commands', () => {
@@ -434,6 +446,7 @@ describe('links to the repository', () => {
 	test('each post links to the sessions that it reports', () => {
 		// Written from the text of the posts, not from POST_SOURCES.
 		const reported: Record<string, string[]> = {
+			timed: ['interleave-rattle-session1', 'interleave-rattle-session2', 'interleave-seeds-a', 'interleave-seeds-b'],
 			ports: [],
 			subrosa: [],
 			blood: ['interleave-blood-session1', 'interleave-blood-session2'],

@@ -16,6 +16,8 @@ Coding agents ported `ignore` 0.4.26 and `fff-search` 0.11.0 from Rust to Goose,
 | `results/shared-rows.tsv` | Rows that each port passes and skips |
 | `results/planted-faults.tsv` | What happens when an old mistake is put back |
 | `results/new-inputs-goose.tsv` | All 10,000 cases of the Goose program against the original |
+| `results/speed-one-core.json`, `results/speed-two-cores.json` | 31 timed rounds of the search programs, on one core and on two |
+| `speed/` | The timing script, and the script that writes the small folder |
 | `results/agent-work.tsv` | Changes, lines, review findings and tokens for each port |
 
 ## Repeat the original side
@@ -55,6 +57,15 @@ python3 new-inputs/compare_programs.py --reference ORIGINAL --port PORT \
 ```
 
 The work folder must not be inside a Git repository.
+
+## The timing
+
+`speed/speed.py` runs every program once in each round, in a shuffled order. It stops when the output of a port differs from the output of the original. It reads the commands from a JSON file with the keys `scratch`, `programs`, `trees` and `queries`.
+
+- **small:** 400 files, 0.8 MB, written by `speed/make_small.py`.
+- **large:** the 4,961 files of the Goose repository at commit `3fcfb2f`, 25 MB.
+- **ripgrep 14.1.0:** it prints every matching line and does not rank files, so the script does not compare its output.
+- **Host:** the machine of the other Linux sessions, on the cores that it keeps free for benchmarks.
 
 ## How we made the results
 

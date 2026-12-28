@@ -29,6 +29,23 @@ The Goose B+ tree is **benched**, because it stops with an error on another seed
 
 Goose C tier packed scan (`ac_packed_ns`, no match materialisation): 42.76 ms in session 1 (0.93x of Rust AC scan) and 42.83 ms in session 2 (0.93x).
 
+## Published table: Rattle
+
+From the two Rattle sessions. Cell values are the ratio, session 1 / session 2. The Rust median is from session 1.
+
+| Workload | Rust median (ms) | Rattle | Rattle-unproved | Blood |
+|---|---|---|---|---|
+| AC build | 0.42 | 1.36 / 1.36 | 1.33 / 1.39 | 1.12 / 1.19 |
+| AC scan | 47.24 | 0.87 / 0.87 | 0.87 / 0.87 | 0.81 / 0.81 |
+| aHash | 2.51 | 0.89 / 0.88 | 0.89 / 0.86 | 0.79 / 0.78 |
+| FxHash | 2.34 | 0.95 / 0.95 | 0.94 / 0.92 | 0.92 / 0.90 |
+| Map insert | 22.76 | 0.71 / 0.70 | 0.71 / 0.70 | 0.79 / 0.78 |
+| Map get | 16.36 | 0.85 / 0.82 | 0.85 / 0.83 | 0.90 / 0.88 |
+| Map remove | 8.69 | 0.87 / 0.86 | 0.87 / 0.86 | 0.95 / 0.93 |
+| Ordered walk | 0.43 | 0.37 / 0.37 | 0.38 / 0.36 | 0.21 / 0.19 |
+
+The same sessions hold Goose and Goose-pure.
+
 ## Sink verification
 
 | Seed set | `ac_hits` | `hash_sink` (aHash : FxHash) | `bt_sink` (hit : removed : sum) |
@@ -39,6 +56,8 @@ Goose C tier packed scan (`ac_packed_ns`, no match materialisation): 42.76 ms in
 
 Every round of the timing sessions checked the default sinks against Rust; no mismatch was recorded. The three rows above were reproduced from the Rust reference and the Blood port from the private working copy (Blood was checked on the default and A sets through the harness, and the Rust reference on default, A and B).
 
+The sessions `interleave-seeds-a` and `interleave-seeds-b` record sets A and B for Rust, Blood and both Rattle builds. Every output matched in every round.
+
 ## Session records
 
 | Raw file | Session | Languages | Rounds | load1 range | SHA-256 of content |
@@ -47,9 +66,13 @@ Every round of the timing sessions checked the default sinks against Rust; no mi
 | `raw/interleave-blood-session2.json` | Blood, Linux, session 2 | Rust, Blood, Goose, Goose-pure | 11 | 1.38 to 1.56 | `714b199af359dce4138675798225aa4d1aaf949f142b0f542a9a49704a2e493e` |
 | `raw/interleave-linux-session1.json` | Six languages, Linux, session 1 | Rust, Goose, Goose-pure, V, Osprey, Cleverlang, Cleverlang-O2 | 11 | 3.16 to 3.30 | `8a67733fe6d740a514d204bfb7d85441fdfe3c897bc7621d9ae62e3a7e9c9c33` |
 | `raw/interleave-linux-session2.json` | Six languages, Linux, session 2 | Rust, Goose, Goose-pure, V, Osprey, Cleverlang, Cleverlang-O2 | 11 | 3.67 to 4.00 | `af27657a1c8bba613a241598d43697e734a85d046b62a07cff07e03b47a630b0` |
+| `raw/interleave-rattle-session1.json` | Rattle, Linux, session 1 | Rust, Blood, Goose, Goose-pure, Rattle, Rattle-unproved | 31 | 3.91 to 4.55 | `7eb11ce1306ce06e3770bd31005cb112b798e5521cefeaf7206e4cf309ae44f8` |
+| `raw/interleave-rattle-session2.json` | Rattle, Linux, session 2 | Rust, Blood, Goose, Goose-pure, Rattle, Rattle-unproved | 11 | 4.46 to 4.51 | `1d7ef83e2885161c9ea3097860efa5e0c958f0f8a0c4d613885b6c5c2ff64b3b` |
+| `raw/interleave-seeds-a.json` | Seed set A, Linux | Rust, Blood, Rattle, Rattle-unproved | 11 | 4.10 to 4.17 | `edff21eda1646be3b83b305f4c9d308f4708cc7441fe2be675b1bc4eef5e13ae` |
+| `raw/interleave-seeds-b.json` | Seed set B, Linux | Rust, Blood, Rattle, Rattle-unproved | 11 | 4.08 to 4.17 | `f9c69a1bead0d6a4ab59469b9b4412c7b6a32e97ae9a79305ded4fa2b633ee31` |
 | `raw/interleave-macos-loaded.json` | Loaded Mac, indicative only | Rust, Goose, Goose-pure, V, Osprey, Cleverlang, Strata, Strata-inlined | 7 | 32.01 to 44.85 | `91e703776f612d5b509fc05e69f9f4552522308461fe9abd1c7f79d45c0862aa` |
 
-The companion `raw/run-*.log` files are the original run logs for the same sessions. The macOS session ran under heavy load and is not comparable numerically with the Linux sessions; it is kept because Strata 0.5.8 ships for macOS arm64 only.
+The companion `raw/run-*.log` files are the original run logs of the first four Linux sessions. The four newer files need no log, because the harness writes the configuration, the order and the load into the JSON file. The macOS session ran under heavy load and is not comparable numerically with the Linux sessions; it is kept because Strata 0.5.8 ships for macOS arm64 only.
 
 ## Generated session tables
 
@@ -140,7 +163,69 @@ Packed scan (ac_packed_ns): Goose 43.42 ms, 0.93x of Rust AC scan; Goose-pure 88
 
 Packed scan (ac_packed_ns): Goose 63.01 ms, 1.30x of Rust AC scan; Goose-pure 83.32 ms, 1.73x of Rust AC scan.
 
+### interleave-rattle-session1.json
 
+31 rounds; languages: Rust, Blood, Goose, Goose-pure, Rattle, Rattle-unproved; load1 3.91 to 4.55.
+
+| Metric | Rust ms | Blood | Goose | Goose-pure | Rattle | Rattle-unproved |
+|---|---|---|---|---|---|---|
+| AC build (ac_build_ns) | 0.42 | 0.47 (1.12x) | 8.54 (20.21x) | 8.53 (20.18x) | 0.57 (1.36x) | 0.56 (1.33x) |
+| AC scan (ac_scan_ns) | 47.24 | 38.32 (0.81x) | 80.06 (1.69x) | 82.70 (1.75x) | 41.11 (0.87x) | 41.22 (0.87x) |
+| aHash (ahash_ns) | 2.51 | 1.99 (0.79x) | 2.13 (0.85x) | 5.06 (2.02x) | 2.24 (0.89x) | 2.23 (0.89x) |
+| FxHash (fxhash_ns) | 2.34 | 2.17 (0.92x) | 1.58 (0.67x) | 4.55 (1.94x) | 2.24 (0.95x) | 2.20 (0.94x) |
+| Map insert (bt_insert_ns) | 22.76 | 17.97 (0.79x) | 16.76 (0.74x) | 16.74 (0.74x) | 16.13 (0.71x) | 16.07 (0.71x) |
+| Map get (bt_get_ns) | 16.36 | 14.79 (0.90x) | 14.86 (0.91x) | 14.90 (0.91x) | 13.84 (0.85x) | 13.86 (0.85x) |
+| Map remove (bt_remove_ns) | 8.69 | 8.24 (0.95x) | 7.52 (0.87x) | 7.52 (0.87x) | 7.55 (0.87x) | 7.54 (0.87x) |
+| Ordered walk (bt_iter_ns) | 0.43 | 0.09 (0.21x) | 0.12 (0.29x) | 0.13 (0.29x) | 0.16 (0.37x) | 0.16 (0.38x) |
+
+Packed scan (ac_packed_ns): Goose 43.20 ms, 0.91x of Rust AC scan; Goose-pure 82.70 ms, 1.75x of Rust AC scan.
+
+### interleave-rattle-session2.json
+
+11 rounds; languages: Rust, Blood, Goose, Goose-pure, Rattle, Rattle-unproved; load1 4.46 to 4.51.
+
+| Metric | Rust ms | Blood | Goose | Goose-pure | Rattle | Rattle-unproved |
+|---|---|---|---|---|---|---|
+| AC build (ac_build_ns) | 0.42 | 0.49 (1.19x) | 8.56 (20.55x) | 8.65 (20.78x) | 0.57 (1.36x) | 0.58 (1.39x) |
+| AC scan (ac_scan_ns) | 47.12 | 38.32 (0.81x) | 79.87 (1.69x) | 82.81 (1.76x) | 41.21 (0.87x) | 41.15 (0.87x) |
+| aHash (ahash_ns) | 2.57 | 2.00 (0.78x) | 2.14 (0.84x) | 5.04 (1.97x) | 2.26 (0.88x) | 2.21 (0.86x) |
+| FxHash (fxhash_ns) | 2.40 | 2.16 (0.90x) | 1.62 (0.68x) | 4.56 (1.90x) | 2.27 (0.95x) | 2.20 (0.92x) |
+| Map insert (bt_insert_ns) | 23.05 | 18.00 (0.78x) | 16.80 (0.73x) | 16.62 (0.72x) | 16.06 (0.70x) | 16.10 (0.70x) |
+| Map get (bt_get_ns) | 16.81 | 14.78 (0.88x) | 15.01 (0.89x) | 14.81 (0.88x) | 13.86 (0.82x) | 13.90 (0.83x) |
+| Map remove (bt_remove_ns) | 8.79 | 8.22 (0.93x) | 7.61 (0.87x) | 7.50 (0.85x) | 7.56 (0.86x) | 7.60 (0.86x) |
+| Ordered walk (bt_iter_ns) | 0.46 | 0.09 (0.19x) | 0.13 (0.29x) | 0.12 (0.27x) | 0.17 (0.37x) | 0.16 (0.36x) |
+
+Packed scan (ac_packed_ns): Goose 43.05 ms, 0.91x of Rust AC scan; Goose-pure 82.81 ms, 1.76x of Rust AC scan.
+
+### interleave-seeds-a.json
+
+11 rounds; languages: Rust, Blood, Rattle, Rattle-unproved; load1 4.10 to 4.17.
+
+| Metric | Rust ms | Blood | Rattle | Rattle-unproved |
+|---|---|---|---|---|
+| AC build (ac_build_ns) | 0.41 | 0.46 (1.12x) | 0.54 (1.32x) | 0.54 (1.32x) |
+| AC scan (ac_scan_ns) | 46.80 | 37.93 (0.81x) | 40.98 (0.88x) | 41.02 (0.88x) |
+| aHash (ahash_ns) | 2.75 | 2.01 (0.73x) | 2.26 (0.82x) | 2.27 (0.82x) |
+| FxHash (fxhash_ns) | 2.60 | 2.22 (0.85x) | 2.26 (0.87x) | 2.23 (0.86x) |
+| Map insert (bt_insert_ns) | 23.15 | 18.10 (0.78x) | 16.08 (0.69x) | 16.08 (0.69x) |
+| Map get (bt_get_ns) | 16.59 | 14.76 (0.89x) | 13.81 (0.83x) | 13.86 (0.84x) |
+| Map remove (bt_remove_ns) | 6.20 | 5.87 (0.95x) | 5.26 (0.85x) | 5.32 (0.86x) |
+| Ordered walk (bt_iter_ns) | 0.47 | 0.10 (0.21x) | 0.18 (0.39x) | 0.17 (0.37x) |
+
+### interleave-seeds-b.json
+
+11 rounds; languages: Rust, Blood, Rattle, Rattle-unproved; load1 4.08 to 4.17.
+
+| Metric | Rust ms | Blood | Rattle | Rattle-unproved |
+|---|---|---|---|---|
+| AC build (ac_build_ns) | 0.40 | 0.46 (1.16x) | 0.53 (1.33x) | 0.54 (1.35x) |
+| AC scan (ac_scan_ns) | 46.42 | 37.70 (0.81x) | 40.46 (0.87x) | 40.53 (0.87x) |
+| aHash (ahash_ns) | 2.68 | 2.01 (0.75x) | 2.25 (0.84x) | 2.23 (0.83x) |
+| FxHash (fxhash_ns) | 2.52 | 2.18 (0.87x) | 2.24 (0.89x) | 2.25 (0.89x) |
+| Map insert (bt_insert_ns) | 23.11 | 18.15 (0.79x) | 16.09 (0.70x) | 16.06 (0.69x) |
+| Map get (bt_get_ns) | 16.65 | 14.70 (0.88x) | 13.79 (0.83x) | 13.74 (0.82x) |
+| Map remove (bt_remove_ns) | 4.44 | 4.18 (0.94x) | 3.81 (0.86x) | 3.76 (0.85x) |
+| Ordered walk (bt_iter_ns) | 0.48 | 0.10 (0.21x) | 0.18 (0.37x) | 0.17 (0.35x) |
 
 ## Caveats that belong with these numbers
 
@@ -148,4 +233,4 @@ Packed scan (ac_packed_ns): Goose 63.01 ms, 1.30x of Rust AC scan; Goose-pure 83
 - Ratios compare a tuned single-purpose port with Rust crate calls made the way an application would call them. Several rows, including Blood's match buffer reuse and its own B+ tree, differ from the Rust reference in implementation strategy.
 - Goose C tier differs from Goose-pure only in Aho-Corasick scanning and hashing; the B+ tree binary is shared. Goose ports were timed on the default seeds only; the Goose B+ tree is known to fail under one alternate seed (article addendum, 26 December 2026).
 - Osprey depends on a C bridge; Strata exists only on macOS arm64; Cleverlang's two rows differ only in the C compiler flags applied to the compiler's generated C.
-- Rattle was not benchmarked and has no column here.
+- Rattle ran on x86-64 Linux only. Its proofs cover memory safety, not the correctness of the results.

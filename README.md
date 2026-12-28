@@ -11,13 +11,13 @@ The first suite measures four **building blocks of a search tool**: Aho-Corasick
 | Path | Content |
 |---|---|
 | `benchmarks/substrate/reference/rust/` | The Rust reference that defines the expected output |
-| `benchmarks/substrate/ports/` | Source of the Blood, Cleverlang, Goose, Osprey, Strata and V ports, each with a build note |
+| `benchmarks/substrate/ports/` | Source of the Blood, Cleverlang, Goose, Osprey, Rattle, Strata and V ports, each with a build note |
 | `benchmarks/substrate/harness/` | The timing harness, its schema and its tests. Python standard library only |
-| `benchmarks/substrate/results/` | Five recorded sessions, their run logs and the script that makes the tables |
+| `benchmarks/substrate/results/` | Nine recorded sessions, their run logs and the script that makes the tables |
 | `benchmarks/substrate/METHOD.md` | Workloads, output checks, ratio definition and port differences |
 | `benchmarks/substrate/ENVIRONMENT.md` | Tool versions and build commands |
 | `benchmarks/substrate/testdata/`, `benchmarks/substrate/corpus/` | Test vectors from the real Rust crates, and the program that writes them |
-| `benchmarks/search-ports/` | Shared rows, new inputs and results for the ports of the search libraries |
+| `benchmarks/search-ports/` | Shared rows, new inputs, timings and results for the ports of the search libraries |
 | `benchmarks/subrosa/` | Scripts and raw results of the Subrosa, mbx and Cargo post |
 | `benchmarks/antt-probe/` | The probes of the Rattle proof checker, and their logs |
 | `site/` | The Astro site. It builds its tables from the raw files |
@@ -27,7 +27,6 @@ The first suite measures four **building blocks of a search tool**: Aho-Corasick
 
 ## What is not here
 
-- **A Rattle port of these four workloads.** We compared its design and probed its proof checker. We built the Rattle compiler on 25 December 2026, after the two posts about it. The port exists since 28 December 2026 and is not in this repository. We have no timing yet.
 - **The source of the search ports.** `benchmarks/search-ports/` has the rows and the results. It can run the original crates, not the ports.
 - **Compilers and binaries.** Install the compilers from their own projects.
 - **The private workspace** behind three figures of the Subrosa post: 156 tests, 66 reused and 112 reused.

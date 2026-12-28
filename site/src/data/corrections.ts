@@ -22,10 +22,10 @@ export const CORRECTIONS: readonly Correction[] = [
 		date: '2026-12-28',
 		post: 'blood',
 		alsoIn: ['rattle'],
-		notice: 'We have built the Rattle compiler since this post. We still have no timing for Rattle.',
+		notice: 'We have built the Rattle compiler and timed a Rattle port since this post.',
 		said: 'Rattle: not built and not benchmarked. Its documented Bazel bootstrap takes 4 to 6 hours.',
 		actual:
-			'That was so when we published. We built the compiler on 25 December 2026, in 1 hour and 56 minutes on a machine with 20 threads. The long bootstrap was a poor reason to leave Rattle out. Since 28 December 2026 we also have a Rattle port of the four workloads. We have not published a timing of it yet.',
+			'That was so when we published. We built the compiler on 25 December 2026, in 1 hour and 56 minutes on a machine with 20 threads. The long bootstrap was a poor reason to leave Rattle out. Since 28 December 2026 we also have a Rattle port of the four workloads, and its timings. The post "Rattle, timed" has them.',
 		changed: 'A notice at the top of both posts gives the new state. The text of the posts is not changed.',
 	},
 	{

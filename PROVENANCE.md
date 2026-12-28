@@ -15,6 +15,7 @@ The first version of this repository was made on 28 December 2026 from a private
 | Goose ports and libraries | Written for this project | None in the code. In the package tests we changed comments, and two of them now exit with 1 after a failure |
 | Osprey port, C bridge and Lean proof | Written for this project | None in the code. We changed the paths in the proof README |
 | Strata port | Written for this project | None in the code |
+| Rattle port | Written for this project by a coding agent on 28 December 2026 | None in the code. The README replaces the notes of the agent |
 | Test vectors, `testdata/` | Written by `corpus/` with the real Rust crates | None. We did not keep the program that wrote `fuzz_btree_nodel.tsv` |
 | Test vector program, `corpus/` | Written for this project. `ac_tests.rs` is a copy of the test tables of the aho-corasick crate | Removed the parts that do not belong to these ports |
 | Subrosa scripts, `benchmarks/subrosa/` | Written for this project | Merged and cleaned. The folder README names the changes |
@@ -22,9 +23,10 @@ The first version of this repository was made on 28 December 2026 from a private
 | AnTT probes, `benchmarks/antt-probe/` | Written for this project | One script replaces two. In the logs we replaced the work folder with `<probe>` |
 | Shared search rows, `benchmarks/search-ports/rows/` | Written for this project from the tests of `ignore` 0.4.26 and `fff-search` 0.11.0 | None in the rows. We changed paths in `FORMAT.md` |
 | Search reference, `benchmarks/search-ports/reference/` | Written for this project | Moved to its own package. We added the option `--file` |
-| Search results | Recorded on 28 December 2026 | Written as tables from our private logs |
-| Harness | Written for this repository | It replaces the two scripts that recorded the published sessions |
-| Raw session files | Recorded by those two scripts in December 2026 | Renamed. The content is byte for byte the recorded content |
+| Search results | Recorded on 28 December 2026 | Written as tables from our private logs. The two `speed-*.json` files are as recorded |
+| Harness | Written for this repository | It replaces the two scripts that recorded the first five sessions |
+| Raw session files of Rattle and of the other seeds | Recorded by the harness on 28 December 2026 | Renamed. The content is as recorded |
+| The other raw session files | Recorded by those two scripts in December 2026 | Renamed. The content is byte for byte the recorded content |
 
 The ports follow the behaviour of these Rust crates: aho-corasick 1.1.3, ahash 0.8.12 and rustc-hash 2.1.3. [THIRD_PARTY.md](THIRD_PARTY.md) lists their licences.
 
@@ -49,18 +51,19 @@ Later that day we worked from a fresh clone of the public repository, on macOS a
 On Linux x86-64 we ran these from the files in this repository:
 
 - **AnTT probes.** All 18 gave the recorded result.
+- **Rattle port.** We built it again from its source. Both executables were equal, byte for byte, to the ones that we timed. All vector files passed.
 - **Subrosa.** The probe, the habits test and one ripgrep round. The test counts and the one false pass are the same as in the post. One habit differs: the localhost socket test ran again in one run of the first record and was reused in ours.
 
 ## Not checked
 
-- We have not recorded a new Linux timing session from a fresh clone of this repository. The published timings come from the sessions of December 2026.
+- We have not recorded a Linux timing session from a fresh clone of this repository. The Rattle sessions used the harness and the ports of this repository, on a private copy.
 - We have not run the `verify` modes of the V and Osprey ports with the published test vectors.
-- Every published raw file covers the default seeds only.
+- Only Blood and Rattle have raw files with other seeds. The files of all other ports cover the default seeds only.
 - We did not build the Blood, Cleverlang and V ports again on 28 December 2026.
 
 ## File hashes
 
-SHA-256 of each source and raw file. Paths that begin with `subrosa/` or `antt-probe/` start at `benchmarks/`. All other paths start at `benchmarks/substrate/`.
+SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-probe/` or `search-ports/` start at `benchmarks/`. All other paths start at `benchmarks/substrate/`.
 
 | Path | SHA-256 |
 |---|---|
@@ -143,7 +146,7 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/` or `antt-p
 | `antt-probe/projects/p6/src/Lib.antt` | `9f96f5522ad7c8b7ac62faa1f97d38ca8c75ff1db138769ee0cdd459ec3ec21c` |
 | `antt-probe/results/2026-12-18-run1.log` | `02883c046d880b2cecc87e04301b27c48ab947f46530456c4b4af8c57dda9780` |
 | `antt-probe/results/2026-12-18-run2.log` | `c2b5dea829f55bddefc38eedfa0066822c94fc3b5a3c074a83f927babecd71f9` |
-| `antt-probe/run.sh` | `0cb9d79bbbe48caa2c7500487949f7d171966299dc0e653e25dc651f5d1d1d9d` |
+| `antt-probe/run.sh` | `6366bff02cb5a3877a0dad6fdc16fc5e8ed064f7e9abf5a92251bbe93c8b659c` |
 | `subrosa/common.sh` | `25d7c030de628d5e299ecf0c5cad7ed95d88e1e3851359529d900da8796168d4` |
 | `subrosa/habits.sh` | `89c4386b62e5f8b1ac172b1b102c9aacb729d7844a5507314d89b6b5ff722423` |
 | `subrosa/habits/Cargo.toml` | `50c8f95d28e27609d5583585ac5eb4339ea59fe7a4fde8822d23852746beb167` |
@@ -184,3 +187,41 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/` or `antt-p
 | `testdata/fuzz_btree_nodel.tsv` | `14fb694f9f81c9d07845bd4485bfec92f9032322f716c2cf8f0bf9614fbed66a` |
 | `testdata/hash_vectors.tsv` | `1e80b273bb8d1d9cfdd279e9972eaae5424538ba92788a4fab42bc548b6cdaea` |
 | `testdata/regex_corpus.txt` | `35d6878341b51ffdb3869adeb8d8fb3f02df57286af57880bbcd9980a47e56e9` |
+| `ports/rattle/BUILD.bazel` | `73188fd8d504dfb61486c622c442dd948874183cac43934a89f372a89fc99367` |
+| `ports/rattle/MODULE.bazel` | `4555e9063a47da2cecd5528ab38865a8de887edf2169b848a806cdfaeb4cd31b` |
+| `ports/rattle/MODULE.bazel.lock` | `d27c0baad0207070a6e24a86d7eca7ea514d02cc7938c37bd2981ca037b10665` |
+| `ports/rattle/ac/BUILD.bazel` | `42616ca429d6749ebc8a06f8fdb36e4bbc130a87815df0974a7232ba34970b0c` |
+| `ports/rattle/ac/src/lib.rs` | `de72234e04bd1f8d2ace4782a4c755c0eb4c0572f98a1e64bfe31c26f55e55ee` |
+| `ports/rattle/btree/BUILD.bazel` | `54323b87caf87918ca3f975c24599ede4f3496f814c083aff857e452767aa626` |
+| `ports/rattle/btree/src/lib.rs` | `0960bc3c4a47753385e06891e03c3cbce13e5d557b063c900731b56780a49fb1` |
+| `ports/rattle/hash/BUILD.bazel` | `f0ec985324ddc5792a59279659af4e6c388b3cc1a56621ea1fd1b667511967ad` |
+| `ports/rattle/hash/src/lib.rs` | `9cf8c9aec3afff508669594c2bfc21dba9429ae42dbd7e7fb5ce6a8a55a6710a` |
+| `ports/rattle/lcg/BUILD.bazel` | `25ac77ddfe9b5179aadb1a5b0278ce437c81f8aaf66dc60e453e29841eb6a9d4` |
+| `ports/rattle/lcg/src/lib.rs` | `e8d323fd491ba393d2214d8c9ecff4d48bb5cc667ce260dc20abbde76b882c81` |
+| `ports/rattle/src/main.rs` | `61ece122616c8785617114800b79c5a381233e6cf8d24373675792ba696c9598` |
+| `results/raw/interleave-rattle-session1.json` | `7eb11ce1306ce06e3770bd31005cb112b798e5521cefeaf7206e4cf309ae44f8` |
+| `results/raw/interleave-rattle-session2.json` | `1d7ef83e2885161c9ea3097860efa5e0c958f0f8a0c4d613885b6c5c2ff64b3b` |
+| `results/raw/interleave-seeds-a.json` | `edff21eda1646be3b83b305f4c9d308f4708cc7441fe2be675b1bc4eef5e13ae` |
+| `results/raw/interleave-seeds-b.json` | `f9c69a1bead0d6a4ab59469b9b4412c7b6a32e97ae9a79305ded4fa2b633ee31` |
+| `search-ports/new-inputs/compare_programs.py` | `2c03060f7f47152c936a4dc953f5d2eb610cdf6ec5c7e0844f5b9c3e6117d5c9` |
+| `search-ports/new-inputs/fff_score_twin.tsv` | `ed51530809426a712882690675130d342b5f45d2649e6ab6be9ac638ead50e5f` |
+| `search-ports/new-inputs/score-pairs.tsv` | `2b6712b36b300d0b2a5088e23ecf956f03f41ae69edc0a1aff2a7b946ae7b0a1` |
+| `search-ports/reference/Cargo.lock` | `1e584b066d24b9c3513ce7772e4fb591e6f3e962ba54db3eebeb6f0736292a6d` |
+| `search-ports/reference/Cargo.toml` | `34c8d58b01a1c17101a113290bcfd78c5229fbc015748a1435b6ef015ccbaf4e` |
+| `search-ports/reference/src/main.rs` | `c1f8406cd4df40248d7a89c623e1282af0b941a1b96f408d163c6ee5919e90e5` |
+| `search-ports/results/agent-work.tsv` | `215851a003a082afedbd61bc735c96a36f81d1eaa945c38b30e1e884a2641a7d` |
+| `search-ports/results/new-inputs-goose.tsv` | `be3b7972075b837fc16f8d859a22539b0ec7d46fda53a102bf458b46eb143d07` |
+| `search-ports/results/planted-faults.tsv` | `03b59806682dc56334b72521fbf591d2821e4173f15e9b8351379d606f0aadd1` |
+| `search-ports/results/shared-rows.tsv` | `d5c31df5b9ebb0079f723b9c3a12a9158447b4c25eb97b7bc3a5a1779e3f0de5` |
+| `search-ports/results/speed-one-core.json` | `2f4b4d277519121fa5087bf606675d0fe1d9c1d1baf28cf58ff8a0bc3bdabd6b` |
+| `search-ports/results/speed-two-cores.json` | `42e9eec47d33e93bf4233613241d212d819cdbf9cfae5b897571891f1abffe04` |
+| `search-ports/rows/fff_grep_twin.tsv` | `69f6d79c90dc995302dbe7b325b233a6ee467e92aad267b6af7d39c2d4003dd9` |
+| `search-ports/rows/fff_path_twin.tsv` | `f4624473c8bbeefe6bf0e0c5877eb1703388834177930b83e5c7a34b60cb31f4` |
+| `search-ports/rows/fff_score_twin.tsv` | `49fc07154a595600c44ecd372e9a7e7c6ba7910daa66b5b50b1297573fd716fa` |
+| `search-ports/rows/fixtures/matched_path_or_any_parents.gitignore` | `3895c935f76a57928cc12284dfff406693b7666c0ffce9b8676c6c1976debe2d` |
+| `search-ports/rows/fixtures/skip_bom.gitignore` | `efe6f6479615a9f83b6c080e3fe9c55e4702e9d3c9ad2c49354c4b78fa79e64b` |
+| `search-ports/rows/ignore_gitignore_twin.tsv` | `5b0a9482a553da96ac336e95dd814ccafa4f2fb0f70a40f5ffeec585a95ebc2a` |
+| `search-ports/rows/ignore_override_twin.tsv` | `471d319b0d6bf54515f00ebcfe774b3e43e0dec02fbc589d601c0367d5ff5cfe` |
+| `search-ports/rows/ignore_walk_twin.tsv` | `06963a28d192e37409bbdf53a35df2aa8abffdf88d91c9cad30aee01fea23c2b` |
+| `search-ports/speed/make_small.py` | `f7662433b81f72f6207ca80719999264f01b5b1032ada19ba64369732ab086a2` |
+| `search-ports/speed/speed.py` | `44c15ad853dbbf336cbf68326bbaade3b04cf7467c8b92032cd9bc3026362691` |

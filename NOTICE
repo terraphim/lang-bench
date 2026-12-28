@@ -8,7 +8,8 @@ licence. See LICENSE-CC-BY-4.0.txt. This covers:
 
 - every Markdown file
 - the raw results in benchmarks/substrate/results/raw/,
-  benchmarks/subrosa/results/ and benchmarks/antt-probe/results/
+  benchmarks/subrosa/results/, benchmarks/antt-probe/results/ and
+  benchmarks/search-ports/results/
 - the text of the pages that the site in site/ builds
 
 Credit: "lang-bench, https://lang-bench.dev, CC BY 4.0".

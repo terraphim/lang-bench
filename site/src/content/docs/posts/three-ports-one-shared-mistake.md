@@ -1,11 +1,11 @@
 ---
 title: "Three Ports of a Search Engine, 664 Shared Checks and One Shared Mistake"
-description: "Coding agents ported ripgrep's file walker and the fff-search engine from Rust to Goose, Rattle and Blood. No port fails any of the 664 shared rows. New inputs then showed one wrong condition that all three ports share. With the checks, the agent work and the limits."
+description: "Coding agents ported ripgrep's file walker and the fff-search engine from Rust to Goose, Rattle and Blood. No port fails any of the 664 shared rows. New inputs then showed one wrong condition that all three ports share. With the checks, the timings, the agent work and the limits."
 ---
 
 Coding agents ported the same Rust search code to three new languages: Goose, Rattle and Blood. Every port passed its checks. Then we gave the ports inputs that nobody had used before, and all three gave the same wrong answer.
 
-This post compares the ports in three ways: how well they match the original, what the checks can and cannot see, and what the agents did.
+This post compares the ports in four ways: how well they match the original, what the checks can and cannot see, what the agents did, and how fast the one complete program is.
 
 ## The short version
 
@@ -127,6 +127,31 @@ Agents wrote all three ports between 25 and 28 December 2026. Every token record
 
 **What review found and what it missed.** Reviews found 36 serious problems that held, in 24 of 63 changes. Of these, 20 were wrong behaviour in the port. Reviewers withdrew four more, because the original behaves in the same surprising way. No review found the shared mistake.
 
+
+## Speed of the one complete program
+
+Only Goose has a program that we can time beside the original. We ran 31 rounds in a shuffled order. In every run, the Goose program gave the same output as the Rust program. Times are medians in milliseconds, on one core / on two cores.
+
+| Folder and query | Rust | Goose | ripgrep |
+|---|---|---|---|
+| small, content: `needle` | 5.2 / 5.1 | 4.4 / 4.1 | 2.7 / 3.6 |
+| small, content: `error` | 6.9 / 6.4 | 5.3 / 5.0 | 4.0 / 4.8 |
+| small, content: `fn` | 10.2 / 9.1 | 5.1 / 4.9 | 6.3 / 6.4 |
+| small, file names: `needle` | 3.2 / 3.4 | 2.8 / 2.6 | 1.8 / 2.3 |
+| small, file names: `error` | 3.2 / 3.4 | 3.2 / 2.9 | 1.7 / 2.4 |
+| large, content: `error` | 21.8 / 16.0 | 73.1 / 73.2 | 25.6 / 19.7 |
+| large, content: `allocator` | 19.9 / 14.8 | 62.0 / 61.8 | 18.5 / 12.7 |
+| large, content: `fn` | 20.8 / 16.0 | 73.2 / 73.1 | 29.5 / 24.2 |
+| large, file names: `parser` | 21.6 / 18.6 | 29.4 / 29.2 | 5.0 / 4.9 |
+
+The small folder has 400 files. The large one is the source of the Goose compiler, with 4,961 files.
+
+- **Small folder:** the Goose program takes 0.5 to 1.0 times as long as Rust on one core, and 0.5 to 0.9 times on two. Much of such a short run is the start of the program.
+- **Large folder, content search:** the Goose program takes 3.1 to 3.5 times as long as Rust on one core, and 4.2 to 4.6 times on two. Rust gains from the second core. The Goose program does not.
+- **Large folder, file names:** the Goose program takes 1.4 times as long as Rust on one core, and 1.6 times on two.
+- **ripgrep does other work.** It prints every matching line and does not rank files. We show it as a familiar reference, not as an opponent.
+
+These are times of the compiled Goose program. If Goose compiles the program at each start, a search takes 0.7 to 0.9 seconds.
 
 ## What we take from this
 

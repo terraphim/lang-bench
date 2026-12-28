@@ -19,7 +19,7 @@ const headings = [
 	frontmatter={{
 		title: 'Results: search building blocks',
 		description:
-			'Timings of a matcher, two hashes and an ordered map, ported from Rust to six languages.',
+			'Timings of a matcher, two hashes and an ordered map, ported from Rust to seven languages.',
 	}}
 	headings={headings}
 >
@@ -31,7 +31,7 @@ const headings = [
 		</p>
 		<p class="lb-prose">
 			Each ratio is the port median time divided by the Rust median time for the same workload in
-			the same session. Below 1.00 the port ran faster than our Rust reference code. That does not
+			the same session. Compare ports inside one session only. Below 1.00 the port ran faster than our Rust reference code. That does not
 			mean that the language beat Rust. A benched cell shows no timing.
 		</p>
 

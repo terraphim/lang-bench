@@ -42,7 +42,7 @@ const rows = [
 		rattle: 'x86-64 Linux only.',
 	},
 ];
-const links = [postLink('rattle'), postLink('blood')];
+const links = [postLink('timed'), postLink('rattle'), postLink('blood')];
 const headings = [
 	{ depth: 2, slug: 'two-bets', text: 'Two different bets' },
 	{ depth: 2, slug: 'side-by-side', text: 'Side by side' },
@@ -54,15 +54,16 @@ const headings = [
 <StarlightPage
 	frontmatter={{
 		title: 'Rattle: design comparison',
-		description: 'Rattle and Goose compared on design. Rattle is not benchmarked here.',
+		description: 'Rattle and Goose compared on design: proofs, contracts, trust and platforms.',
 	}}
 	headings={headings}
 >
 	<div class="lb-page">
 		<div class="lb-warning lb-prose">
 			<p>
-				<strong>Not benchmarked yet.</strong> We built the Rattle compiler on 25 December 2026. Since 28
-				December 2026 we also have a Rattle port of the four workloads. We have not published a timing of it yet.
+				<strong>This page compares the design only.</strong> The timings of our Rattle port are on <a
+					href="/languages/rattle/">the Rattle language page</a
+				>.
 			</p>
 		</div>
 
@@ -101,7 +102,7 @@ const headings = [
 		<section class="lb-section lb-prose">
 			<h2 id="what-we-tested">What we tested</h2>
 			<p>
-				We built and tested AnTT only. We gave it small projects with missing proofs, false theorems
+				For our post of 18 December 2026 we built and tested AnTT only. We gave it small projects with missing proofs, false theorems
 				and axioms that the project did not list. Its default check refused each one.
 			</p>
 			<p>

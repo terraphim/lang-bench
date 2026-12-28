@@ -17,12 +17,14 @@ const six = postLink('six');
 const bloodPost = postLink('blood');
 const goosePost = postLink('goose');
 const rattlePost = postLink('rattle');
+const rattleTimed = postLink('timed');
 
 export const LANGUAGE_ORDER = [
 	'blood',
 	'cleverlang',
 	'goose',
 	'osprey',
+	'rattle',
 	'rust-reference',
 	'strata',
 	'v',
@@ -33,7 +35,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		slug: 'blood',
 		found: [
 			'The outputs match Rust on the default seeds and on two other seed sets.',
-			'On the pinned Linux core, Blood took 0.21 to 1.11 times as long as Rust over the eight workloads.',
+			'Over four Linux sessions with the default seeds, Blood took 0.19 to 1.19 times as long as Rust.',
 			'It builds the matcher about 20 times faster than Goose and scans about twice as fast.',
 			'Blood proves nothing about a function. It checks `requires` and `ensures` while the program runs.',
 		],
@@ -55,7 +57,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 			'Keys and patterns use flat byte buffers with side tables, not one vector per key.',
 			'The port reads the four optional seed variables.',
 		],
-		articles: [bloodPost],
+		articles: [bloodPost, rattleTimed],
 	},
 	cleverlang: {
 		slug: 'cleverlang',
@@ -130,6 +132,34 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		],
 		articles: [six],
 	},
+	rattle: {
+		slug: 'rattle',
+		found: [
+			'The outputs match Rust on the default seeds and on two other seed sets. The raw files record every run.',
+			'With proofs, Rattle took 0.37 to 1.36 times as long as Rust. It took less time on seven of the eight workloads.',
+			'The builds with and without proofs differ by at most 0.03 in that ratio.',
+			'The proofs cost build time. The port builds in about 0.8 seconds without them, and in 8 to 13 seconds with them.',
+		],
+		source: 'benchmarks/substrate/ports/rattle',
+		name: 'Rattle',
+		ported: [
+			'The port is 1,504 lines in five files. It uses only the Rattle standard library.',
+			'It has no foreign code, no `unsafe` block, no contract and no axiom.',
+			'It follows the algorithms of our Blood port, with a B+ tree of fanout 64 as the ordered map.',
+			'A coding agent wrote it in 11.7 minutes. We then checked it with vectors and seeds that the agent had not seen.',
+		],
+		version: [
+			'The compiler was Rattle at commit `3237c149`, built from source.',
+			'That build took 1 hour and 56 minutes on 20 threads.',
+		],
+		limits: [
+			'The proofs cover memory safety only. They do not prove that a result is right.',
+			'Rattle runs on x86-64 Linux only.',
+			'The port reuses one match buffer across the ten timed scans. Rust allocates a fresh vector for each scan.',
+			'The port reads the four optional seed variables.',
+		],
+		articles: [rattleTimed, rattlePost],
+	},
 	'rust-reference': {
 		slug: 'rust-reference',
 		found: [
@@ -158,7 +188,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 			'The Mac session ran on Apple Silicon under heavy load. Its figures must not be compared with Linux.',
 			'Compiler, LLVM or libc changes can move the numbers.',
 		],
-		articles: [six, bloodPost, goosePost],
+		articles: [six, bloodPost, rattleTimed, goosePost],
 	},
 	strata: {
 		slug: 'strata',

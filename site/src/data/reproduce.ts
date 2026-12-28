@@ -53,11 +53,25 @@ export interface PostSources {
 
 /** The code and the raw data of every post. */
 export const POST_SOURCES: Record<PostId, PostSources> = {
+	timed: {
+		code: [port('rattle', 'Rattle'), port('blood', 'Blood'), REFERENCE, HARNESS, BUILD],
+		data: [
+			session('interleave-rattle-session1', 'Session 1, 31 rounds'),
+			session('interleave-rattle-session2', 'Session 2, 11 rounds'),
+			session('interleave-seeds-a', 'Seed set A, 11 rounds'),
+			session('interleave-seeds-b', 'Seed set B, 11 rounds'),
+		],
+		missing: [
+			'The session on the disturbed core that we threw away.',
+			'The logs of the six build timings. The README of the port has the figures.',
+		],
+	},
 	ports: {
 		code: [
 			{ label: 'Commands for the original side', path: `${SEARCH}/README.md` },
 			{ label: 'Program that replays the rows on the original crates', path: `${SEARCH}/reference` },
 			{ label: 'Script that compares two search programs', path: `${SEARCH}/new-inputs/compare_programs.py` },
+			{ label: 'Timing script', path: `${SEARCH}/speed` },
 		],
 		data: [
 			{ label: 'The 664 shared rows', path: `${SEARCH}/rows` },
@@ -65,6 +79,8 @@ export const POST_SOURCES: Record<PostId, PostSources> = {
 			{ label: 'Old mistakes put back', path: `${SEARCH}/results/planted-faults.tsv` },
 			{ label: 'The 10,000 new cases for Goose', path: `${SEARCH}/results/new-inputs-goose.tsv` },
 			{ label: 'The 15,480 score pairs', path: `${SEARCH}/new-inputs/score-pairs.tsv` },
+			{ label: 'Timings on one core', path: `${SEARCH}/results/speed-one-core.json` },
+			{ label: 'Timings on two cores', path: `${SEARCH}/results/speed-two-cores.json` },
 			{ label: 'The agent work', path: `${SEARCH}/results/agent-work.tsv` },
 		],
 		missing: [
@@ -102,7 +118,7 @@ export const POST_SOURCES: Record<PostId, PostSources> = {
 		],
 		missing: [
 			HARNESS_NOTE,
-			'The recorded outputs for seed sets A and B. The Blood port and the Rust reference read the seeds from the environment, so you can run both sets again.',
+			'The first recorded outputs for seed sets A and B. The newer files `interleave-seeds-a.json` and `interleave-seeds-b.json` have both sets.',
 		],
 	},
 	rattle: {
@@ -118,7 +134,7 @@ export const POST_SOURCES: Record<PostId, PostSources> = {
 			session('interleave-linux-session1', 'Goose timings, session 1'),
 			session('interleave-linux-session2', 'Goose timings, session 2'),
 		],
-		missing: ['Any speed of Rattle. We have a Rattle port of the four workloads since 28 December 2026, but no timing yet. The port is not in the repository.'],
+		missing: ['Any speed of Rattle in this post. The later post "Rattle, timed" has it.'],
 	},
 	six: {
 		code: [

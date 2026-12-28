@@ -46,6 +46,8 @@ SCHEMA_VERSION = 1
 LANGUAGES = {
     "Rust": [["rust"]],
     "Blood": [["blood"]],
+    "Rattle": [["rattle"]],
+    "Rattle-unproved": [["rattle-unproved"]],
     "Goose": [["goose-ac"], ["goose-hash"], ["goose-btree"]],
     "Goose-pure": [["goose-ac_pure"], ["goose-hash_pure"], ["goose-btree"]],
     "V": [["v", "bench"]],

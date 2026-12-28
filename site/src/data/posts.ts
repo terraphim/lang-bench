@@ -18,6 +18,17 @@ const post = (slug: string) => `/posts/${slug}/`;
 /** Every post of the series, newest first. No other file repeats a short title, URL or date. */
 export const POSTS = [
 	{
+		id: 'timed',
+		title: 'Rattle, timed',
+		subtitle:
+			'We left Rattle out of our December benchmark, because its compiler takes hours to build. That was a poor reason. We built it, ported the four workloads and timed them beside Rust, Blood and Goose.',
+		url: post('rattle-timed'),
+		date: '2026-12-29',
+		finding:
+			'Rattle takes 0.37 to 1.36 times as long as our Rust reference. Its memory safety proofs cost build time, but no run time that we can measure.',
+		summary: 'The four workloads in Rattle, with and without proofs, on three seed sets.',
+	},
+	{
 		id: 'ports',
 		title: 'Three ports of a search engine',
 		subtitle:
