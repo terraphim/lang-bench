@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { CORRECTIONS } from '../src/data/corrections';
+import { CORRECTIONS, correctionsForPost } from '../src/data/corrections';
 import { LANGUAGES } from '../src/data/languages';
 import { SIDEBAR_PAGES } from '../src/data/pages';
 import { POSTS } from '../src/data/posts';
@@ -111,9 +111,11 @@ describe('pages', () => {
 			const marked = [...sidebar.matchAll(/<a\b[^>]*\baria-current="(\w+)"[^>]*>/g)].map(
 				(match) => `${match[0].match(/href="([^"]+)"/)![1]} ${match[1]}`,
 			);
-			const child = path.startsWith('/languages/') && path !== '/languages/';
+			const parent = ['/languages/', '/posts/'].find(
+				(item) => path.startsWith(item) && path !== item,
+			);
 			expect(`${path}: ${marked.join()}`).toBe(
-				`${path}: ${child ? '/languages/ true' : `${path} page`}`,
+				`${path}: ${parent ? `${parent} true` : `${path} page`}`,
 			);
 		}
 	});
@@ -141,8 +143,8 @@ describe('pages', () => {
 		}
 	});
 
-	test('every page with a results table states the rule about ratios', () => {
-		const paths = builtPaths().filter((path) => page(path).includes('data-session='));
+	test('every page with a results table or a chart states the rule about ratios', () => {
+		const paths = builtPaths().filter((path) => /\bdata-(session|chart)=/.test(page(path)));
 		expect(paths.length).toBeGreaterThan(6);
 		for (const path of paths) {
 			expect(`${path} ${text(main(page(path)))}`).toMatch(
@@ -151,14 +153,17 @@ describe('pages', () => {
 		}
 	});
 
-	test('the home page and the posts page show every post with its date, newest first', () => {
+	test('the home page and the posts page show every post with its date and result, newest first', () => {
 		const dates = POSTS.map((post) => post.date);
 		expect(dates as string[]).toEqual([...dates].sort().reverse());
 		for (const path of ['/', '/posts/']) {
 			const html = main(page(path));
 			const shown = [...html.matchAll(/<time datetime="([^"]+)"/g)].map((match) => match[1]!);
 			expect(shown).toEqual(dates);
-			for (const post of POSTS) expect(html).toContain(`href="${post.url}"`);
+			for (const post of POSTS) {
+				expect(html).toContain(`href="${post.url}"`);
+				expect(text(html)).toContain(post.finding);
+			}
 		}
 	});
 
@@ -182,6 +187,62 @@ describe('pages', () => {
 		expect(shown).not.toMatch(/\d+(\.\d+)?x\b/);
 		expect(shown).not.toMatch(/\d\s?(ns|µs|ms|seconds|minutes|hours)\b/);
 		expect(shown).not.toMatch(/\b(fast|faster|slow|slower)\b/i);
+	});
+});
+
+describe('posts', () => {
+	const count = (pattern: RegExp, from: string) => [...from.matchAll(pattern)].length;
+
+	test('every post has its own page with the whole article', () => {
+		expect(builtPaths().filter((path) => /^\/posts\/./.test(path))).toEqual(
+			POSTS.map((post) => post.url as string).sort(),
+		);
+		for (const post of POSTS) {
+			const html = main(page(post.url));
+			const file = `src/content/docs${post.url.slice(0, -1)}.md`;
+			const source = readFileSync(join(SITE, file), 'utf8');
+			expect(text(html).split(' ').length).toBeGreaterThan(1000);
+			expect(count(/<h2\b/g, html)).toBe(count(/^## /gm, source));
+			expect(count(/<table\b/g, html)).toBe(count(/^\|(?:[ :]*-+[ :]*\|)+$/gm, source));
+			expect(html).toContain(`<time datetime="${post.date}"`);
+			expect(text(html)).toContain(post.subtitle);
+		}
+	});
+
+	test('a notice above the text names every correction that affects the post', () => {
+		const affected = POSTS.filter((post) => correctionsForPost(post.id).length > 0);
+		expect(affected.map((post) => post.id as string)).toEqual(['blood', 'rattle', 'six', 'goose']);
+		for (const post of POSTS) {
+			const head = main(page(post.url)).split('<h2')[0]!;
+			const linked = [...head.matchAll(/href="\/corrections\/#([^"]+)"/g)].map((match) => match[1]!);
+			const expected = correctionsForPost(post.id);
+			expect({ post: post.id, linked }).toEqual({
+				post: post.id,
+				linked: expected.map((item) => item.id),
+			});
+			for (const item of expected) expect(text(head)).toContain(item.notice);
+		}
+	});
+
+	test('no file of the site sends a reader to the blog', () => {
+		const files = readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((name) =>
+			/\.(html|txt|xml|json)$/.test(name),
+		);
+		expect(files.length).toBeGreaterThan(20);
+		expect(files.filter((name) => read(name).includes('metacortex.engineer'))).toEqual([]);
+	});
+
+	test('every image of a page is in the build and has a text alternative', () => {
+		let checked = 0;
+		for (const path of builtPaths()) {
+			for (const [tag] of main(page(path)).matchAll(/<img\b[^>]*>/g)) {
+				const source = tag.match(/\bsrc="(\/[^"]+)"/)?.[1];
+				expect(`${path} ${source && existsSync(join(dist, source))}`).toBe(`${path} true`);
+				expect(tag).toMatch(/\balt="[^"]{20,}"/);
+				checked += 1;
+			}
+		}
+		expect(checked).toBe(2);
 	});
 });
 
@@ -261,7 +322,7 @@ describe('rss.xml', () => {
 		const days = items.map((item) => new Date(item.pubDate!).toISOString().slice(0, 10));
 		expect(days).toEqual([...days].sort().reverse());
 		const expected = [
-			...POSTS.map((post) => `${post.date} ${post.url}`),
+			...POSTS.map((post) => `${post.date} ${ORIGIN}${post.url}`),
 			...CORRECTIONS.map((item) => `${item.date} ${ORIGIN}/corrections/#${item.id}`),
 		];
 		expect(items.map((item, index) => `${days[index]} ${item.link}`).sort()).toEqual(expected.sort());

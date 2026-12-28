@@ -7,14 +7,12 @@ import { POSTS, displayDate } from '../../data/posts';
 	frontmatter={{
 		title: 'Compilers at Dawn',
 		tableOfContents: false,
-		description: 'The posts behind the benchmark, newest first.',
+		description: 'The articles behind the benchmark in full, newest first, with the main result of each.',
 	}}
 >
 	<div class="lb-page">
 		<p class="lb-prose">
-			These posts tell how each port was made and what we found. They live on
-			<a href="https://metacortex.engineer/">metacortex.engineer</a>, and the copies there are the
-			canonical ones.
+			These articles tell how we made each port, what we measured and what we did not check.
 		</p>
 		<ul class="lb-entry-list">
 			{
@@ -25,6 +23,9 @@ import { POSTS, displayDate } from '../../data/posts';
 							<time datetime={post.date}>{displayDate(post.date)}</time>
 						</div>
 						<p>{post.summary}</p>
+						<p>
+							<strong>Result:</strong> {post.finding}
+						</p>
 					</li>
 				))
 			}

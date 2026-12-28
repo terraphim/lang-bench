@@ -13,5 +13,7 @@ licence. See LICENSE-CC-BY-4.0.txt. This covers:
 Credit: "lang-bench, https://lang-bench.dev, CC BY 4.0".
 
 These licences cover our own work only. THIRD_PARTY.md lists the licences of
-the compilers and libraries that we use. The linked posts on
-metacortex.engineer are not part of this repository.
+the compilers and libraries that we use. The posts in
+site/src/content/docs/posts/ also appear on metacortex.engineer. Short quotations
+and code from other projects in those posts stay under the licences of those
+projects.

@@ -2,6 +2,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import InlineText from '../../components/InlineText.astro';
 import LanguageProof from '../../components/LanguageProof.astro';
+import RatioChart from '../../components/RatioChart.astro';
 import ResultsTable from '../../components/ResultsTable.astro';
 import VerdictBadge from '../../components/VerdictBadge.astro';
 import { LANGUAGES, LANGUAGE_ORDER } from '../../data/languages';
@@ -24,6 +25,7 @@ const sessions = sessionsForLanguage(language.slug).map((session) =>
 	filterSessionForLanguage(session, language.slug),
 );
 const headings = [
+	{ depth: 2, slug: 'what-we-found', text: 'What we found' },
 	{ depth: 2, slug: 'the-port', text: 'The port' },
 	{ depth: 2, slug: 'version-and-commit', text: 'Version and commit' },
 	{ depth: 2, slug: 'verdicts', text: 'Verdicts' },
@@ -47,7 +49,18 @@ const headings = [
 	headings={headings}
 >
 	<div class="lb-page">
-		<section class="lb-section" style="margin-top: 0">
+		<section class="lb-section lb-prose" style="margin-top: 0">
+			<h2 id="what-we-found">What we found</h2>
+			<ul>
+				{language.found.map((item) => (
+					<li>
+						<InlineText text={item} />
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section class="lb-section">
 			<h2 id="the-port">The port</h2>
 			<ul class="lb-meta-list">
 				{language.ported.map((item) => (
@@ -115,6 +128,7 @@ const headings = [
 								This session ran under heavy load. Do not compare it numerically with the Linux tables.
 							</p>
 						)}
+						<RatioChart session={session} showRule={false} />
 						<ResultsTable session={session} showRule={false} />
 						</section>
 					))}

@@ -25,7 +25,7 @@ Each port has one verdict for each workload.
 
 - **Cleared**: the output matches Rust on the default seeds and on other seeds. The raw files record all of those runs.
 - **Warming up**: the output matches Rust on the default seeds. The raw files do not record other seeds yet.
-- **Benched**: the output was wrong, or the port crashed, on a seed that we tried. The site shows no timing for that workload.
+- **Benched**: the output was wrong, or the port crashed, on a seed that we tried. The results tables, the charts and the data file show no timing for that workload. A post is a dated record. It can keep an older timing, below a notice.
 
 A verdict says nothing about speed. [The bench](/the-bench/) lists the benched ports and says how a port leaves it.
 

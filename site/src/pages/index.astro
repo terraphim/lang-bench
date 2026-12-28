@@ -1,5 +1,6 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import RatioChart from '../components/RatioChart.astro';
 import ResultsTable from '../components/ResultsTable.astro';
 import VerdictBadge from '../components/VerdictBadge.astro';
 import { sessionById, verdictsForLanguage } from '../data/site';
@@ -7,6 +8,7 @@ import { LANGUAGES, LANGUAGE_ORDER } from '../data/languages';
 import { POSTS, displayDate } from '../data/posts';
 
 const session = sessionById('interleave-linux-session1');
+const bloodSession = sessionById('interleave-blood-session1');
 const homePorts = ['Cleverlang', 'Goose', 'Osprey', 'V'];
 const otherBuilds = session.ports.filter((port) => !homePorts.includes(port.id));
 const humanList = (items: string[]) =>
@@ -53,29 +55,43 @@ const verdictRows = [
 			the port sits on the bench and its timing stays out of the table.
 		</p>
 
-		{
-			/* The copy is about one verdict, so it goes when that verdict changes. */
-			gooseBenched.some((verdict) => verdict.workload === 'map') && (
-				<div class="lb-bench-note lb-prose">
-					<VerdictBadge verdict="benched" />
-					<br />
-					<strong>On the bench today: our own Goose B+ tree.</strong> It matched Rust on one seed and
-					crashed on the next. We do not know the cause yet. It may be our library. <a
-						href="/the-bench/">How a port leaves the bench</a
-					>.
-				</div>
-			)
-		}
+		<section class="lb-section lb-prose">
+			<h2 id="findings">What we found</h2>
+			<ul class="lb-findings">
+				{
+					POSTS.map((post) => (
+						<li>
+							<div class="lb-entry-head">
+								<a href={post.url}>{post.title}</a>
+								<time datetime={post.date}>{displayDate(post.date)}</time>
+							</div>
+							<p>{post.finding}</p>
+						</li>
+					))
+				}
+			</ul>
+		</section>
 
 		<section class="lb-section">
 			<h2 id="results">{session.title}</h2>
 			<p class="lb-prose">
-				This table shows one build of each language. <a href="/results/substrate/">All results</a>
+				The chart and the table show one build of each language. <a href="/results/substrate/">All results</a>
 				adds {humanList(otherBuilds.map((port) => port.label))}, and every other session. <a
 					href="/method/">Method</a
 				> explains the workloads.
 			</p>
+			<RatioChart session={session} ports={homePorts} showRule={false} />
 			<ResultsTable session={session} ports={homePorts} />
+		</section>
+
+		<section class="lb-section">
+			<h2 id="blood">{bloodSession.title}</h2>
+			<p class="lb-prose">
+				Blood came later, so it ran in its own session, on the same host. <a href="/languages/blood/"
+					>The Blood page</a
+				> has both sessions.
+			</p>
+			<RatioChart session={bloodSession} ports={['Blood', 'Goose']} showRule={false} />
 		</section>
 
 		<section class="lb-section lb-prose">
@@ -83,6 +99,19 @@ const verdictRows = [
 			<p>
 				Method explains <a href="/method/#verdicts">what each verdict means</a>.
 			</p>
+			{
+				/* The copy is about one verdict, so it goes when that verdict changes. */
+				gooseBenched.some((verdict) => verdict.workload === 'map') && (
+					<div class="lb-bench-note lb-prose">
+						<VerdictBadge verdict="benched" />
+						<br />
+						<strong>On the bench today: our own Goose B+ tree.</strong> It matched Rust on one seed and
+						crashed on the next. We do not know the cause yet. It may be our library. <a
+							href="/the-bench/">How a port leaves the bench</a
+						>.
+					</div>
+				)
+			}
 			<ul class="lb-rows">
 				{
 					verdictRows.map((row) => (
@@ -91,20 +120,6 @@ const verdictRows = [
 							<span class="lb-row-end">
 								<VerdictBadge verdict={row.verdict} />
 							</span>
-						</li>
-					))
-				}
-			</ul>
-		</section>
-
-		<section class="lb-section lb-prose">
-			<h2 id="posts">Compilers at Dawn</h2>
-			<ul class="lb-rows lb-post-list">
-				{
-					POSTS.map((post) => (
-						<li>
-							<a href={post.url}>{post.title}</a>
-							<time datetime={post.date}>{displayDate(post.date)}</time>
 						</li>
 					))
 				}

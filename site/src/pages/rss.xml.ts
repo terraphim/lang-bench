@@ -9,9 +9,9 @@ const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const items = [
 	...POSTS.map((post) => ({
 		title: post.title,
-		link: post.url,
+		link: `${SITE_URL}${post.url}`,
 		pubDate: utc(post.date),
-		description: post.summary,
+		description: `${post.summary} ${post.finding}`,
 	})),
 	...CORRECTIONS.map((item) => ({
 		title: `Correction: ${postById(item.post).title}`,

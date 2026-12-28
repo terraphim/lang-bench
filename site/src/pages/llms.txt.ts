@@ -18,7 +18,8 @@ const text = `# lang-bench
 
 A ratio below 1.00 means the port ran faster than our Rust reference code, not that the language beat Rust.
 Do not compare the macOS session with the Linux sessions.
-A benched port has no timing for that workload.
+A benched port has no timing for that workload in the results tables, the charts and the data file.
+Posts are dated records. They keep the default-seed timings of the Goose B+ tree, below a correction notice.
 
 ## Verdicts
 
