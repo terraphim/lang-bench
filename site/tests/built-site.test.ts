@@ -166,7 +166,9 @@ describe('built site', () => {
 				const [min, max] = session.includes('macos') ? [0.1, 130] : [0.1, 30];
 				const lines = [...chart.matchAll(/style="--rust: ([\d.]+)%"/g)].map((match) => match[1]);
 				const rust = ((100 * Math.log(1 / min!)) / Math.log(max! / min!)).toFixed(2);
-				expect(lines.length).toBeGreaterThan(0);
+				const panels = chart.match(/class="lb-chart-panel"/g) ?? [];
+				expect(panels.length).toBeGreaterThan(0);
+				expect(lines.length).toBe(panels.length);
 				expect({ file, session, lines }).toEqual({ file, session, lines: lines.map(() => rust) });
 				for (const row of chart.match(/<div class="lb-chart-row[\s\S]*?<\/div>/g) ?? []) {
 					const port = row.match(/data-chart-port="([^"]+)"/)![1]!;

@@ -111,7 +111,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		slug: 'osprey',
 		found: [
 			'The outputs match Rust on the default seeds. We have not run other seeds.',
-			'Osprey takes longer than Rust on seven of the eight Linux workloads in both sessions. The ordered walk is close, at 0.80 and 1.05 times.',
+			'Osprey takes longer than Rust on seven of the eight workloads in Linux session 1 and on all eight in session 2. Its ordered walk moved from 0.80 to 1.05 times.',
 			'Hashing is its slowest group on Linux, at 5.0 to 5.4 times the Rust time.',
 		],
 		source: 'benchmarks/substrate/ports/osprey',
