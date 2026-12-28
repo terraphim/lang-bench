@@ -1,0 +1,17 @@
+lang-bench
+Copyright 2026 Dr Alexander Mikhalev
+
+Code in this repository is under the Apache License, Version 2.0. See LICENSE.
+
+Text and data are under the Creative Commons Attribution 4.0 International
+licence. See LICENSE-CC-BY-4.0.txt. This covers:
+
+- every Markdown file
+- the raw results in benchmarks/substrate/results/raw/
+- the text of the pages that the site in site/ builds
+
+Credit: "lang-bench, https://lang-bench.dev, CC BY 4.0".
+
+These licences cover our own work only. THIRD_PARTY.md lists the licences of
+the compilers and libraries that we use. The linked posts on
+metacortex.engineer are not part of this repository.

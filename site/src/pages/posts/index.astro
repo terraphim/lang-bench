@@ -1,0 +1,36 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { POSTS, displayDate } from '../../data/posts';
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Compilers at Dawn',
+		tableOfContents: false,
+		description: 'The posts behind the benchmark, newest first.',
+	}}
+>
+	<div class="lb-page">
+		<p class="lb-prose">
+			These posts tell how each port was made and what we found. They live on
+			<a href="https://metacortex.engineer/">metacortex.engineer</a>, and the copies there are the
+			canonical ones.
+		</p>
+		<ul class="lb-entry-list">
+			{
+				POSTS.map((post) => (
+					<li>
+						<div class="lb-entry-head">
+							<a href={post.url}>{post.title}</a>
+							<time datetime={post.date}>{displayDate(post.date)}</time>
+						</div>
+						<p>{post.summary}</p>
+					</li>
+				))
+			}
+		</ul>
+		<p class="lb-note">
+			Errors in these posts are listed under <a href="/corrections/">Corrections</a>.
+		</p>
+	</div>
+</StarlightPage>

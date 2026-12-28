@@ -1,0 +1,71 @@
+---
+import type { SessionTable } from '../data/types';
+import { METRICS } from '../data/types';
+
+interface Props {
+	session: SessionTable;
+	ports?: string[];
+	/** False where the page itself states the rule about ratios. */
+	showRule?: boolean;
+}
+
+const { session, ports, showRule = true } = Astro.props;
+const visiblePorts = ports
+	? session.ports.filter((port) => ports.includes(port.id))
+	: session.ports;
+const metricLabels = new Map(METRICS.map((metric) => [metric.id, metric.label]));
+const number = new Intl.NumberFormat('en-GB', {
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2,
+});
+const loadRange = `${number.format(session.load1.min)} to ${number.format(session.load1.max)}`;
+---
+
+<div
+	class="lb-table-wrap"
+	tabindex="0"
+	role="region"
+	aria-label={`${session.title} results table`}
+>
+	<table class="lb-results-table" data-session={session.id}>
+		<caption>
+			Median time divided by the Rust median, over {session.rounds} rounds, with one-minute load
+			from {loadRange}.
+			{
+				showRule &&
+					'Below 1.00 the port ran faster than our Rust reference code. That does not mean the language beat Rust.'
+			}
+		</caption>
+		<thead>
+			<tr>
+				<th scope="col">Workload</th>
+				<th scope="col">Rust, ms</th>
+				{visiblePorts.map((port) => <th scope="col">{port.label}</th>)}
+			</tr>
+		</thead>
+		<tbody>
+			{
+				session.rows.map((row) => (
+					<tr data-metric={row.metric}>
+						<th scope="row">{metricLabels.get(row.metric)}</th>
+						<td class="lb-rust">{number.format(row.rustMs)}</td>
+						{visiblePorts.map((port) => {
+							const cell = row.cells.find((item) => item.port === port.id);
+							if (!cell) {
+								return <td data-port={port.id}>Not recorded</td>;
+							}
+							if (cell.benched) {
+								return (
+									<td class="lb-benched" data-port={port.id}>
+										benched
+									</td>
+								);
+							}
+							return <td data-port={port.id}>{number.format(cell.ratio)}</td>;
+						})}
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</div>

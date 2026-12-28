@@ -1,0 +1,64 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import substrateData from './src/integrations/substrate-data';
+import { sidebar } from './src/data/pages';
+import { REPO_URL, SITE_URL } from './src/data/repo';
+
+// https://astro.build/config
+export default defineConfig({
+	site: SITE_URL,
+	// The Astro 7 default drops the space before a link that starts a source line.
+	compressHTML: true,
+	integrations: [
+		substrateData(),
+		starlight({
+			title: 'lang-bench',
+			description:
+				'Bit-exact language benchmarks against a Rust reference, with verdicts before timings.',
+			locales: {
+				root: {
+					label: 'English',
+					lang: 'en-GB',
+				},
+			},
+			components: {
+				SiteTitle: './src/components/SiteTitle.astro',
+			},
+			customCss: [
+				'@fontsource-variable/onest',
+				'@fontsource-variable/space-grotesk',
+				'@fontsource-variable/jetbrains-mono',
+				'./src/styles/theme.css',
+			],
+			expressiveCode: {
+				themes: ['github-dark-high-contrast', 'github-light-high-contrast'],
+			},
+			social: [{ icon: 'github', label: 'GitHub', href: REPO_URL }],
+			head: [
+				{
+					tag: 'link',
+					attrs: {
+						rel: 'alternate',
+						type: 'application/rss+xml',
+						title: 'lang-bench: posts and corrections',
+						href: '/rss.xml',
+					},
+				},
+				...Object.entries({
+					'og:image': `${SITE_URL}/og.png`,
+					'og:image:width': '1200',
+					'og:image:height': '630',
+					'og:image:alt': 'lang-bench: Same bits, or no score.',
+				}).map(([property, content]) => ({
+					tag: /** @type {const} */ ('meta'),
+					attrs: { property, content },
+				})),
+			],
+			pagination: false,
+			routeMiddleware: './src/route-data.ts',
+			disable404Route: true,
+			sidebar: sidebar(),
+		}),
+	],
+});

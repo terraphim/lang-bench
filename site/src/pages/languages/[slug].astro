@@ -1,0 +1,175 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import InlineText from '../../components/InlineText.astro';
+import LanguageProof from '../../components/LanguageProof.astro';
+import ResultsTable from '../../components/ResultsTable.astro';
+import VerdictBadge from '../../components/VerdictBadge.astro';
+import { LANGUAGES, LANGUAGE_ORDER } from '../../data/languages';
+import { repoTree } from '../../data/repo';
+import {
+	filterSessionForLanguage,
+	sessionsForLanguage,
+	verdictsForLanguage,
+	workloadLabel,
+} from '../../data/site';
+
+export function getStaticPaths() {
+	return LANGUAGE_ORDER.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as keyof typeof LANGUAGES;
+const language = LANGUAGES[slug];
+const verdicts = verdictsForLanguage(language.slug);
+const sessions = sessionsForLanguage(language.slug).map((session) =>
+	filterSessionForLanguage(session, language.slug),
+);
+const headings = [
+	{ depth: 2, slug: 'the-port', text: 'The port' },
+	{ depth: 2, slug: 'version-and-commit', text: 'Version and commit' },
+	{ depth: 2, slug: 'verdicts', text: 'Verdicts' },
+	...(sessions.length > 0 || language.slug === 'rust-reference'
+		? [
+				{ depth: 2, slug: 'results', text: 'Results' },
+				...sessions.map((session) => ({ depth: 3, slug: session.id, text: session.title })),
+			]
+		: []),
+	{ depth: 2, slug: 'proof-and-checking', text: 'Proof and checking' },
+	{ depth: 2, slug: 'known-limits', text: 'Known limits' },
+	{ depth: 2, slug: 'posts', text: 'Posts' },
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: language.name,
+		description: `${language.name} benchmark porting notes, verdicts, checks and results.`,
+	}}
+	headings={headings}
+>
+	<div class="lb-page">
+		<section class="lb-section" style="margin-top: 0">
+			<h2 id="the-port">The port</h2>
+			<ul class="lb-meta-list">
+				{language.ported.map((item) => (
+						<li>
+							<InlineText text={item} />
+						</li>
+					))}
+			</ul>
+			{
+				language.source ? (
+					<p>
+						<a href={repoTree(language.source)}>Source on GitHub</a>
+					</p>
+				) : (
+					<p class="lb-note">The source of this port is not published yet.</p>
+				)
+			}
+		</section>
+
+		<section class="lb-section">
+			<h2 id="version-and-commit">Version and commit</h2>
+			<ul class="lb-meta-list">
+				{language.version.map((item) => (
+						<li>
+							<InlineText text={item} />
+						</li>
+					))}
+			</ul>
+		</section>
+
+		<section class="lb-section">
+			<h2 id="verdicts">Verdicts</h2>
+			{
+				verdicts.length === 0 ? (
+					<p class="lb-prose">
+						The Rust reference has no verdict. It defines the output contract and the timing
+						denominator.
+					</p>
+				) : (
+					<ul class="lb-language-list">
+						{verdicts.map((verdict) => (
+							<li>
+								<div class="lb-language-name">
+									<span>{workloadLabel(verdict.workload)}</span>
+									<VerdictBadge verdict={verdict.verdict} />
+								</div>
+								<p>{verdict.reason}</p>
+								<p>
+									Evidence: <a href={verdict.evidence.url}>{verdict.evidence.label}</a>
+								</p>
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</section>
+
+		{
+			sessions.length > 0 && (
+				<section class="lb-section">
+					<h2 id="results">Results</h2>
+					<p class="lb-prose">
+						Below 1.00 the port ran faster than our Rust reference code. That does not mean the
+						language beat Rust.
+					</p>
+					{sessions.map((session) => (
+						<section>
+							<h3 id={session.id}>{session.title}</h3>
+							{session.platform === 'macos' && (
+							<p class="lb-note">
+								This session ran under heavy load. Do not compare it numerically with the Linux tables.
+							</p>
+						)}
+						<ResultsTable session={session} showRule={false} />
+						</section>
+					))}
+				</section>
+			)
+		}
+
+		{
+			language.slug === 'rust-reference' && (
+				<section class="lb-section">
+					<h2 id="results">Results</h2>
+					<p class="lb-prose">
+						The reference time appears in the second column of every results table. It is not a
+						port measurement.
+					</p>
+					<p>
+						<a href="/results/substrate/">See all substrate results</a>
+					</p>
+				</section>
+			)
+		}
+
+		<section class="lb-section">
+			<h2 id="proof-and-checking">Proof and checking</h2>
+			<LanguageProof slug={language.slug} />
+		</section>
+
+		<section class="lb-section">
+			<h2 id="known-limits">Known limits</h2>
+			<ul class="lb-meta-list">
+				{language.limits.map((item) => (
+						<li>
+							<InlineText text={item} />
+						</li>
+					))}
+			</ul>
+		</section>
+
+		<section class="lb-section">
+			<h2 id="posts">Posts</h2>
+			<ul class="lb-rows">
+				{
+					language.articles.map((article) => (
+						<li>
+							<a href={article.url}>{article.label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</div>
+</StarlightPage>

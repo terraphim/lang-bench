@@ -1,0 +1,16 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Page not found',
+		tableOfContents: false,
+		description: 'The requested page does not exist.',
+	}}
+>
+	<div class="lb-page">
+		<p class="lb-prose">This address is not part of the benchmark site.</p>
+		<p><a href="/">Go to the home page</a></p>
+	</div>
+</StarlightPage>

@@ -1,6 +1,6 @@
 # Third party notices
 
-This file records upstream projects and dependencies used by the benchmark. It is not a licence grant for this repository.
+This file records upstream projects and dependencies used by the benchmark. It is not a licence grant for this repository. [NOTICE](NOTICE) holds that.
 
 ## Not distributed here
 
@@ -43,6 +43,20 @@ The Rust reference resolves these crates from crates.io; they are not vendored. 
 | zerocopy-derive | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT |
 
 `substrate_ref` is the project's own Cargo package.
+
+## Site
+
+`site/bun.lock` pins every package that the site installs. The packages are not in this repository. These are the direct ones, with the licence that each package declares.
+
+| Package | Version | Licence | In the built site? |
+|---|---|---|---|
+| astro | 7.5.3 | MIT | small scripts and styles |
+| @astrojs/starlight | 0.43.4 | MIT | components, scripts and styles |
+| @astrojs/rss | 4.0.20 | MIT | no |
+| sharp | 0.35.6 | Apache-2.0 | no |
+| Onest, Space Grotesk and JetBrains Mono, from Fontsource | 6.0.1 | OFL-1.1 | font files |
+
+The three verdict icons in `site/src/components/VerdictBadge.astro` are from Font Awesome Free 6.7.2 by Fonticons, Inc. Their licence is CC BY 4.0.
 
 ## Port sources
 

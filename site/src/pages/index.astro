@@ -1,0 +1,114 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ResultsTable from '../components/ResultsTable.astro';
+import VerdictBadge from '../components/VerdictBadge.astro';
+import { sessionById, verdictsForLanguage } from '../data/site';
+import { LANGUAGES, LANGUAGE_ORDER } from '../data/languages';
+import { POSTS, displayDate } from '../data/posts';
+
+const session = sessionById('interleave-linux-session1');
+const homePorts = ['Cleverlang', 'Goose', 'Osprey', 'V'];
+const otherBuilds = session.ports.filter((port) => !homePorts.includes(port.id));
+const humanList = (items: string[]) =>
+	items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '');
+const nonGooseWarming = LANGUAGE_ORDER.filter((slug) => {
+	if (slug === 'goose' || slug === 'rust-reference') return false;
+	const verdicts = verdictsForLanguage(slug);
+	return verdicts.length === 3 && verdicts.every((verdict) => verdict.verdict === 'warming-up');
+}).map((slug) => LANGUAGES[slug].name);
+const gooseWarming = verdictsForLanguage('goose').filter(
+	(verdict) => verdict.verdict === 'warming-up',
+);
+const gooseBenched = verdictsForLanguage('goose').filter((verdict) => verdict.verdict === 'benched');
+const verdictRows = [
+	...(nonGooseWarming.length > 0
+		? [{ text: nonGooseWarming.join(', '), verdict: 'warming-up' as const }]
+		: []),
+	...(gooseWarming.length > 0
+		? [
+				{
+					text: `Goose ${humanList(gooseWarming.map((verdict) => verdict.workload))}`,
+					verdict: 'warming-up' as const,
+				},
+			]
+		: []),
+	...gooseBenched.map((verdict) => ({
+		text: verdict.workload === 'map' ? 'Goose B+ tree' : `Goose ${verdict.workload}`,
+		verdict: verdict.verdict,
+	})),
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Same bits, or no score.',
+		tableOfContents: false,
+		description:
+			'Bit-exact language benchmarks against a Rust reference, with verdicts before timings.',
+	}}
+>
+	<div class="lb-page">
+		<p class="lb-prose">
+			We port real Rust library code to other languages. If the output does not match, bit for bit,
+			the port sits on the bench and its timing stays out of the table.
+		</p>
+
+		{
+			/* The copy is about one verdict, so it goes when that verdict changes. */
+			gooseBenched.some((verdict) => verdict.workload === 'map') && (
+				<div class="lb-bench-note lb-prose">
+					<VerdictBadge verdict="benched" />
+					<br />
+					<strong>On the bench today: our own Goose B+ tree.</strong> It matched Rust on one seed and
+					crashed on the next. We do not know the cause yet. It may be our library. <a
+						href="/the-bench/">How a port leaves the bench</a
+					>.
+				</div>
+			)
+		}
+
+		<section class="lb-section">
+			<h2 id="results">{session.title}</h2>
+			<p class="lb-prose">
+				This table shows one build of each language. <a href="/results/substrate/">All results</a>
+				adds {humanList(otherBuilds.map((port) => port.label))}, and every other session. <a
+					href="/method/">Method</a
+				> explains the workloads.
+			</p>
+			<ResultsTable session={session} ports={homePorts} />
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="verdicts">Verdicts</h2>
+			<p>
+				Method explains <a href="/method/#verdicts">what each verdict means</a>.
+			</p>
+			<ul class="lb-rows">
+				{
+					verdictRows.map((row) => (
+						<li>
+							<span>{row.text}</span>
+							<span class="lb-row-end">
+								<VerdictBadge verdict={row.verdict} />
+							</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="posts">Compilers at Dawn</h2>
+			<ul class="lb-rows lb-post-list">
+				{
+					POSTS.map((post) => (
+						<li>
+							<a href={post.url}>{post.title}</a>
+							<time datetime={post.date}>{displayDate(post.date)}</time>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</div>
+</StarlightPage>
