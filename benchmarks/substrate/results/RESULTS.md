@@ -25,7 +25,7 @@ From the two Blood sessions (Rust, Blood, Goose C tier, Goose pure). Cell values
 | Map remove | 8.40 | 0.98 / 0.99 | 0.90 / 0.88 | 0.89 / 0.88 |
 | Ordered walk | 0.43 | 0.21 / 0.21 | 0.30 / 0.30 | 0.30 / 0.30 |
 
-The Goose B+ tree is **benched** on the site, because it stops with an error on another seed. The Goose rows for map insert, get, remove and walk are the record of the default-seed run. Do not use them as a result.
+The Goose B+ tree is **benched**, because it stops with an error on another seed. The Goose rows for map insert, get, remove and walk are the record of the default-seed run. Do not use them as a result.
 
 Goose C tier packed scan (`ac_packed_ns`, no match materialisation): 42.76 ms in session 1 (0.93x of Rust AC scan) and 42.83 ms in session 2 (0.93x).
 
