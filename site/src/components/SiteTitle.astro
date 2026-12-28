@@ -1,0 +1,9 @@
+---
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+const [stem, ...rest] = siteTitle.split('-');
+const suffix = rest.length > 0 ? `-${rest.join('-')}` : '';
+---
+
+<a href={siteTitleHref} class="site-title sl-flex">
+	<span translate="no"><span class="lb-site-stem">{stem}</span><span class="lb-site-suffix">{suffix}</span></span>
+</a>

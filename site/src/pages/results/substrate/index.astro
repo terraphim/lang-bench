@@ -1,0 +1,59 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ResultsTable from '../../../components/ResultsTable.astro';
+import { sessionsByPlatform } from '../../../data/site';
+
+const linuxSessions = sessionsByPlatform('linux');
+const macSessions = sessionsByPlatform('macos');
+const headings = [
+	{ depth: 2, slug: 'linux-sessions', text: 'Linux sessions' },
+	...linuxSessions.map((session) => ({ depth: 3, slug: session.id, text: session.title })),
+	{ depth: 2, slug: 'macos-session', text: 'macOS session' },
+	...macSessions.map((session) => ({ depth: 3, slug: session.id, text: session.title })),
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Substrate results',
+		description: 'Bit-exact substrate benchmark results from interleaved Linux and macOS sessions.',
+	}}
+	headings={headings}
+>
+	<div class="lb-page">
+		<p class="lb-prose">
+			Each ratio is the port median time divided by the Rust median time for the same workload in
+			the same session. A ratio below 1.00 does not mean that the language beat Rust.
+		</p>
+
+		<section class="lb-section">
+			<h2 id="linux-sessions">Linux sessions</h2>
+			{
+				linuxSessions.map((session) => (
+					<section>
+						<h3 id={session.id}>{session.title}</h3>
+						<ResultsTable session={session} />
+					</section>
+				))
+			}
+		</section>
+
+		<section class="lb-section">
+			<h2 id="macos-session">macOS session</h2>
+			<div class="lb-warning">
+				<p>
+					<strong>Do not compare this table with the Linux tables.</strong> It ran under heavy
+					load. We keep it because Strata 0.5.8 ships for macOS arm64 only.
+				</p>
+			</div>
+			{
+				macSessions.map((session) => (
+					<section>
+						<h3 id={session.id}>{session.title}</h3>
+						<ResultsTable session={session} />
+					</section>
+				))
+			}
+		</section>
+	</div>
+</StarlightPage>

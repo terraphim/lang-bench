@@ -1,0 +1,103 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import InlineText from '../../components/InlineText.astro';
+import { HOST_FACTS, TOOL_VERSIONS } from '../../data/environment';
+import { repoFile } from '../../data/repo';
+import { siteData } from '../../data/site';
+
+const number = new Intl.NumberFormat('en-GB', {
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2,
+});
+const headings = [
+	{ depth: 2, slug: 'timing-host', text: 'Timing host' },
+	{ depth: 2, slug: 'load', text: 'Load' },
+	{ depth: 2, slug: 'compiler-versions', text: 'Compiler versions' },
+	{ depth: 2, slug: 'build-commands', text: 'Build commands' },
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Environment',
+		description: 'The timing host, the load of each session and the compiler versions.',
+	}}
+	headings={headings}
+>
+	<div class="lb-page">
+		<section class="lb-section lb-prose" style="margin-top: 0">
+			<h2 id="timing-host">Timing host</h2>
+			<p>All published Linux sessions ran on one machine.</p>
+			<ul class="lb-meta-list">
+				{
+					HOST_FACTS.map((fact) => (
+						<li>
+							<InlineText text={fact} />
+						</li>
+					))
+				}
+			</ul>
+			<p>
+				The macOS session ran on an Apple Silicon Mac under heavy load. Do not compare it with the
+				Linux sessions.
+			</p>
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="load">Load</h2>
+			<p>The one-minute load average that the harness recorded in each session:</p>
+			<ul class="lb-rows">
+				{
+					siteData.sessions.map((session) => (
+						<li data-load={session.id}>
+							<span>{session.title}</span>
+							<span class="lb-row-end">
+								{number.format(session.load1.min)} to {number.format(session.load1.max)}
+							</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="lb-section">
+			<h2 id="compiler-versions">Compiler versions</h2>
+			<div class="lb-table-wrap" tabindex="0" role="region" aria-label="Compiler versions table">
+				<table class="lb-text-table" data-versions>
+					<caption>In alphabetical order.</caption>
+					<thead>
+						<tr>
+							<th scope="col">Language</th>
+							<th scope="col">Version and revision</th>
+							<th scope="col">Notes</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							TOOL_VERSIONS.map((tool) => (
+								<tr>
+									<th scope="row">{tool.language}</th>
+									<td>
+										<InlineText text={tool.version} />
+									</td>
+									<td>
+										<InlineText text={tool.notes} />
+									</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="build-commands">Build commands</h2>
+			<p>
+				The repository has <a href={repoFile('benchmarks/substrate/ENVIRONMENT.md')}
+					>the full build commands</a
+				> for each port. The table above comes from the same file.
+			</p>
+		</section>
+	</div>
+</StarlightPage>

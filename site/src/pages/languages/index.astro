@@ -1,0 +1,48 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import VerdictBadge from '../../components/VerdictBadge.astro';
+import { LANGUAGES } from '../../data/languages';
+import { verdictsForLanguage, workloadLabel } from '../../data/site';
+
+const languages = Object.values(LANGUAGES).sort((a, b) => a.name.localeCompare(b.name, 'en-GB'));
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Languages',
+		tableOfContents: false,
+		description: 'Alphabetical list of benchmarked languages, ports and verdicts.',
+	}}
+>
+	<div class="lb-page">
+		<p class="lb-prose">
+			Each entry links to the porting method, compiler version, verdict evidence and tables for
+			that port. The Rust reference has no verdict.
+		</p>
+		<ul class="lb-language-list">
+			{
+				languages.map((language) => {
+					const verdicts = verdictsForLanguage(language.slug);
+					return (
+						<li>
+							<div class="lb-language-name">
+								<a href={`/languages/${language.slug}/`}>{language.name}</a>
+								{verdicts.length === 0 && <span class="lb-note">Reference</span>}
+							</div>
+							{verdicts.length > 0 && (
+								<div class="lb-language-verdicts">
+									{verdicts.map((verdict) => (
+										<span>
+											<span>{workloadLabel(verdict.workload)}</span>
+											<VerdictBadge verdict={verdict.verdict} />
+										</span>
+									))}
+								</div>
+							)}
+						</li>
+					);
+				})
+			}
+		</ul>
+	</div>
+</StarlightPage>

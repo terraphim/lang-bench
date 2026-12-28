@@ -1,0 +1,50 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import VerdictBadge from '../../components/VerdictBadge.astro';
+import { portVariantsForLanguage, siteData, workloadLabel } from '../../data/site';
+
+const benched = siteData.verdicts
+	.filter((verdict) => verdict.verdict === 'benched')
+	.flatMap((verdict) =>
+		portVariantsForLanguage(verdict.language).map((port) => ({ verdict, port })),
+	);
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'The bench',
+		tableOfContents: false,
+		description: 'Benched ports, their evidence, and the way back into the results.',
+	}}
+>
+	<div class="lb-page">
+		<p class="lb-prose">
+			A benched port publishes no timing for that workload. The affected cells show only the word
+			benched.
+		</p>
+
+		<ul class="lb-language-list">
+			{
+				benched.map(({ verdict, port }) => (
+					<li>
+						<div class="lb-language-name">
+							<span>
+								{port.label}, {workloadLabel(verdict.workload)}
+							</span>
+							<VerdictBadge verdict={verdict.verdict} />
+						</div>
+						<p>{verdict.reason}</p>
+						<p>
+							Evidence: <a href={verdict.evidence.url}>{verdict.evidence.label}</a>
+						</p>
+					</li>
+				))
+			}
+		</ul>
+
+		<p class="lb-prose">
+			A port leaves the bench when we know the cause, the fix is in, and the output matches Rust on the
+			seed that failed as well as on the default seeds.
+		</p>
+	</div>
+</StarlightPage>

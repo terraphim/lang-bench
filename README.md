@@ -2,7 +2,7 @@
 
 Same bits, or no score.
 
-We port real Rust library code to other languages. A port gets a timing only when its output matches the Rust reference, bit for bit. This repository holds the benchmark code and the raw measurements.
+We port real Rust library code to other languages. A port gets a timing only when its output matches the Rust reference, bit for bit. This repository holds the site [lang-bench.dev](https://lang-bench.dev), the benchmark code and the raw measurements behind it.
 
 The first suite is the **substrate benchmark**: Aho-Corasick, aHash, FxHash and an ordered map.
 
@@ -16,6 +16,8 @@ The first suite is the **substrate benchmark**: Aho-Corasick, aHash, FxHash and 
 | `benchmarks/substrate/results/` | Five recorded sessions, their run logs and the script that makes the tables |
 | `benchmarks/substrate/METHOD.md` | Workloads, output checks, ratio definition and port differences |
 | `benchmarks/substrate/ENVIRONMENT.md` | Tool versions and build commands |
+| `site/` | The Astro site. It builds its tables from the raw files |
+| `LICENSE`, `LICENSE-CC-BY-4.0.txt`, `NOTICE` | The licences, and what each one covers |
 | `PROVENANCE.md`, `THIRD_PARTY.md` | Where each file came from, and the licences of other projects |
 
 ## What is not here
@@ -28,7 +30,7 @@ The first suite is the **substrate benchmark**: Aho-Corasick, aHash, FxHash and 
 
 The ratio is the median time of the port divided by the median time of the Rust reference, in the same session. Below 1.00 the port ran faster than our Rust reference code. That does not mean that the language beat Rust. The reference calls its crates the way an application does, and each port is one tuned program.
 
-A port is **benched** when its output was wrong or it crashed on a seed that we tested. The Goose B+ tree is benched. Its default-seed timings stay in the raw files and in `RESULTS.md`, because those are the record of what we ran. Do not use them as a result.
+The site gives no timing for a **benched** port, because its output was wrong or it crashed on a seed that we tested. The Goose B+ tree is benched. Its default-seed timings stay in the raw files and in `RESULTS.md`, because those are the record of what we ran.
 
 ## Run it
 
@@ -61,6 +63,23 @@ python3 benchmarks/substrate/harness/tests/test_interleave.py
 python3 benchmarks/substrate/results/summarize.py
 ```
 
+## Build the site
+
+You need [bun](https://bun.sh), Node 22.12 or later, and Python 3.9 or later.
+
+```sh
+cd site
+bun ci
+bun test tests
+bun run build
+```
+
+The build reads the raw files and checks every output against Rust. It stops when an output, a port or a round is missing or wrong.
+
 ## Report an error, or send a better port
 
 Open an issue. A correction needs the raw output, the seeds and the compiler version. A port must print the same output lines as the Rust reference on the default seeds and on seed sets A and B in [METHOD.md](benchmarks/substrate/METHOD.md). Say who wrote it and under which licence.
+
+## Licence
+
+The code is under the [Apache License 2.0](LICENSE). The text and the data are under [CC BY 4.0](LICENSE-CC-BY-4.0.txt). [NOTICE](NOTICE) says what each licence covers.

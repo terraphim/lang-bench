@@ -1,0 +1,268 @@
+/**
+ * Acceptance tests on the built site. They run the real build and read the real
+ * HTML, so they also catch a component that shows the wrong field.
+ */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import {
+	cpSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs';
+import { join } from 'node:path';
+import { BUILD_TIMEOUT, REPO, SITE, build, htmlFiles, run } from './helpers';
+
+const RESULTS = 'benchmarks/substrate/results';
+const ENVIRONMENT = 'benchmarks/substrate/ENVIRONMENT.md';
+
+const temporary: string[] = [];
+afterAll(() => {
+	for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
+});
+
+/** A separate copy of the site and the raw files, so a test can damage a raw file. */
+function copyOfRepo(): { site: string; raw: string } {
+	// Inside the site folder, so that the copy finds node_modules in a parent folder.
+	// Astro cannot build through a symlink to node_modules.
+	const parent = join(SITE, '.test-copies');
+	mkdirSync(parent, { recursive: true });
+	const root = mkdtempSync(join(parent, 'copy-'));
+	temporary.push(root);
+	for (const name of ['astro.config.mjs', 'package.json', 'tsconfig.json', 'public', 'src']) {
+		cpSync(join(SITE, name), join(root, 'site', name), { recursive: true });
+	}
+	// Without this, a check that never ran would find the data of the main build.
+	rmSync(join(root, 'site/src/generated'), { recursive: true, force: true });
+	cpSync(join(REPO, RESULTS, 'raw'), join(root, RESULTS, 'raw'), { recursive: true });
+	cpSync(join(REPO, ENVIRONMENT), join(root, ENVIRONMENT));
+	return { site: join(root, 'site'), raw: join(root, RESULTS, 'raw') };
+}
+
+interface TableCell {
+	session: string;
+	metric: string;
+	/** Port id, or "Rust" for the reference column. */
+	port: string;
+	text: string;
+}
+
+/** Reads every results table in one HTML page. */
+function tableCells(html: string): TableCell[] {
+	const cells: TableCell[] = [];
+	let session = '';
+	let metric = '';
+	let current: TableCell | undefined;
+	new HTMLRewriter()
+		.on('table[data-session]', {
+			element(el) {
+				session = el.getAttribute('data-session') ?? '';
+			},
+		})
+		.on('table[data-session] tr[data-metric]', {
+			element(el) {
+				metric = el.getAttribute('data-metric') ?? '';
+			},
+		})
+		.on('table[data-session] tr[data-metric] td', {
+			element(el) {
+				current = { session, metric, port: el.getAttribute('data-port') ?? 'Rust', text: '' };
+				cells.push(current);
+			},
+			text(chunk) {
+				if (current) current.text += chunk.text;
+			},
+		})
+		.transform(html);
+	return cells.map((cell) => ({ ...cell, text: cell.text.trim() }));
+}
+
+/** Expected text for each cell, keyed "session/metric/port", from summarize.py. */
+async function expectedFromPython(): Promise<Map<string, string>> {
+	const { code, out, err } = await run(['python3', join(REPO, RESULTS, 'summarize.py')], REPO);
+	if (code !== 0) throw new Error(err);
+	const expected = new Map<string, string>();
+	let session = '';
+	let ports: string[] = [];
+	for (const line of out.split('\n')) {
+		const heading = line.match(/^### (.+)\.json$/);
+		if (heading) session = heading[1]!;
+		if (!line.startsWith('|')) continue;
+		const parts = line.split('|').slice(1, -1).map((part) => part.trim());
+		if (parts[0] === 'Metric') ports = parts.slice(2);
+		const metric = parts[0]!.match(/\((\w+_ns)\)$/)?.[1];
+		if (!metric) continue;
+		expected.set(`${session}/${metric}/Rust`, parts[1]!);
+		ports.forEach((port, index) => {
+			const ratio = parts[index + 2]!.match(/\(([\d.]+)x\)$/)?.[1];
+			if (!ratio) throw new Error(`no ratio in ${line}`);
+			expected.set(`${session}/${metric}/${port}`, ratio);
+		});
+	}
+	return expected;
+}
+
+const isBenched = (cell: { metric: string; port: string }) =>
+	cell.port.startsWith('Goose') && cell.metric.startsWith('bt_');
+
+describe('built site', () => {
+	const dist = join(SITE, 'dist');
+	let expected: Map<string, string>;
+
+	beforeAll(async () => {
+		rmSync(dist, { recursive: true, force: true });
+		const [result, table] = await Promise.all([build(SITE), expectedFromPython()]);
+		if (result.code !== 0) throw new Error(result.all);
+		expected = table;
+	}, BUILD_TIMEOUT);
+
+	test('the results page shows every cell of summarize.py, and benched cells show no number', () => {
+		// Five sessions, eight metrics: Rust plus 3, 3, 6, 6 and 7 ports.
+		expect(expected.size).toBe(8 * (4 + 4 + 7 + 7 + 8));
+		const cells = tableCells(readFileSync(join(dist, 'results/substrate/index.html'), 'utf8'));
+		const shown = new Map(cells.map((c) => [`${c.session}/${c.metric}/${c.port}`, c.text]));
+		expect(cells.length).toBe(expected.size);
+		expect([...shown.keys()].sort()).toEqual([...expected.keys()].sort());
+		for (const cell of cells) {
+			const key = `${cell.session}/${cell.metric}/${cell.port}`;
+			expect(`${key} ${cell.text}`).toBe(
+				`${key} ${isBenched(cell) ? 'benched' : expected.get(key)}`,
+			);
+		}
+	});
+
+	test('every table on every other page agrees with summarize.py', () => {
+		let compared = 0;
+		for (const file of htmlFiles(dist)) {
+			for (const cell of tableCells(readFileSync(file, 'utf8'))) {
+				const key = `${cell.session}/${cell.metric}/${cell.port}`;
+				expect(`${file} ${key} ${cell.text}`).toBe(
+					`${file} ${key} ${isBenched(cell) ? 'benched' : expected.get(key)}`,
+				);
+				compared += 1;
+			}
+		}
+		expect(compared).toBeGreaterThan(expected.size);
+	});
+
+	test('no table mixes the Mac session with Linux sessions', () => {
+		for (const file of htmlFiles(dist)) {
+			const html = readFileSync(file, 'utf8');
+			for (const table of html.match(/<table[\s\S]*?<\/table>/g) ?? []) {
+				const sessions = new Set(tableCells(table).map((cell) => cell.session));
+				expect(sessions.size).toBeLessThanOrEqual(1);
+			}
+		}
+	});
+
+	test('pages load nothing from another host', () => {
+		const external: string[] = [];
+		const files = readdirSync(dist, { recursive: true, encoding: 'utf8' });
+		for (const name of files) {
+			if (!/\.(html|css)$/.test(name)) continue;
+			const text = readFileSync(join(dist, name), 'utf8');
+			const loads = [
+				...text.matchAll(/<(?:script|img|iframe|source)\b[^>]*\bsrc="(?:https?:)?\/\/[^"]+"/g),
+				...text.matchAll(/<link\b(?=[^>]*\brel="(?:stylesheet|preload|preconnect|icon|modulepreload|shortcut icon)")[^>]*\bhref="(?:https?:)?\/\/(?!lang-bench\.dev\/)[^"]+"/g),
+				...text.matchAll(/url\(\s*["']?(?:https?:)?\/\/[^)]+\)/g),
+				...text.matchAll(/@import\s+["'](?:https?:)?\/\/[^"']+/g),
+			];
+			external.push(...loads.map((match) => `${name}: ${match[0]}`));
+		}
+		expect(external).toEqual([]);
+	});
+
+	test('internal links reach a page that exists', () => {
+		const missing: string[] = [];
+		for (const file of htmlFiles(dist)) {
+			const html = readFileSync(file, 'utf8');
+			for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)/g)) {
+				const target = join(dist, decodeURI(href!));
+				const ok = href!.endsWith('/') ? existsSync(join(target, 'index.html')) : existsSync(target);
+				if (!ok) missing.push(`${file.slice(dist.length)} -> ${href}`);
+			}
+		}
+		expect([...new Set(missing)]).toEqual([]);
+	});
+});
+
+describe('the build stops on a wrong output', () => {
+	const SESSION = 'interleave-linux-session1.json';
+
+	type Row = Record<string, unknown>;
+	type Damage = (rows: Row[]) => Row[];
+
+	const lastDigit = (value: string) => value.slice(0, -1) + ((Number(value.at(-1)) + 1) % 10);
+	const firstPart = (value: string) => value.replace(/^\d+/, lastDigit);
+
+	/** Changes one output in the first run of a port, as a wrong port would. */
+	const plant =
+		(port: string, output: string, edit: (value: string) => string): Damage =>
+		(rows) => {
+			const index = rows.findIndex((row) => row.lang === port);
+			return rows.map((row, i) => (i === index ? { ...row, [output]: edit(String(row[output])) } : row));
+		};
+	/** Changes one output in every run of one round, so that Rust and the ports still agree. */
+	const plantInAll =
+		(round: number, output: string): Damage =>
+		(rows) =>
+			rows.map((row) => (row.round === round ? { ...row, [output]: lastDigit(String(row[output])) } : row));
+	const drop =
+		(match: (row: Row) => boolean): Damage =>
+		(rows) =>
+			rows.filter((row) => !match(row));
+
+	// The control proves that a failure below comes from the damage.
+	const cases: { name: string; damage?: Damage; message: string[] }[] = [
+		{ name: 'control: an unchanged copy builds', message: [] },
+		{ name: 'V aHash', damage: plant('V', 'hash_sink', firstPart), message: ['port V', 'hash_sink'] },
+		{ name: 'Goose dense hits', damage: plant('Goose', 'ac_hits', firstPart), message: ['port Goose', 'ac_hits'] },
+		{ name: 'Goose packed hits', damage: plant('Goose', 'ac_hits', lastDigit), message: ['port Goose', 'ac_hits'] },
+		{ name: 'Osprey map', damage: plant('Osprey', 'bt_sink', lastDigit), message: ['port Osprey', 'bt_sink'] },
+		{
+			name: 'Rust and every port wrong together',
+			damage: plantInAll(3, 'hash_sink'),
+			message: ['round 3', 'port Rust', 'hash_sink'],
+		},
+		{ name: 'every V run missing', damage: drop((row) => row.lang === 'V'), message: ['port V', 'missing'] },
+		{ name: 'last round missing', damage: drop((row) => row.round === 10), message: ['round 10', 'no runs'] },
+	];
+	const results = new Map<string, Awaited<ReturnType<typeof build>> & { pages: boolean }>();
+
+	beforeAll(async () => {
+		await Promise.all(
+			cases.map(async ({ name, damage }) => {
+				const { site, raw } = copyOfRepo();
+				if (damage) {
+					const path = join(raw, SESSION);
+					const before = JSON.parse(readFileSync(path, 'utf8')) as Row[];
+					const after = damage(before);
+					expect(after).not.toEqual(before);
+					writeFileSync(path, JSON.stringify(after));
+				}
+				const result = await build(site);
+				results.set(name, { ...result, pages: existsSync(join(site, 'dist/index.html')) });
+			}),
+		);
+	}, BUILD_TIMEOUT);
+
+	for (const { name, damage, message } of cases) {
+		test(name, () => {
+			const result = results.get(name)!;
+			if (!damage) {
+				expect(result.all).toContain('Complete!');
+				expect(result.code).toBe(0);
+				expect(result.pages).toBe(true);
+				return;
+			}
+			expect(result.code).not.toBe(0);
+			expect(result.pages).toBe(false);
+			for (const part of [SESSION, ...message]) {
+				expect(result.all).toContain(part);
+			}
+		});
+	}
+});

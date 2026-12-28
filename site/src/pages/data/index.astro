@@ -1,0 +1,92 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import InlineText from '../../components/InlineText.astro';
+import { repoFile, repoTree } from '../../data/repo';
+
+const fields = [
+	{ name: 'sessions[].id', meaning: 'Name of the raw file, without its extension.' },
+	{ name: 'sessions[].platform', meaning: '`linux` or `macos`. Do not compare the two.' },
+	{ name: 'sessions[].rounds', meaning: 'Number of rounds. Each port runs once in a round.' },
+	{ name: 'sessions[].load1', meaning: 'Lowest and highest one-minute load average.' },
+	{ name: 'sessions[].ports', meaning: 'Ports in the session, in alphabetical order.' },
+	{ name: 'sessions[].rows[].metric', meaning: 'The timed step, for example `ac_scan_ns`.' },
+	{ name: 'sessions[].rows[].rustMs', meaning: 'Rust median, in milliseconds.' },
+	{
+		name: 'sessions[].rows[].cells[]',
+		meaning:
+			'One port: `ms` is its median and `ratio` is that median divided by the Rust median. A benched cell has neither.',
+	},
+	{
+		name: 'verdicts[]',
+		meaning: 'Language, workload, verdict, reason and the page that supports it.',
+	},
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Data',
+		tableOfContents: false,
+		description: 'The JSON behind the tables, its fields and the raw session files.',
+	}}
+>
+	<div class="lb-page">
+		<div class="lb-prose">
+			<p>
+				Every table on this site comes from one file:
+				<a href="/data/substrate.json">substrate.json</a>. The build makes it from
+				<a href={repoTree('benchmarks/substrate/results/raw')}>the raw session files</a>. The build
+				stops when an output differs from Rust and the port is not benched.
+			</p>
+			<p>
+				A ratio below 1.00 means that the port ran faster than our Rust reference code. It does not
+				mean that the language beat Rust.
+			</p>
+		</div>
+
+		<section class="lb-section">
+			<h2 id="fields">Fields</h2>
+			<div class="lb-table-wrap" tabindex="0" role="region" aria-label="JSON fields table">
+				<table class="lb-text-table">
+					<thead>
+						<tr>
+							<th scope="col">Field</th>
+							<th scope="col">Meaning</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							fields.map((field) => (
+								<tr>
+									<th scope="row">
+										<code>{field.name}</code>
+									</th>
+									<td>
+										<InlineText text={field.meaning} />
+									</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="benched-timings">Benched timings</h2>
+			<p>
+				The raw files keep the timings of benched ports, because they record every run. The site
+				leaves those timings out. A port that fails on another seed has not shown that it does the
+				same work as Rust.
+			</p>
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="licence">Licence</h2>
+			<p>
+				The data and the text are under <a href={repoFile('LICENSE-CC-BY-4.0.txt')}>CC BY 4.0</a>.
+				The code is under <a href={repoFile('LICENSE')}>Apache 2.0</a>.
+			</p>
+		</section>
+	</div>
+</StarlightPage>

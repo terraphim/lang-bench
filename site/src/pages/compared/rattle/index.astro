@@ -1,0 +1,141 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { postLink } from '../../../data/posts';
+
+// Source of every statement: the two posts linked at the end of the page.
+const rows = [
+	{
+		topic: 'Memory model',
+		goose: 'Data stacks. No heap, no garbage collector and no destructors.',
+		rattle: 'The Rust model: ownership, a borrow checker and a heap allocator.',
+	},
+	{
+		topic: 'How safety is obtained',
+		goose: 'Type and lifetime rules. There is no unsafe code.',
+		rattle: 'A proof for each program. The proof covers unsafe blocks too.',
+	},
+	{
+		topic: 'Functional correctness',
+		goose: 'Nothing beyond assert.',
+		rattle: 'Contracts, proved.',
+	},
+	{
+		topic: 'Bounds checks',
+		goose: 'Always on. The compiler removes the checks that it can prove away.',
+		rattle: 'A contract moves the obligation to the caller.',
+	},
+	{
+		topic: 'What you trust',
+		goose: 'The Goose compiler and the C compiler.',
+		rattle: 'The front end, AnTT, the model of x86 and Linux, and the bootstrap.',
+	},
+	{
+		topic: 'Calls into C',
+		goose: 'Allowed, with C files in the package.',
+		rattle: 'The C contract becomes an axiom, printed with the verdict.',
+	},
+	{
+		topic: 'Platforms',
+		goose: 'Emits C. We ran it on macOS and Linux.',
+		rattle: 'x86-64 Linux only.',
+	},
+];
+const links = [postLink('rattle'), postLink('blood')];
+const headings = [
+	{ depth: 2, slug: 'two-bets', text: 'Two different bets' },
+	{ depth: 2, slug: 'side-by-side', text: 'Side by side' },
+	{ depth: 2, slug: 'what-we-tested', text: 'What we tested' },
+	{ depth: 2, slug: 'posts', text: 'Posts' },
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Rattle: design comparison',
+		description: 'Rattle and Goose compared on design. Rattle is not benchmarked here.',
+	}}
+	headings={headings}
+>
+	<div class="lb-page">
+		<div class="lb-warning lb-prose">
+			<p><strong>Not benchmarked.</strong> We did not build Rattle, and we have no port.</p>
+		</div>
+
+		<section class="lb-section lb-prose">
+			<h2 id="two-bets">Two different bets</h2>
+			<p>
+				Rattle is a systems language that resembles Rust. Anthropic published it on 17 December 2026. Its
+				project states one goal: proofs about a program that reach the bytes of the executable.
+			</p>
+			<p>
+				Goose makes the safe default cheap. Its memory model is restricted, so memory safety becomes a
+				question for the type checker. Goose proves nothing about what a function computes.
+			</p>
+			<p>
+				Rattle makes the proof reach far. The programmer writes contracts. A proof checker named AnTT
+				checks them, and a verified backend carries them down to the executable. That is the claim of
+				the project.
+			</p>
+			<p>
+				The project also lists what a verified build does not promise. The front end is trusted. A
+				program that overflows its stack still meets its contract. The model of x86 and Linux is
+				tested against real systems, not proved equal to them.
+			</p>
+		</section>
+
+		<section class="lb-section">
+			<h2 id="side-by-side">Side by side</h2>
+			<div class="lb-table-wrap" tabindex="0" role="region" aria-label="Goose and Rattle design table">
+				<table class="lb-text-table">
+					<caption>
+						The Rattle column comes from the documents of the project. We did not check it.
+					</caption>
+					<thead>
+						<tr>
+							<th scope="col">Topic</th>
+							<th scope="col">Goose</th>
+							<th scope="col">Rattle, by its own documents</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							rows.map((row) => (
+								<tr>
+									<th scope="row">{row.topic}</th>
+									<td>{row.goose}</td>
+									<td>{row.rattle}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="what-we-tested">What we tested</h2>
+			<p>
+				We built and tested AnTT only. We gave it small projects with missing proofs, false theorems
+				and axioms that the project did not list. Its default check refused each one.
+			</p>
+			<p>
+				Two choices still make a check succeed without a full proof. One is the
+				<code>--allow-holes</code> option. The other is an axiom that the project file lists. The
+				exit code alone does not show either of them.
+			</p>
+		</section>
+
+		<section class="lb-section">
+			<h2 id="posts">Posts</h2>
+			<ul class="lb-rows">
+				{
+					links.map((link) => (
+						<li>
+							<a href={link.url}>{link.label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</div>
+</StarlightPage>

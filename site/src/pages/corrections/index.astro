@@ -1,0 +1,52 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import InlineText from '../../components/InlineText.astro';
+import { CORRECTIONS } from '../../data/corrections';
+import { displayDate, postById } from '../../data/posts';
+import { REPO_URL } from '../../data/repo';
+
+const corrections = CORRECTIONS.map((item) => ({ ...item, source: postById(item.post) }));
+const headings = corrections.map((item) => ({ depth: 2, slug: item.id, text: item.source.title }));
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Corrections',
+		description: 'Errors in our published posts and results, with what is true and what changed.',
+	}}
+	headings={headings}
+>
+	<div class="lb-page">
+		<p class="lb-prose">
+			This page lists what we published that was wrong, newest first. To report an error,
+			<a href={`${REPO_URL}/issues`}>open an issue on GitHub</a>.
+		</p>
+		{
+			corrections.map((item) => (
+				<section class="lb-section lb-prose">
+					<h2 id={item.id}>{item.source.title}</h2>
+					<p class="lb-note">
+						Corrected on <time datetime={item.date}>{displayDate(item.date)}</time>
+					</p>
+					<dl class="lb-facts">
+						<dt>What we said</dt>
+						<dd>
+							<InlineText text={item.said} />
+						</dd>
+						<dt>What is true</dt>
+						<dd>
+							<InlineText text={item.actual} />
+						</dd>
+						<dt>What changed</dt>
+						<dd>
+							<InlineText text={item.changed} />
+						</dd>
+					</dl>
+					<p>
+						<a href={item.source.url}>Read the post</a>
+					</p>
+				</section>
+			))
+		}
+	</div>
+</StarlightPage>

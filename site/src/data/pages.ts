@@ -1,0 +1,65 @@
+import { LANGUAGES, LANGUAGE_ORDER } from './languages';
+
+export interface Page {
+	label: string;
+	path: string;
+	description: string;
+	/** Heading that holds this page in the sidebar. */
+	group?: string;
+}
+
+/** Pages of the sidebar, in sidebar order. */
+export const SIDEBAR_PAGES: readonly Page[] = [
+	{ label: 'Latest', path: '/', description: 'One Linux session, the current verdicts and the posts.' },
+	{
+		label: 'Results',
+		path: '/results/substrate/',
+		description: 'Every published session, with one table for each.',
+	},
+	{ label: 'Languages', path: '/languages/', description: 'All languages in alphabetical order.' },
+	{
+		label: 'The bench',
+		path: '/the-bench/',
+		description: 'Ports with a wrong output or a crash, and the reason.',
+	},
+	{
+		label: 'Rattle',
+		path: '/compared/rattle/',
+		description: 'Rattle and Goose compared on design. Rattle is not benchmarked.',
+		group: 'Compared',
+	},
+	{
+		label: 'Method',
+		path: '/method/',
+		description: 'Workloads, output checks, seeds, sessions and ratios.',
+	},
+	{
+		label: 'Environment',
+		path: '/environment/',
+		description: 'The timing host and the compiler versions.',
+	},
+	{
+		label: 'Corrections',
+		path: '/corrections/',
+		description: 'What we published that was wrong, and what changed.',
+	},
+	{ label: 'Posts', path: '/posts/', description: 'The series Compilers at Dawn.' },
+	{ label: 'Data', path: '/data/', description: 'The published JSON and the raw files.' },
+];
+
+/** Every page of the site except the 404 page. */
+export const ALL_PAGES: readonly Page[] = [
+	...SIDEBAR_PAGES,
+	...LANGUAGE_ORDER.map((slug) => ({
+		label: LANGUAGES[slug].name,
+		path: `/languages/${slug}/`,
+		description: 'The port, its version, verdicts, results, checks and limits.',
+	})),
+];
+
+/** The same list in the shape that Starlight reads. */
+export function sidebar() {
+	return SIDEBAR_PAGES.map(({ label, path, group }) =>
+		group ? { label: group, items: [{ label, link: path }] } : { label, link: path },
+	);
+}
