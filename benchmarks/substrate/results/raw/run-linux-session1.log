@@ -1,0 +1,29 @@
+ 14:18:37 up 208 days,  5:46, 29 users,  load average: 6.14, 8.23, 4.71
+round 0 load 3.3 order ['Goose-pure', 'V', 'Cleverlang-O2', 'Goose', 'Cleverlang', 'Osprey', 'Rust']
+round 1 load 3.2 order ['Goose', 'Osprey', 'Cleverlang-O2', 'Goose-pure', 'V', 'Rust', 'Cleverlang']
+round 2 load 3.2 order ['Osprey', 'V', 'Rust', 'Cleverlang', 'Goose-pure', 'Cleverlang-O2', 'Goose']
+round 3 load 3.2 order ['Goose-pure', 'Cleverlang', 'Cleverlang-O2', 'Goose', 'V', 'Rust', 'Osprey']
+round 4 load 3.2 order ['Cleverlang-O2', 'Cleverlang', 'Rust', 'Osprey', 'V', 'Goose-pure', 'Goose']
+round 5 load 3.3 order ['Rust', 'Cleverlang', 'Goose-pure', 'Cleverlang-O2', 'Osprey', 'Goose', 'V']
+round 6 load 3.3 order ['Goose', 'V', 'Osprey', 'Cleverlang', 'Cleverlang-O2', 'Goose-pure', 'Rust']
+round 7 load 3.3 order ['Cleverlang-O2', 'Goose-pure', 'V', 'Goose', 'Osprey', 'Cleverlang', 'Rust']
+round 8 load 3.2 order ['Goose', 'Rust', 'Goose-pure', 'Cleverlang-O2', 'Cleverlang', 'Osprey', 'V']
+round 9 load 3.2 order ['Cleverlang', 'Cleverlang-O2', 'Goose-pure', 'V', 'Osprey', 'Goose', 'Rust']
+round 10 load 3.2 order ['Cleverlang', 'Osprey', 'Goose', 'Rust', 'Cleverlang-O2', 'Goose-pure', 'V']
+sink mismatches: none
+
+median ms over 11 interleaved rounds (min-max); ratio = median / Rust median
+| metric | Rust | Goose | Goose-pure | V | Osprey | Cleverlang | Cleverlang-O2 |
+|---|---|---|---|---|---|---|---|
+| ac_build_ns | 0.41 (0.39-0.45) 1.00x | 8.92 (8.15-10.40) 21.51x | 8.54 (8.29-11.16) 20.62x | 1.64 (1.59-2.31) 3.95x | 1.50 (1.45-1.62) 3.61x | 0.61 (0.58-0.76) 1.47x | 0.67 (0.66-0.90) 1.63x |
+| ac_scan_ns | 45.82 (45.27-49.62) 1.00x | 83.69 (83.00-85.85) 1.83x | 86.11 (82.41-90.62) 1.88x | 43.03 (42.60-46.46) 0.94x | 184.57 (180.64-247.88) 4.03x | 37.71 (36.99-42.14) 0.82x | 38.44 (37.79-42.46) 0.84x |
+| ahash_ns | 2.62 (2.56-2.88) 1.00x | 2.19 (1.98-3.49) 0.83x | 4.96 (4.95-9.09) 1.89x | 8.36 (8.33-9.70) 3.19x | 14.00 (13.98-14.41) 5.35x | 2.16 (2.08-3.92) 0.82x | 2.22 (2.17-4.14) 0.85x |
+| fxhash_ns | 2.46 (2.39-2.67) 1.00x | 1.64 (1.57-2.49) 0.66x | 4.50 (4.41-7.80) 1.82x | 4.24 (3.99-6.02) 1.72x | 12.58 (12.49-13.94) 5.11x | 2.34 (2.17-3.83) 0.95x | 1.99 (1.90-3.51) 0.81x |
+| bt_insert_ns | 22.68 (22.43-24.80) 1.00x | 16.90 (16.53-21.72) 0.75x | 16.65 (16.54-21.44) 0.73x | 42.37 (41.32-64.63) 1.87x | 38.65 (38.26-88.49) 1.70x | 20.99 (20.80-27.86) 0.93x | 22.78 (22.52-31.50) 1.00x |
+| bt_get_ns | 16.87 (16.70-17.58) 1.00x | 14.93 (14.69-16.84) 0.89x | 14.89 (14.67-16.47) 0.88x | 23.41 (23.28-34.30) 1.39x | 39.74 (39.22-68.27) 2.36x | 14.82 (14.56-16.22) 0.88x | 15.73 (15.60-19.02) 0.93x |
+| bt_remove_ns | 8.67 (8.57-9.12) 1.00x | 7.63 (7.48-9.21) 0.88x | 7.52 (7.47-9.18) 0.87x | 14.62 (14.49-21.68) 1.69x | 17.86 (17.44-27.47) 2.06x | 8.50 (8.34-10.05) 0.98x | 9.01 (8.84-11.14) 1.04x |
+| bt_iter_ns | 0.45 (0.42-0.48) 1.00x | 0.13 (0.12-0.18) 0.28x | 0.13 (0.12-0.18) 0.28x | 0.36 (0.35-0.51) 0.79x | 0.36 (0.35-0.48) 0.80x | 0.09 (0.08-0.11) 0.19x | 0.14 (0.14-0.20) 0.32x |
+Goose ac_packed_ns: 42.90 (42.31-48.31) 0.94x
+load1 during runs: median 3.2, min 3.2, max 3.3
+RUN EXIT 0
+ 14:21:53 up 208 days,  5:49, 27 users,  load average: 3.16, 6.21, 4.61
