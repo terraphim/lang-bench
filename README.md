@@ -17,6 +17,7 @@ The first suite is the **substrate benchmark**: Aho-Corasick, aHash, FxHash and 
 | `benchmarks/substrate/METHOD.md` | Workloads, output checks, ratio definition and port differences |
 | `benchmarks/substrate/ENVIRONMENT.md` | Tool versions and build commands |
 | `site/` | The Astro site. It builds its tables from the raw files |
+| `redirect/` | The redirect from language-benchmarks.dev to the same path on lang-bench.dev |
 | `LICENSE`, `LICENSE-CC-BY-4.0.txt`, `NOTICE` | The licences, and what each one covers |
 | `PROVENANCE.md`, `THIRD_PARTY.md` | Where each file came from, and the licences of other projects |
 
@@ -75,6 +76,8 @@ bun run build
 ```
 
 The build reads the raw files and checks every output against Rust. It stops when an output, a port or a round is missing. It also stops on a wrong output, unless that workload is benched.
+
+The site and the redirect are two Cloudflare Workers that serve static files. Each folder has a `wrangler.jsonc`.
 
 ## Report an error, or send a better port
 

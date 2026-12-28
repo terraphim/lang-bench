@@ -6,7 +6,7 @@ import {
 	type Verdict,
 	type WorkloadId,
 } from './types';
-import type { SessionInfo } from './sessions';
+import { DEFAULT_SEED_OUTPUTS, type SessionInfo } from './sessions';
 
 export const SINKS = ['ac_hits', 'hash_sink', 'bt_sink'] as const;
 export type SinkId = (typeof SINKS)[number];
@@ -510,10 +510,15 @@ export function publish(input: PublishInput): SessionTable {
 }
 
 /** Validate verdict coverage and the existence of every extra-seed raw file. */
+/**
+ * An extra seed file must be a session whose expected output is not the output of
+ * the default seeds. The build compares every run of that session with it.
+ */
 export function checkVerdicts(
 	verdicts: readonly Verdict[],
 	ports: readonly Port[],
 	existingFileNames: readonly string[],
+	sessions: Readonly<Record<string, SessionInfo>>,
 ): void {
 	const languages = new Set(ports.map((port) => port.language));
 	const files = new Set(existingFileNames);
@@ -530,9 +535,26 @@ export function checkVerdicts(
 		if (verdict.verdict === 'cleared' && verdict.extraSeedFiles.length === 0) {
 			throw new Error(`cleared verdict for ${verdict.language} ${verdict.workload} has no extraSeedFiles`);
 		}
+		const extraSeedPorts = new Set<string>();
 		for (const file of verdict.extraSeedFiles) {
 			if (!files.has(file)) {
 				throw new Error(`verdict for ${verdict.language} ${verdict.workload} lists missing raw file ${file}`);
+			}
+			const session = sessions[file.replace(/\.json$/, '')];
+			if (!session) {
+				throw new Error(`verdict for ${verdict.language} ${verdict.workload} lists ${file}, which is not in the session list`);
+			}
+			const sink = SINKS.find((item) => SINK_WORKLOADS[item] === verdict.workload)!;
+			if (session.reference[sink] === DEFAULT_SEED_OUTPUTS[sink]) {
+				throw new Error(`verdict for ${verdict.language} ${verdict.workload} lists ${file}, which records the default seeds`);
+			}
+			for (const port of session.ports) extraSeedPorts.add(port);
+		}
+		if (verdict.verdict === 'cleared') {
+			for (const port of ports) {
+				if (port.language === verdict.language && !extraSeedPorts.has(port.id)) {
+					throw new Error(`cleared verdict for ${verdict.language} ${verdict.workload} has no extra seed run of port ${port.id}`);
+				}
 			}
 		}
 	}

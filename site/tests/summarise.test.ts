@@ -9,7 +9,7 @@ import {
 	summarise,
 	type BenchmarkSession,
 } from '../src/data/summarise';
-import { SESSIONS } from '../src/data/sessions';
+import { DEFAULT_SEED_OUTPUTS, SESSIONS, type SessionInfo } from '../src/data/sessions';
 import { METRICS, type Verdict } from '../src/data/types';
 import { PORTS, VERDICTS } from '../src/data/verdicts';
 import { writeSubstrateData } from '../src/integrations/substrate-data';
@@ -399,29 +399,67 @@ describe('checkVerdicts', () => {
 		};
 	}
 
-	test('accepts a cleared verdict backed by a real extra-seed file name', () => {
-		const valid = verdict({ verdict: 'cleared', extraSeedFiles: [rawFiles[0]] });
-		expect(() => checkVerdicts([valid], PORTS, rawFiles)).not.toThrow();
+	// No session with other seeds exists yet, so this one only describes such a session.
+	const alternate: SessionInfo = {
+		...SESSIONS['interleave-linux-session1']!,
+		reference: { ac_hits: '1', hash_sink: '2:3', bt_sink: '4:5:6' },
+	};
+	const withAlternate = (session: SessionInfo) =>
+		[[...rawFiles, 'other-seeds.json'], { ...SESSIONS, 'other-seeds': session }] as const;
+	const cleared = verdict({ verdict: 'cleared', extraSeedFiles: ['other-seeds.json'] });
+
+	test('accepts a cleared verdict when a session has other seeds and every port of the language', () => {
+		expect(() => checkVerdicts([cleared], PORTS, ...withAlternate(alternate))).not.toThrow();
+	});
+
+	test('throws when a cleared verdict lists a session with the default seeds', () => {
+		for (const file of rawFiles) {
+			const wrong = verdict({ verdict: 'cleared', extraSeedFiles: [file] });
+			expect(() => checkVerdicts([wrong], PORTS, rawFiles, SESSIONS)).toThrow('records the default seeds');
+		}
+	});
+
+	test('throws when only another workload has other seeds', () => {
+		const otherWorkload = {
+			...alternate,
+			reference: { ...alternate.reference, ac_hits: DEFAULT_SEED_OUTPUTS.ac_hits },
+		};
+		expect(() => checkVerdicts([cleared], PORTS, ...withAlternate(otherWorkload))).toThrow(
+			'records the default seeds',
+		);
+	});
+
+	test('throws when one port of the language has no run with other seeds', () => {
+		const onlyPure = { ...alternate, ports: ['Goose-pure', 'V'] };
+		expect(() => checkVerdicts([cleared], PORTS, ...withAlternate(onlyPure))).toThrow(
+			'has no extra seed run of port Goose',
+		);
+	});
+
+	test('throws when a listed file is not in the session list', () => {
+		expect(() =>
+			checkVerdicts([cleared], PORTS, [...rawFiles, 'other-seeds.json'], SESSIONS),
+		).toThrow('not in the session list');
 	});
 
 	test('throws when two verdicts cover the same language and workload', () => {
 		const first = verdict({});
 		const second = verdict({});
-		expect(() => checkVerdicts([first, second], PORTS, rawFiles)).toThrow('two verdicts cover');
+		expect(() => checkVerdicts([first, second], PORTS, rawFiles, SESSIONS)).toThrow('two verdicts cover');
 	});
 
 	test('throws when a verdict names an unknown language', () => {
 		const unknown = verdict({ language: 'unknown-language' });
-		expect(() => checkVerdicts([unknown], PORTS, rawFiles)).toThrow('unknown language');
+		expect(() => checkVerdicts([unknown], PORTS, rawFiles, SESSIONS)).toThrow('unknown language');
 	});
 
 	test('throws when a cleared verdict has no extraSeedFiles', () => {
-		const cleared = verdict({ verdict: 'cleared', extraSeedFiles: [] });
-		expect(() => checkVerdicts([cleared], PORTS, rawFiles)).toThrow('has no extraSeedFiles');
+		const empty = verdict({ verdict: 'cleared', extraSeedFiles: [] });
+		expect(() => checkVerdicts([empty], PORTS, rawFiles, SESSIONS)).toThrow('has no extraSeedFiles');
 	});
 
 	test('throws when a listed file does not exist', () => {
 		const missing = verdict({ extraSeedFiles: ['not-a-real-raw-file.json'] });
-		expect(() => checkVerdicts([missing], PORTS, rawFiles)).toThrow('missing raw file');
+		expect(() => checkVerdicts([missing], PORTS, rawFiles, SESSIONS)).toThrow('missing raw file');
 	});
 });
