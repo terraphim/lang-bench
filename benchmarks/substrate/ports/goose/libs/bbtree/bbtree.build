@@ -1,0 +1,2 @@
+// Native bm64_get for this package.
+c_sources = ["bbtree_c.c"];

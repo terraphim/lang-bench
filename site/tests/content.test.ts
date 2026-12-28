@@ -285,12 +285,17 @@ describe('links to the repository', () => {
 		expect(checked).toBeGreaterThan(6);
 	});
 
-	test('each language page has either a source link or the "not published" sentence', () => {
+	test('each language page links to its source, and to no other folder', () => {
 		for (const { slug, source } of Object.values(LANGUAGES)) {
 			const html = page(`/languages/${slug}/`);
 			const linked = [...html.matchAll(REPO_LINK)].map((match) => match[1]!);
-			const says = html.includes('The source of this port is not published yet.');
-			expect({ slug, linked, says }).toEqual({ slug, linked: source ? [source] : [], says: !source });
+			const own = slug === 'rust-reference' ? 'reference/rust' : `ports/${slug}`;
+			expect({ slug, source, linked }).toEqual({
+				slug,
+				source: `benchmarks/substrate/${own}`,
+				linked: [`benchmarks/substrate/${own}`],
+			});
+			expect({ slug, says: /not published/i.test(html) }).toEqual({ slug, says: false });
 		}
 	});
 
@@ -300,7 +305,7 @@ describe('links to the repository', () => {
 			.filter((entry) => entry.isDirectory())
 			.map((entry) => `${ports}/${entry.name}`);
 		const linked = Object.values(LANGUAGES)
-			.map((item) => item.source ?? '')
+			.map((item) => item.source)
 			.filter((source) => source.startsWith(ports));
 		expect(linked.sort()).toEqual(published.sort());
 	});

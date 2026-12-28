@@ -1,0 +1,240 @@
+// @link: flashmap_bench
+
+extern fn bench_bytes(length: int) -> Ptr
+extern fn bench_bytes_drop(data: Ptr) -> int
+extern fn bench_byte_set(data: Ptr, index: int, value: int) -> int
+extern fn bench_load_le(data: Ptr, index: int, count: int) -> int
+extern fn bench_decode_hex(text: string) -> Ptr
+extern fn bench_parse_hex(text: string) -> int
+extern fn bench_mul_fold(a: int, b: int) -> int
+extern fn bench_u64(value: int) -> string
+extern fn bench_now() -> int
+extern fn bench_fail(message: string) -> int
+
+// The signed int constants denote the same 64-bit words as the Rust oracle.
+let ahMultiplier = 6364136223846793005
+let ahPad = 4983270260364809079
+let ahBuffer = -4732044268327596948
+let ahExtra0 = -4563226453097033507
+let ahExtra1 = 4577018097722394903
+let fxMultiplier = -1065810590584100411
+let fxSeed0 = 2611923443488327891
+let fxSeed1 = 1376283091369227076
+let fxMixKey = -6626703657320631856
+
+fn rotateLeft(value, count) =
+bitOr(shiftLeft(value, count), shiftRightLogical(value, 64 - count))
+
+fn load(data, index, count) =
+bench_load_le(data: data, index: index, count: count)
+
+fn ahLarge(hashWord, low, high) = {
+    let folded = bench_mul_fold(a: bitXor(low, ahExtra0), b: bitXor(high, ahExtra1))
+    rotateLeft(value: bitXor(wrapAdd(hashWord, ahPad), folded), count: 23)
+}
+
+fn ahFinish(hashWord) =
+rotateLeft(value: bench_mul_fold(a: hashWord, b: ahPad), count: bitAnd(hashWord, 63))
+
+fn ahBlocks(data, offset, end, hashWord) =
+match offset < end {
+    true => ahBlocks(data: data, offset: offset + 16, end: end,
+        hashWord: ahLarge(hashWord: hashWord, low: load(data: data, index: offset, count: 8),
+            high: load(data: data, index: offset + 8, count: 8)))
+    false => hashWord
+}
+
+fn ahSmall(data, offset, count, hashWord) = match count >= 4 {
+    true => ahLarge(hashWord: hashWord, low: load(data: data, index: offset, count: 4),
+        high: load(data: data, index: offset + count - 4, count: 4))
+    false => match count >= 2 {
+        true => ahLarge(hashWord: hashWord, low: load(data: data, index: offset, count: 2),
+            high: load(data: data, index: offset + count - 1, count: 1))
+        false => {
+            let byte = load(data: data, index: offset, count: count)
+            ahLarge(hashWord: hashWord, low: byte, high: byte)
+        }
+    }
+}
+
+fn ahState(data, offset, count) = {
+    let initial = wrapMul(wrapAdd(ahBuffer, count), ahMultiplier)
+    let end = offset + count
+    match count > 16 {
+        true => {
+            let tail = ahLarge(hashWord: initial, low: load(data: data, index: end - 16, count: 8),
+                high: load(data: data, index: end - 8, count: 8))
+            ahBlocks(data: data, offset: offset, end: end - 16, hashWord: tail)
+        }
+        false => match count > 8 {
+            true => ahLarge(hashWord: initial, low: load(data: data, index: offset, count: 8),
+                high: load(data: data, index: end - 8, count: 8))
+            false => ahSmall(data: data, offset: offset, count: count, hashWord: initial)
+        }
+    }
+}
+
+fn fxBlocks(data, offset, tail, left, right) =
+match offset < tail {
+    true => {
+        let x = load(data: data, index: offset, count: 8)
+        let y = load(data: data, index: offset + 8, count: 8)
+        let mixed = bench_mul_fold(a: bitXor(left, x), b: bitXor(fxMixKey, y))
+        fxBlocks(data: data, offset: offset + 16, tail: tail, left: right, right: mixed)
+    }
+    false => bench_mul_fold(
+        a: bitXor(left, load(data: data, index: tail, count: 8)),
+        b: bitXor(right, load(data: data, index: tail + 8, count: 8)))
+}
+
+fn fxPair(low, high) = bench_mul_fold(a: bitXor(fxSeed0, low), b: bitXor(fxSeed1, high))
+
+fn fxSmall(data, offset, count) = match count > 0 {
+    true => fxPair(low: load(data: data, index: offset, count: 1), high:
+        bitOr(shiftLeft(load(data: data, index: offset + count - 1, count: 1), 8),
+            load(data: data, index: offset + intDiv(count, 2), count: 1)))
+    false => fxPair(low: 0, high: 0)
+}
+
+fn fxState(data, offset, count) = {
+    let end = offset + count
+    let folded = match count > 16 {
+        true => fxBlocks(data: data, offset: offset, tail: end - 16, left: fxSeed0, right: fxSeed1)
+        false => match count >= 8 {
+            true => fxPair(low: load(data: data, index: offset, count: 8),
+                high: load(data: data, index: end - 8, count: 8))
+            false => match count >= 4 {
+                true => fxPair(low: load(data: data, index: offset, count: 4),
+                    high: load(data: data, index: end - 4, count: 4))
+                false => fxSmall(data: data, offset: offset, count: count)
+            }
+        }
+    }
+    wrapMul(bitXor(folded, count), fxMultiplier)
+}
+
+fn hashValue(algo: string, kind: string, data, count) = match "${algo} ${kind}" {
+    "ahash bytes" => ahFinish(ahState(data: data, offset: 0, count: count))
+    "ahash str" => ahFinish(bench_mul_fold(
+            a: bitXor(ahState(data: data, offset: 0, count: count), 255), b: ahMultiplier))
+    "ahash u64" => ahFinish(bench_mul_fold(
+            a: bitXor(load(data: data, index: 0, count: 8), ahBuffer), b: ahMultiplier))
+    "fxhash bytes" => rotateLeft(value: fxState(data: data, offset: 0, count: count), count: 26)
+    "fxhash str" => rotateLeft(value:
+        wrapMul(wrapAdd(fxState(data: data, offset: 0, count: count), 255), fxMultiplier), count: 26)
+    "fxhash u64" => rotateLeft(
+        value: wrapMul(load(data: data, index: 0, count: 8), fxMultiplier), count: 26)
+    _ => bench_fail("Unknown hash fixture algorithm and input type: ${algo}, ${kind}")
+}
+
+fn verifyLine(path: string, number: int, line) =
+match split(line, "\t") {
+    Success { value } => match value {
+        [algo, kind, input, expected] => {
+            let data = bench_decode_hex(input)
+            let count = intDiv(length(input), 2)
+            let got = match kind == "u64" && count != 8 {
+                true => bench_fail("${path}:${number}: expected exactly eight bytes for a u64 fixture")
+                false => hashValue(algo: algo, kind: kind, data: data, count: count)
+            }
+            let _drop = bench_bytes_drop(data)
+            match got == bench_parse_hex(expected) {
+                true => 1
+                false => bench_fail("${path}:${number}: hash mismatch, want ${expected}, got ${bench_u64(got)} decimal")
+            }
+        }
+        _ => bench_fail("${path}:${number}: invalid hash fixture row")
+    }
+    Error { message } => bench_fail(message)
+}
+
+fn verifyLines(path, lines, number, count) =
+match lines {
+    [] => count
+    [line, ...rest] => {
+        let passed = match line { "" => 0 _ => verifyLine(path: path, number: number, line: line) }
+        verifyLines(path: path, lines: rest, number: number + 1, count: count + passed)
+    }
+}
+
+fn verifyFile(path) = match readFile(path) {
+    Error { message } => bench_fail(message)
+    Success { value } => match split(value, "\n") {
+        Error { message } => bench_fail(message)
+        Success { value } => {
+            let count = verifyLines(path: path, lines: value, number: 1, count: 0)
+            match count > 0 {
+                false => bench_fail("${path}: empty hash fixtures")
+                true => {
+                    print("${path}: ${count} passed")
+                    count
+                }
+            }
+        }
+    }
+}
+
+fn emitWord(data, offset, remaining, seed) = match remaining {
+    0 => offset
+    _ => {
+        let next = wrapAdd(wrapMul(seed, ahMultiplier), 1442695040888963407)
+        let letter = 97 + shiftRightLogical(next, 11) % 26
+        let _write = bench_byte_set(data: data, index: offset, value: letter)
+        emitWord(data: data, offset: offset + 1, remaining: remaining - 1, seed: next)
+    }
+}
+
+fn makeKeys(data, index, offset) = match index == 1000000 {
+    true => offset
+    false => {
+        let next = emitWord(data: data, offset: offset, remaining: 8 + index % 24,
+            seed: wrapMul(index, 2654435761))
+        makeKeys(data: data, index: index + 1, offset: next)
+    }
+}
+
+fn hashKeys(data, useAh, index, offset, sink) =
+match index == 1000000 {
+    true => sink
+    false => {
+        let count = 8 + index % 24
+        let value = match useAh {
+            true => ahFinish(ahState(data: data, offset: offset, count: count))
+            false => rotateLeft(value: fxState(data: data, offset: offset, count: count), count: 26)
+        }
+        hashKeys(data: data, useAh: useAh, index: index + 1, offset: offset + count,
+            sink: bitXor(sink, value))
+    }
+}
+
+fn benchmark() = {
+    let data = bench_bytes(31000000)
+    let _used = makeKeys(data: data, index: 0, offset: 0)
+
+    let ahStart = bench_now()
+    let ahSink = hashKeys(data: data, useAh: true, index: 0, offset: 0, sink: 0)
+    let ahElapsed = bench_now() - ahStart
+    let fxStart = bench_now()
+    let fxSink = hashKeys(data: data, useAh: false, index: 0, offset: 0, sink: 0)
+    let fxElapsed = bench_now() - fxStart
+    let _drop = bench_bytes_drop(data)
+
+    print("ahash_ns,${ahElapsed}")
+    print("fxhash_ns,${fxElapsed}")
+    print("hash_sink,${bench_u64(ahSink)}:${bench_u64(fxSink)}")
+}
+
+fn main() = {
+    handle Arith {
+        overflow op lhs rhs _wrapped => bench_fail("Hash benchmark arithmetic overflow: ${lhs} ${op} ${rhs}")
+    }
+    match (listGet(args(), 0) ?: "") {
+        "bench" => benchmark()
+        "verify" => {
+            let _base = verifyFile("testdata/hash_vectors.tsv")
+            let _fuzz = verifyFile("testdata/fuzz_hash.tsv")
+            let _regex = verifyFile("testdata/fuzz_hash_regex.tsv")
+        }
+        _ => { let _fail = bench_fail("Usage: bench-hash verify|bench") }
+    }
+}

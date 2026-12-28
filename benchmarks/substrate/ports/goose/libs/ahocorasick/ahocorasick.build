@@ -1,0 +1,2 @@
+// Native ac_scan loop for this package.
+c_sources = ["ahocorasick_c.c"];

@@ -56,15 +56,9 @@ const headings = [
 						</li>
 					))}
 			</ul>
-			{
-				language.source ? (
-					<p>
-						<a href={repoTree(language.source)}>Source on GitHub</a>
-					</p>
-				) : (
-					<p class="lb-note">The source of this port is not published yet.</p>
-				)
-			}
+			<p>
+				<a href={repoTree(language.source)}>Source on GitHub</a>
+			</p>
 		</section>
 
 		<section class="lb-section">

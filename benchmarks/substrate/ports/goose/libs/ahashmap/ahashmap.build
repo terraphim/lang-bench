@@ -1,0 +1,5 @@
+// The native part of the ahashmap package: __uint128_t folded multiply
+// and unaligned word loads for ahash/fxhash, behind extern fns declared
+// in native.goose. Same algorithms as the Goose code — golden vectors
+// test both paths for bit-exactness.
+c_sources = ["ahashmap_c.c"];

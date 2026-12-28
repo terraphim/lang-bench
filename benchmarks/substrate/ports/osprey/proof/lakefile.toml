@@ -1,0 +1,9 @@
+name = "flashmap-arena-proof"
+
+[[require]]
+name = "lean4export"
+git = "https://github.com/leanprover/lean4export"
+rev = "cfefafacc917b2d14c5f9bb092ed337f71317a4a"
+
+[[lean_lib]]
+name = "ArenaBounds"

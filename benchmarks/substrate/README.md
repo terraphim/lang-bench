@@ -12,6 +12,9 @@ benchmarks/substrate/
   ports/
     blood/              six .blood sources, standard library only
     cleverlang/         bench.clvr
+    goose/              five .goose benchmarks and the libraries they import
+    osprey/             three .osp sources, a C bridge and a Lean proof
+    strata/             main.strata and its readable .st text
     v/                  six .v sources
   harness/
     interleave.py       portable timing harness
@@ -31,14 +34,14 @@ The harness resolves binaries by name inside the directory given to `--bin-dir`.
 |---|---|---|---|
 | `Rust` | `reference/rust` | `rust` | environment variables `WORD_SEED_MUL`, `AC_HAY_SEED`, `BT_SEED`, `RM_ITERS` |
 | `Blood` | `ports/blood` | `blood` | same four environment variables |
-| `Goose` | not published | `goose-ac`, `goose-hash`, `goose-btree` | fixed default seeds |
-| `Goose-pure` | not published | `goose-ac_pure`, `goose-hash_pure`, `goose-btree` | fixed default seeds |
+| `Goose` | `ports/goose` | `goose-ac`, `goose-hash`, `goose-btree` | fixed default seeds |
+| `Goose-pure` | `ports/goose` | `goose-ac_pure`, `goose-hash_pure`, `goose-btree` | fixed default seeds |
 | `V` | `ports/v` | `v` (run with `bench`) | fixed default seeds |
-| `Osprey` | not published | `osprey-ac`, `osprey-hash`, `osprey-btree` (each run with `bench`) | fixed default seeds |
+| `Osprey` | `ports/osprey` | `osprey-ac`, `osprey-hash`, `osprey-btree` (each run with `bench`) | fixed default seeds |
 | `Cleverlang` | `ports/cleverlang` | `clever-o3` | fixed at compile time |
 | `Cleverlang-O2` | `ports/cleverlang` | `clever-o2` | fixed at compile time |
-| `Strata` | not published | `strata` | CLI options `--word-mul`, `--hay-seed`, `--bt-seed`; not forwarded by the harness |
-| `Strata-inlined` | not published | `strata` (run with `--hash-variant inlined`) | same as Strata |
+| `Strata` | `ports/strata` | `strata` | CLI options `--word-mul`, `--hay-seed`, `--bt-seed`; not forwarded by the harness |
+| `Strata-inlined` | `ports/strata` | `strata` (run with `--hash-variant inlined`) | same as Strata |
 
 Goose C tier and Goose-pure share the `goose-btree` binary because the B+ tree port is the same code in both; the C tier differs in the Aho-Corasick scan and hashing.
 

@@ -1,5 +1,5 @@
-// CleverLang port of the flashmap-goose benchmark workload (bench/v/workload.v is the
-// template; reference/src/bin/bench.rs is the Rust reference). Pure CleverLang: no extern,
+// CleverLang port of the substrate benchmark workload (ports/v/workload.v is the
+// template; reference/rust/src/bin/bench.rs is the Rust reference). Pure CleverLang: no extern,
 // no @native, no unsafe. Default checks (overflow, bounds, shifts) stay on; the LCG and
 // hash state updates use the explicit wrapping operators +% and *%.
 //

@@ -1,0 +1,31 @@
+// bench_hash.goose — 1M keys, ahash/fxhash one-shot throughput, same as
+// reference/src/bin/bench.rs::bench_hash.
+import std;
+import os;
+import ahashmap from "../libs/ahashmap";
+import ahashmap.ahnative;
+
+fn lcg_next(s: u64&) -> u64 {
+    s = s * 6364136223846793005 + 1442695040888963407;
+    return s >> 11;
+}
+fn word(i: u64, len: i64, out: u8[>..]&) {
+    var g: u64 = i * 2654435761;
+    for j in 0..len { out.push('a' + (lcg_next(g) % 26) as u8); }
+}
+fn ::main() {
+    var lens: i64[>..] = [];
+    var buf: u8[>..] = [];
+    for i in 0..1000000 {
+        let st = buf.len;
+        word(i as u64, 8 + i % 24, buf);
+        lens.push(buf.len - st);
+    }
+    let t0 = clock_ns();
+    let sink = ahnative::ah_bbytes(buf[0..buf.len], lens[0..lens.len]);
+    let ah_ns = clock_ns() - t0;
+    let t1 = clock_ns();
+    let sink2 = ahnative::fx_bbytes(buf[0..buf.len], lens[0..lens.len]);
+    let fx_ns = clock_ns() - t1;
+    print("ahash_ns,", ah_ns, "\nfxhash_ns,", fx_ns, "\nhash_sink,", sink, ":", sink2, "\n");
+}

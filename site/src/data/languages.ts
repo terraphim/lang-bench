@@ -6,8 +6,8 @@ export interface LanguageInfo {
 	ported: string[];
 	version: string[];
 	limits: string[];
-	/** Folder of the source in this repository, or null when the source is not published. */
-	source: string | null;
+	/** Folder of the source in this repository. */
+	source: string;
 	articles: { label: string; url: string }[];
 }
 
@@ -72,7 +72,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	},
 	goose: {
 		slug: 'goose',
-		source: null,
+		source: 'benchmarks/substrate/ports/goose',
 		name: 'Goose',
 		ported: [
 			'The ports are in `bench/*.goose` with the minimal libraries they import.',
@@ -89,7 +89,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	},
 	osprey: {
 		slug: 'osprey',
-		source: null,
+		source: 'benchmarks/substrate/ports/osprey',
 		name: 'Osprey',
 		ported: [
 			'The port is 1,386 lines of Osprey plus a 171-line C bridge.',
@@ -132,7 +132,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	},
 	strata: {
 		slug: 'strata',
-		source: null,
+		source: 'benchmarks/substrate/ports/strata',
 		name: 'Strata',
 		ported: [
 			'The faithful port is 983 lines. The narrowed fast-hash variant is 1,157 lines.',

@@ -32,7 +32,7 @@ const { slug } = Astro.props;
 {
 	slug === 'goose' && (
 		<Fragment>
-			{/* Source: benchmarks/substrate/ports/goose/README.md (not published yet) */}
+			{/* Source: benchmarks/substrate/ports/goose/README.md */}
 			<p>We checked the builds and compared the output. We make no proof claim for this port.</p>
 		</Fragment>
 	)
@@ -40,23 +40,23 @@ const { slug } = Astro.props;
 {
 	slug === 'osprey' && (
 		<Fragment>
-			{/* Source: benchmarks/substrate/ports/osprey/proof/README.md (not published yet) */}
+			{/* Source: benchmarks/substrate/ports/osprey/proof/README.md */}
 			<p>
 				The theorem <code>arena_index_lt_capacity</code> covers natural-number arena index arithmetic. For valid
 				node IDs and slots,
 				it places the index below the arena length.
 			</p>
-			{/* Source: benchmarks/substrate/ports/osprey/proof/README.md (not published yet) */}
+			{/* Source: benchmarks/substrate/ports/osprey/proof/README.md */}
 			<p>
 				Machine-word overflow, the native storage bridge, and the tree's search and mutation
 				invariants are outside the theorem.
 			</p>
-			{/* Source: benchmarks/substrate/ports/osprey/proof/README.md (not published yet) */}
+			{/* Source: benchmarks/substrate/ports/osprey/proof/README.md */}
 			<p>
 				Lean 4.25.0 reported no axiom dependencies. The Osprey 0.31.1 proof kernel accepted the
 				exported theorem and rejected a control.
 			</p>
-			{/* Source: benchmarks/substrate/ports/osprey/proof/README.md (not published yet) */}
+			{/* Source: benchmarks/substrate/ports/osprey/proof/README.md */}
 			<p>Oracle replay exercises the compiled tree separately.</p>
 		</Fragment>
 	)
@@ -74,9 +74,9 @@ const { slug } = Astro.props;
 {
 	slug === 'strata' && (
 		<Fragment>
-			{/* Source: benchmarks/substrate/ports/strata/README.md (not published yet) */}
+			{/* Source: benchmarks/substrate/ports/strata/README.md */}
 			<p>A clean build verified the code before building it.</p>
-			{/* Source: benchmarks/substrate/ports/strata/README.md (not published yet) */}
+			{/* Source: benchmarks/substrate/ports/strata/README.md */}
 			<p>
 				The compiler printed 65 proven, 3 fuzzed and 18 counterexample entries for the changed
 				definitions.

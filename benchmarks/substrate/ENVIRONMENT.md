@@ -68,8 +68,6 @@ cp bench "$BIN/blood"
 
 ## Goose
 
-The source of this port is not published yet. These are the commands that we used.
-
 ```sh
 export GOOSE_STDLIB=/path/to/goose/stdlib
 for b in ac hash btree ac_pure hash_pure; do
@@ -89,8 +87,6 @@ v -prod -o "$BIN/v" benchmarks/substrate/ports/v
 `v` takes the directory `ports/v`; the binary is run as `v bench`. `v verify` expects `testdata/*.tsv` fixture files that are not part of this repository.
 
 ## Osprey
-
-The source of this port is not published yet. These are the commands that we used.
 
 ```sh
 clang -std=c11 -O3 -Wall -Wextra -Werror \
@@ -120,10 +116,9 @@ cp bench_o3 "$BIN/clever-o3"
 
 ## Strata
 
-The source of this port is not published yet. These are the commands that we used.
-
 ```sh
 cd benchmarks/substrate/ports/strata
+mkdir -p out
 strata build --release -o out/bench
 cp out/bench "$BIN/strata"
 ```

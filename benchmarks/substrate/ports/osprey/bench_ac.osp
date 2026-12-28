@@ -1,0 +1,605 @@
+// @link: flashmap_bench
+// Packed Aho-Corasick over byte classes. The native bridge only owns cells,
+// bytes and the clock. Trie construction and matching run in Osprey.
+
+extern fn bench_cells(length: int) -> Ptr
+extern fn bench_grow(data: Ptr, length: int) -> Ptr
+extern fn bench_get(data: Ptr, index: int) -> int
+extern fn bench_set(data: Ptr, index: int, value: int) -> int
+extern fn bench_drop(data: Ptr) -> int
+extern fn bench_now() -> int
+extern fn bench_bytes(length: int) -> Ptr
+extern fn bench_byte_get(data: Ptr, index: int) -> int
+extern fn bench_byte_set(data: Ptr, index: int, value: int) -> int
+extern fn bench_bytes_drop(data: Ptr) -> int
+extern fn bench_fail(message: string) -> int
+
+type Machine = {
+    classes: Ptr, transitions: Ptr, next: Ptr, lengths: Ptr,
+    empty: Ptr, emptyCount: int, maxLength: int, width: int
+}
+
+type Hits = { data: Ptr, used: int, capacity: int }
+type Candidate = { id: int, start: int, end: int }
+
+fn foldByte(byte, insensitive) =
+if insensitive && byte >= 65 && byte <= 90 { byte + 32 } else { byte }
+
+fn patternBytes(patterns, count) = match patterns {
+    [] => count
+    [pattern, ...tail] => patternBytes(tail, count + length(pattern))
+}
+
+fn discoverBytes(pattern, classes, insensitive, size) = match pattern {
+    [] => size
+    [byte, ...tail] => {
+        let folded = foldByte(byte, insensitive)
+        let prior = bench_get(classes, folded)
+        let nextSize = match prior == 0 {
+            true => {
+                let _ = bench_set(classes, folded, size)
+                size + 1
+            }
+            false => { size }
+        }
+        discoverBytes(tail, classes, insensitive, nextSize)
+    }
+}
+
+fn discoverClasses(patterns, classes, insensitive, size) = match patterns {
+    [] => size
+    [pattern, ...tail] => {
+        let nextSize = discoverBytes(pattern, classes, insensitive, size)
+        discoverClasses(tail, classes, insensitive, nextSize)
+    }
+}
+
+fn finishClasses(classes, insensitive, byte) =
+match insensitive && byte <= 90 {
+    true => {
+        let _ = bench_set(classes, byte, bench_get(classes, byte + 32))
+        finishClasses(classes, insensitive, byte + 1)
+    }
+    false => { 0 }
+}
+
+type Builder = { machine: Machine, heads: Ptr, tails: Ptr, states: int, emptyCount: int, maxLength: int }
+type Insertion = { node: int, states: int }
+
+fn insertBytes(pattern, machine, node, states) = match pattern {
+    [] => Insertion { node: node, states: states }
+    [byte, ...tail] => {
+        let cell = node * machine.width + bench_get(machine.classes, byte)
+        let child = bench_get(machine.transitions, cell)
+        match child == 0 {
+            true => {
+                let _ = bench_set(machine.transitions, cell, states)
+                insertBytes(tail, machine, states, states + 1)
+            }
+            false => { insertBytes(tail, machine, child, states) }
+        }
+    }
+}
+
+fn insertPatterns(patterns, builder, id) = match patterns {
+    [] => builder
+    [pattern, ...tail] => {
+        let size = length(pattern)
+        let machine = builder.machine
+        let _ = bench_set(machine.lengths, id, size)
+        match size == 0 {
+            true => {
+                let _ = bench_set(machine.empty, builder.emptyCount, id)
+                let next = Builder {
+                    machine: machine, heads: builder.heads, tails: builder.tails, states: builder.states,
+                    emptyCount: builder.emptyCount + 1, maxLength: builder.maxLength
+                }
+                insertPatterns(tail, next, id + 1)
+            }
+            false => {
+                let inserted = insertBytes(pattern, machine, 0, builder.states)
+                let currentTail = bench_get(builder.tails, inserted.node)
+                let _ = if currentTail == 0 {
+                    bench_set(builder.heads, inserted.node, id)
+                } else { bench_set(machine.next, currentTail, id) }
+                let _ = bench_set(builder.tails, inserted.node, id)
+                let maxLength = if size > builder.maxLength { size } else { builder.maxLength }
+                let next = Builder {
+                    machine: machine, heads: builder.heads, tails: builder.tails, states: inserted.states,
+                    emptyCount: builder.emptyCount, maxLength: maxLength
+                }
+                insertPatterns(tail, next, id + 1)
+            }
+        }
+    }
+}
+
+type Breadth = { machine: Machine, heads: Ptr, tails: Ptr, queue: Ptr, failure: Ptr }
+
+fn finishRoot(bfs, column, size) =
+match column == bfs.machine.width {
+    true => { size }
+    false => {
+        let child = bench_get(bfs.machine.transitions, column)
+        match child == 0 {
+            true => { finishRoot(bfs, column + 1, size) }
+            false => {
+                let _ = bench_set(bfs.queue, size, child)
+                finishRoot(bfs, column + 1, size + 1)
+            }
+        }
+    }
+}
+
+fn finishRow(bfs, node, fallback, column, size) =
+match column == bfs.machine.width {
+    true => { size }
+    false => {
+        let row = node * bfs.machine.width
+        let edge = row + column
+        let destination = bench_get(bfs.machine.transitions, edge)
+        let fallbackChild = bench_get(bfs.machine.transitions, fallback * bfs.machine.width + column)
+        match destination == 0 {
+            true => {
+                let _ = bench_set(bfs.machine.transitions, edge, fallbackChild)
+                finishRow(bfs, node, fallback, column + 1, size)
+            }
+            false => {
+                let _ = bench_set(bfs.failure, destination, fallbackChild)
+                let _ = bench_set(bfs.queue, size, destination)
+                finishRow(bfs, node, fallback, column + 1, size + 1)
+            }
+        }
+    }
+}
+
+fn finishDfa(bfs, cursor, size) =
+match cursor == size {
+    true => { 0 }
+    false => {
+        let node = bench_get(bfs.queue, cursor)
+        let fallback = bench_get(bfs.failure, node)
+        let suffix = bench_get(bfs.heads, fallback)
+        let ownTail = bench_get(bfs.tails, node)
+        let _ = if ownTail == 0 {
+            bench_set(bfs.heads, node, suffix)
+        } else { bench_set(bfs.machine.next, ownTail, suffix) }
+        let nextSize = finishRow(bfs, node, fallback, 0, size)
+        finishDfa(bfs, cursor + 1, nextSize)
+    }
+}
+
+// Store a destination's pre-multiplied row and head in its transition.
+// The destination row uses the lower 32 bits and the output ID uses the upper 32.
+fn packDfa(machine, heads, edge, end) =
+match edge == end {
+    true => { 0 }
+    false => {
+        let destination = bench_get(machine.transitions, edge)
+        let head = bench_get(heads, destination)
+        let _ = bench_set(machine.transitions, edge, bitOr(shiftLeft(head, 32), destination * machine.width))
+        packDfa(machine, heads, edge + 1, end)
+    }
+}
+
+fn buildAc(patterns, insensitive) = {
+    let maxStates = patternBytes(patterns, 1)
+    let patternCount = length(patterns)
+    let classes = bench_cells(256)
+    let width = discoverClasses(patterns, classes, insensitive, 1)
+    let _ = finishClasses(classes, insensitive, 65)
+    let capacity = maxStates * width
+    let _ = if capacity > 4294967296 || patternCount > 4294967295 {
+        bench_fail("Aho-Corasick machine exceeds the packed transition range")
+    } else { 0 }
+    let machine = Machine {
+        classes: classes, transitions: bench_cells(capacity),
+        next: bench_cells(patternCount + 1), lengths: bench_cells(patternCount + 1),
+        empty: bench_cells(patternCount), emptyCount: 0, maxLength: 0, width: width
+    }
+    let heads = bench_cells(maxStates)
+    let tails = bench_cells(maxStates)
+    let started = Builder { machine: machine, heads: heads, tails: tails, states: 1, emptyCount: 0, maxLength: 0 }
+    let inserted = insertPatterns(patterns, started, 1)
+    let queue = bench_cells(inserted.states)
+    let failure = bench_cells(inserted.states)
+    let bfs = Breadth { machine: machine, heads: heads, tails: tails, queue: queue, failure: failure }
+    let size = finishRoot(bfs, 0, 0)
+    let _ = finishDfa(bfs, 0, size)
+    let edges = inserted.states * width
+    let _ = packDfa(machine, heads, 0, edges)
+    let _ = bench_drop(queue)
+    let _ = bench_drop(failure)
+    let _ = bench_drop(tails)
+    let _ = bench_drop(heads)
+    Machine {
+        classes: classes, transitions: machine.transitions,
+        next: machine.next, lengths: machine.lengths, empty: machine.empty,
+        emptyCount: inserted.emptyCount, maxLength: inserted.maxLength, width: width
+    }
+}
+
+fn dropAc(machine) = {
+    let _ = bench_drop(machine.classes)
+    let _ = bench_drop(machine.transitions)
+    let _ = bench_drop(machine.next)
+    let _ = bench_drop(machine.lengths)
+    bench_drop(machine.empty)
+}
+
+fn addHit(hits, id, start, end) = {
+    let capacity = if hits.used == hits.capacity { hits.capacity * 2 } else { hits.capacity }
+    let data = if hits.used == hits.capacity {
+        bench_grow(hits.data, capacity * 3)
+    } else { hits.data }
+    let cell = hits.used * 3
+    let _ = bench_set(data, cell, id)
+    let _ = bench_set(data, cell + 1, start)
+    let _ = bench_set(data, cell + 2, end)
+    Hits { data: data, used: hits.used + 1, capacity: capacity }
+}
+
+fn emptyHits(machine, index, end, hits) =
+match index == machine.emptyCount {
+    true => { hits }
+    false => {
+        let next = addHit(hits, bench_get(machine.empty, index), end, end)
+        emptyHits(machine, index + 1, end, next)
+    }
+}
+
+fn terminalHits(machine, id, end, hits) =
+match id == 0 {
+    true => { hits }
+    false => {
+        let start = end - bench_get(machine.lengths, id)
+        let next = addHit(hits, id, start, end)
+        terminalHits(machine, bench_get(machine.next, id), end, next)
+    }
+}
+
+type Overlap = { row: int, hits: Hits }
+
+fn scanOverlapSegment(ac, text, limit, index, row, hits) =
+match index == limit {
+    true => Overlap { row: row, hits: hits }
+    false => {
+        let class = bench_get(ac.classes, bench_byte_get(text, index))
+        let edge = bench_get(ac.transitions, row + class)
+        let end = index + 1
+        let id = shiftRightLogical(edge, 32)
+        let real = if id == 0 { hits } else { terminalHits(ac, id, end, hits) }
+        let next = if ac.emptyCount == 0 { real } else { emptyHits(ac, 0, end, real) }
+        scanOverlapSegment(ac, text, limit, end, bitAnd(edge, 4294967295), next)
+    }
+}
+
+// Osprey 0.31.1 does not eliminate all managed-return tail calls.
+// Keep recursion bounded per segment and carry the DFA state across each cut.
+fn scanOverlap(ac, text, length, index, row, hits) =
+match index == length {
+    true => hits
+    false => {
+        let limit = if length - index < 2048 { length } else { index + 2048 }
+        let next = scanOverlapSegment(ac, text, limit, index, row, hits)
+        scanOverlap(ac, text, length, limit, next.row, next.hits)
+    }
+}
+
+fn scanEmptyStandard(machine, end, limit, hits) =
+match end > limit {
+    true => { hits }
+    false => {
+        let next = addHit(hits, bench_get(machine.empty, 0), end, end)
+        scanEmptyStandard(machine, end + 1, limit, next)
+    }
+}
+
+fn firstLegal(machine, id, end, floor) =
+if id == 0 || end - bench_get(machine.lengths, id) >= floor { id } else {
+    firstLegal(machine, bench_get(machine.next, id), end, floor)
+}
+
+fn scanStandard(ac, text, length, index, row, floor, hits) =
+match index == length {
+    true => { hits }
+    false => {
+        let m = ac
+        let class = bench_get(m.classes, bench_byte_get(text, index))
+        let edge = bench_get(m.transitions, row + class)
+        let end = index + 1
+        let id = firstLegal(m, shiftRightLogical(edge, 32), end, floor)
+        match id == 0 {
+            true => {
+                scanStandard(ac, text, length, end, bitAnd(edge, 4294967295), floor, hits)
+            }
+            false => {
+                let next = addHit(hits, id, end - bench_get(m.lengths, id), end)
+                scanStandard(ac, text, length, end, bitAnd(edge, 4294967295), end, next)
+            }
+        }
+    }
+}
+
+// Resolve the candidate chain using Goose's delayed leftmost commit rule.
+fn dropCovered(pending, end) = match pending {
+    [] => []
+    [first, ...tail] => if first.start < end { dropCovered(tail, end) } else { pending }
+}
+
+fn addCandidate(pending, candidate, preferFirst) = match pending {
+    [] => [candidate]
+    [first, ...tail] => {
+        let better = if preferFirst { candidate.id < first.id } else { candidate.end > first.end }
+        match candidate.start < first.start && candidate.end <= first.start {
+            true => listPrepend(addCandidate(tail, first, preferFirst), candidate)
+            false => if candidate.start < first.start || (candidate.start == first.start && better) {
+                listPrepend(dropCovered(tail, candidate.end), candidate)
+            } else {
+                if candidate.start < first.end || (candidate.start == first.start && candidate.end == first.end) {
+                    pending
+                } else { listPrepend(addCandidate(tail, candidate, preferFirst), first) }
+            }
+        }
+    }
+}
+
+fn collectCandidates(machine, id, end, floor, wasEmpty, preferFirst, pending) =
+match id == 0 {
+    true => pending
+    false => {
+        let start = end - bench_get(machine.lengths, id)
+        let updated = if start > floor || (start == floor && !wasEmpty) {
+            addCandidate(pending, Candidate { id: id, start: start, end: end }, preferFirst)
+        } else { pending }
+        collectCandidates(machine, bench_get(machine.next, id), end, floor, wasEmpty, preferFirst, updated)
+    }
+}
+
+fn dropBoundary(pending, floor, wasEmpty) = match pending {
+    [] => []
+    [first, ...tail] => if first.start < floor || (first.start == floor && (wasEmpty || first.start == first.end)) {
+        dropBoundary(tail, floor, wasEmpty)
+    } else { pending }
+}
+
+type Commit = { floor: int, wasEmpty: bool, emitted: Hits, pending: List<Candidate> }
+
+fn commitReady(current, until) = match current.pending {
+    [] => current
+    [first, ...tail] => match until > first.start {
+        false => current
+        true => {
+            let empty = first.start == first.end
+            let next = Commit {
+                floor: first.end, wasEmpty: empty,
+                emitted: addHit(current.emitted, first.id, first.start, first.end),
+                pending: dropBoundary(tail, first.end, empty)
+            }
+            commitReady(next, until)
+        }
+    }
+}
+
+fn flushCandidates(pending, hits) = match pending {
+    [] => hits
+    [first, ...tail] => flushCandidates(tail, addHit(hits, first.id, first.start, first.end))
+}
+
+fn scanLeftmost(ac, text, length, index, row, current, preferFirst) =
+match index == length {
+    true => flushCandidates(current.pending, current.emitted)
+    false => {
+        let class = bench_get(ac.classes, bench_byte_get(text, index))
+        let edge = bench_get(ac.transitions, row + class)
+        let end = index + 1
+        let seeded = if end > current.floor && ac.emptyCount > 0 {
+            addCandidate(current.pending, Candidate { id: bench_get(ac.empty, 0), start: end, end: end }, preferFirst)
+        } else { current.pending }
+        let pending = collectCandidates(ac, shiftRightLogical(edge, 32), end,
+            current.floor, current.wasEmpty, preferFirst, seeded)
+        let updated = Commit {
+            floor: current.floor, wasEmpty: current.wasEmpty,
+            emitted: current.emitted, pending: pending
+        }
+        scanLeftmost(ac, text, length, end, bitAnd(edge, 4294967295),
+            commitReady(updated, end + 1 - ac.maxLength), preferFirst)
+    }
+}
+
+fn scanAc(ac, text, length, kind, hits) =
+match kind == "overlap" || kind == "ci" || kind == "ci_ov" {
+    true => scanOverlap(ac, text, length, 0, 0, emptyHits(ac, 0, 0, hits))
+    false => match kind == "std" || kind == "ci_no" {
+        true => if ac.emptyCount > 0 {
+            scanEmptyStandard(ac, 0, length, hits)
+        } else { scanStandard(ac, text, length, 0, 0, 0, hits) }
+        false => {
+            let pending = if ac.emptyCount > 0 {
+                [Candidate { id: bench_get(ac.empty, 0), start: 0, end: 0 }]
+            } else { [] }
+            let started = Commit { floor: 0, wasEmpty: false, emitted: hits, pending: pending }
+            scanLeftmost(ac, text, length, 0, 0, started, kind == "lmf")
+        }
+    }
+}
+
+fn newHits(capacity) = Hits { data: bench_cells(capacity * 3), used: 0, capacity: capacity }
+
+fn hexDigit(byte) =
+if byte >= 48 && byte <= 57 { byte - 48 }
+else { if byte >= 97 && byte <= 102 { byte - 87 } else { bench_fail("invalid hexadecimal digit") } }
+
+fn decodeHexFrom(text, index, accum) = match index >= byteLength(text) {
+    true => accum
+    false => {
+        let high = hexDigit(byteAt(text, index) ?: -1)
+        let low = hexDigit(byteAt(text, index + 1) ?: -1)
+        decodeHexFrom(text, index + 2, listPrepend(accum, high * 16 + low))
+    }
+}
+
+fn decodeHex(text) = listReverse(decodeHexFrom(text, 0, []))
+
+fn copyBytes(bytes, dest, end) = match bytes {
+    [] => end
+    [byte, ...tail] => {
+        let _ = bench_byte_set(dest, end, byte)
+        copyBytes(tail, dest, end + 1)
+    }
+}
+
+fn checkMatches(expected, hits, index) = match expected {
+    [] => index == hits.used
+    [encoded, ...tail] => match index >= hits.used {
+        true => false
+        false => {
+            let fields = split(encoded, ",") ?: []
+            let id = parseInt(listGet(fields, 0) ?: "") ?: -1
+            let start = parseInt(listGet(fields, 1) ?: "") ?: -1
+            let end = parseInt(listGet(fields, 2) ?: "") ?: -1
+            let cell = index * 3
+            id == bench_get(hits.data, cell) - 1 && start == bench_get(hits.data, cell + 1) &&
+            end == bench_get(hits.data, cell + 2) && checkMatches(tail, hits, index + 1)
+        }
+    }
+}
+
+fn verifyCase(kind, patternsText, haystackText, expectedText) = {
+    let patterns = if patternsText == "-" { [] } else {
+        mapList(split(patternsText, ",") ?: [], decodeHex)
+    }
+    let haystack = decodeHex(haystackText)
+    let size = length(haystack)
+    let text = bench_bytes(size)
+    let _ = copyBytes(haystack, text, 0)
+    let ac = buildAc(patterns, startsWith(kind, "ci"))
+    let expected = if expectedText == "" { [] } else { split(expectedText, ";") ?: [] }
+    let hits = scanAc(ac, text, size, kind, newHits(32))
+    let same = checkMatches(expected, hits, 0)
+    let _ = bench_drop(hits.data)
+    let _ = bench_bytes_drop(text)
+    let _ = dropAc(ac)
+    same
+}
+
+type Cases = { passed: int, skipped: int }
+
+fn replay(rows, path, passed, skipped) = match rows {
+    [] => Cases { passed: passed, skipped: skipped }
+    [line, ...tail] => if line == "" { replay(tail, path, passed, skipped) } else {
+        replayRow(split(line, "\t") ?: [], tail, path, passed, skipped)
+    }
+}
+
+fn replayRow(fields, tail, path, passed, skipped) = match fields {
+    [name, kind, patterns, text, expected] => if startsWith(kind, "anch_") {
+        replay(tail, path, passed, skipped + 1)
+    } else {
+        if verifyCase(kind, patterns, text, expected) { replay(tail, path, passed + 1, skipped) }
+        else { failedCases("${path}: mismatch: ${name} (${kind})") }
+    }
+    _ => failedCases("${path}: malformed AC fixture")
+}
+
+fn failedCases(message) = {
+    let _ = bench_fail(message)
+    Cases { passed: 0, skipped: 0 }
+}
+
+fn verifyPath(path) = match readFile(path) {
+    Success { value } => {
+        let results = replay(lines(value), path, 0, 0)
+        print("${path}: ${results.passed} passed, ${results.skipped} anchored skipped")
+    }
+    Error { message } => {
+        let _ = bench_fail(message)
+        print("")
+    }
+}
+
+fn verifyPaths(paths) = match paths {
+    [] => print("Osprey AC fixtures verified")
+    [path, ...tail] => {
+        let _ = verifyPath(path)
+        verifyPaths(tail)
+    }
+}
+
+fn lcg(seed) = wrapAdd(wrapMul(seed, 6364136223846793005), 1442695040888963407)
+
+fn nextWord(seed, remaining, accum) = match remaining == 0 {
+    true => listReverse(accum)
+    false => {
+        let next = lcg(seed)
+        let byte = 97 + shiftRightLogical(next, 11) % 26
+        nextWord(next, remaining - 1, listPrepend(accum, byte))
+    }
+}
+
+fn benchPatterns(index, accum) = match index == 500 {
+    true => listReverse(accum)
+    false => {
+        let pattern = nextWord(wrapMul(index, 2654435761), 4 + index % 12, [])
+        benchPatterns(index + 1, listPrepend(accum, pattern))
+    }
+}
+
+fn benchHaystack(patterns, dest, seed, length) = match length >= 1048576 {
+    true => length
+    false => {
+        let next = lcg(seed)
+        match shiftRightLogical(next, 11) % 4 == 0 {
+            true => {
+                let patternSeed = lcg(next)
+                let pattern = listGet(patterns, shiftRightLogical(patternSeed, 11) % 500) ?: []
+                let end = copyBytes(pattern, dest, length)
+                benchHaystack(patterns, dest, patternSeed, end)
+            }
+            false => {
+                let _ = bench_byte_set(dest, length, 120)
+                benchHaystack(patterns, dest, next, length + 1)
+            }
+        }
+    }
+}
+
+type BenchmarkScan = { hits: Hits, total: int }
+
+fn benchmarkScan(ac, text, length, scan, remaining) = match remaining == 0 {
+    true => scan
+    false => {
+        let reused = Hits { data: scan.hits.data, used: 0, capacity: scan.hits.capacity }
+        let matched = scanAc(ac, text, length, "overlap", reused)
+        benchmarkScan(ac, text, length, BenchmarkScan { hits: matched, total: scan.total + matched.used }, remaining - 1)
+    }
+}
+
+fn runBenchmark() = {
+    let patterns = benchPatterns(0, [])
+    let startBuild = bench_now()
+    let ac = buildAc(patterns, false)
+    let buildNs = bench_now() - startBuild
+    let text = bench_bytes(1048576 + 15)
+    let length = benchHaystack(patterns, text, 7, 0)
+    let warm = scanAc(ac, text, length, "overlap", newHits(32))
+    let startScan = bench_now()
+    let measured = benchmarkScan(ac, text, length, BenchmarkScan { hits: warm, total: 0 }, 10)
+    let scanNs = bench_now() - startScan
+    let _ = bench_drop(measured.hits.data)
+    let _ = bench_bytes_drop(text)
+    let _ = dropAc(ac)
+    print("ac_build_ns,${buildNs}")
+    print("ac_scan_ns,${scanNs}")
+    print("ac_hits,${measured.total}")
+}
+
+fn main() = exactArithmetic(fn() => match args() {
+        ["verify"] => verifyPaths(["testdata/ac_cases.tsv", "testdata/fuzz_ac.tsv", "testdata/fuzz_ac_regex.tsv"])
+        ["verify", ...paths] => verifyPaths(paths)
+        ["bench"] => runBenchmark()
+        _ => {
+            let _ = bench_fail("usage: bench-ac verify [AC TSV …] | bench")
+            print("")
+        }
+})
