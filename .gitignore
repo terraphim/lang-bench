@@ -1,0 +1,15 @@
+/bin/
+out/
+target/
+.blood/
+.strata/
+__pycache__/
+*.pyc
+*.o
+*.a
+.DS_Store
+benchmarks/substrate/ports/blood/bench
+benchmarks/substrate/ports/cleverlang/bench_o2
+benchmarks/substrate/ports/cleverlang/bench_o2.c
+benchmarks/substrate/ports/cleverlang/bench_o3
+benchmarks/substrate/ports/cleverlang/bench.proofs.json
