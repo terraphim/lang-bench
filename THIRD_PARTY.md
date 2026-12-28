@@ -13,6 +13,7 @@ No compiler, runtime, toolchain, downloaded archive or third-party binary is inc
 | Goose | building the Goose ports | Apache-2.0 | no |
 | V | building the V port | MIT | no |
 | Osprey | building the Osprey port | not checked | no |
+| Lean 4 and lean4export | checking the Osprey port's proof | Apache-2.0 | no |
 | Cleverlang | building the Cleverlang port | Apache-2.0 WITH LLVM-exception | no |
 | Strata | building and running the Strata port | no licence file in the 0.5.8 snapshot | no |
 | Rattle | design comparison only | Apache-2.0 | no; not built or benchmarked |
@@ -60,4 +61,4 @@ The three verdict icons in `site/src/components/VerdictBadge.astro` are from Fon
 
 ## Port sources
 
-We wrote the files under `benchmarks/substrate/ports/`. The licences in the first table cover the compilers and their own code. They do not cover the port files. The source of the Goose, Osprey and Strata ports is not published. `PROVENANCE.md` says why.
+We wrote the files under `benchmarks/substrate/ports/`. The licences in the first table cover the compilers and their own code. They do not cover the port files.

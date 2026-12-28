@@ -11,7 +11,7 @@ The first suite is the **substrate benchmark**: Aho-Corasick, aHash, FxHash and 
 | Path | Content |
 |---|---|
 | `benchmarks/substrate/reference/rust/` | The Rust reference that defines the expected output |
-| `benchmarks/substrate/ports/` | Source of the Blood, Cleverlang and V ports, each with a build note |
+| `benchmarks/substrate/ports/` | Source of the Blood, Cleverlang, Goose, Osprey, Strata and V ports, each with a build note |
 | `benchmarks/substrate/harness/` | The timing harness, its schema and its tests. Python standard library only |
 | `benchmarks/substrate/results/` | Five recorded sessions, their run logs and the script that makes the tables |
 | `benchmarks/substrate/METHOD.md` | Workloads, output checks, ratio definition and port differences |
@@ -23,7 +23,6 @@ The first suite is the **substrate benchmark**: Aho-Corasick, aHash, FxHash and 
 
 ## What is not here
 
-- **Goose, Osprey and Strata ports.** We measured them, and their results are in the raw files. Their source is not published yet.
 - **Rattle.** We compared its design only. We did not build it, and we have no port.
 - **Compilers, binaries and test fixtures.** Install the compilers from their own projects.
 

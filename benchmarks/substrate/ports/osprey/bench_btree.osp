@@ -1,0 +1,541 @@
+// @link: flashmap_bench
+// Flat 64-way B+ tree. The bridge owns raw cells and the clock. All
+// routing, splits, borrowing, merges and ordered walks run in Osprey.
+extern fn bench_cells(length: int) -> Ptr
+extern fn bench_get(data: Ptr, index: int) -> int
+extern fn bench_set(data: Ptr, index: int, value: int) -> int
+extern fn bench_drop(data: Ptr) -> int
+extern fn bench_now() -> int
+extern fn bench_fail(message: string) -> int
+extern fn bench_u64(value: int) -> string
+
+let fan = 64
+let half = 32
+let innerMin = 31
+let countSlot = 0
+let leafSlot = 1
+let nextSlot = 2
+let parentSlot = 3
+// One extra key/value slot and two child slots for transient overflow.
+let keys = 4
+let values = 69
+let children = 134
+let stride = 200
+let rootSlot = 0
+let sizeSlot = 1
+let freshSlot = 2
+let freeSlot = 3
+
+// newTree bounds the arena size before allocation, and every slot is
+// accessed through the bridge's checked index.
+fn addr(node, slot) = wrapAdd(wrapAdd(4, wrapMul(node, stride)), slot)
+fn nodeRead(tree, node, slot) = bench_get(tree, addr(node, slot))
+fn nodeWrite(tree, node, slot, value) = bench_set(tree, addr(node, slot), value)
+fn nodeCount(tree, node) = nodeRead(tree, node, countSlot)
+fn nodeLeaf(tree, node) = nodeRead(tree, node, leafSlot) == 1
+fn keyAt(tree, node, i) = nodeRead(tree, node, wrapAdd(keys, i))
+fn valueAt(tree, node, i) = nodeRead(tree, node, wrapAdd(values, i))
+fn childAt(tree, node, i) = nodeRead(tree, node, wrapAdd(children, i))
+fn putKey(tree, node, i, value) = nodeWrite(tree, node, wrapAdd(keys, i), value)
+fn putChild(tree, node, i, value) = nodeWrite(tree, node, wrapAdd(children, i), value)
+fn putEntry(tree, node, i, key, val) = {
+    let _ = putKey(tree, node, i, key)
+    nodeWrite(tree, node, wrapAdd(values, i), val)
+}
+fn copyEntry(tree, target, to, source, from) =
+    putEntry(tree, target, to, keyAt(tree, source, from), valueAt(tree, source, from))
+
+fn freshNode(tree, leaf, parent) = {
+    let recycled = bench_get(tree, freeSlot)
+    let id = (recycled >= 0) ? {
+        let _ = bench_set(tree, freeSlot, nodeRead(tree, recycled, nextSlot))
+        recycled
+    } : {
+        let next = bench_get(tree, freshSlot)
+        let _ = bench_set(tree, freshSlot, next + 1)
+        next
+    }
+    let _ = nodeWrite(tree, id, countSlot, 0)
+    let _ = nodeWrite(tree, id, leafSlot, leaf)
+    let _ = nodeWrite(tree, id, nextSlot, -1)
+    let _ = nodeWrite(tree, id, parentSlot, parent)
+    id
+}
+
+fn releaseNode(tree, id) = {
+    let _ = nodeWrite(tree, id, nextSlot, bench_get(tree, freeSlot))
+    bench_set(tree, freeSlot, id)
+}
+
+fn newTree(maxEntries) = {
+    // A non-root leaf holds at least 32 keys and each non-root branch at
+    // least 32 children. A free list makes capacity depend on live nodes.
+    let nodeCapacity = intDiv(maxEntries, innerMin) + 4
+    let tree = bench_cells(4 + nodeCapacity * stride)
+    let _ = bench_set(tree, freeSlot, -1)
+    let _ = bench_set(tree, rootSlot, freshNode(tree, 1, -1))
+    tree
+}
+
+fn scanPosition(tree, node, key, i, count, includeEqual) =
+    (i >= count) ? { i } : {
+        let candidate = keyAt(tree, node, i)
+        (candidate < key || (includeEqual && candidate == key)) ? {
+            scanPosition(tree, node, key, wrapAdd(i, 1), count, includeEqual)
+        } : { i }
+    }
+
+fn leafFor(tree, node, key) =
+    (nodeLeaf(tree, node)) ? { node } : {
+        let i = scanPosition(tree, node, key, 0, nodeCount(tree, node), true)
+        leafFor(tree, childAt(tree, node, i), key)
+    }
+
+fn leafPosition(tree, leaf, key) =
+    scanPosition(tree, leaf, key, 0, nodeCount(tree, leaf), false)
+
+fn findChild(tree, parent, child, i) = {
+    (i > nodeCount(tree, parent)) ? bench_fail("B+ tree child missing") : {
+        (childAt(tree, parent, i) == child) ? i : findChild(tree, parent, child, i + 1)
+    }
+}
+
+fn lookupAddress(tree, key) = {
+    let leaf = leafFor(tree, bench_get(tree, rootSlot), key)
+    let i = leafPosition(tree, leaf, key)
+    (i < nodeCount(tree, leaf) && keyAt(tree, leaf, i) == key) ?
+        addr(leaf, wrapAdd(values, i)) : -1
+}
+
+fn treeGet(tree, key) = {
+    let location = lookupAddress(tree, key)
+    (location >= 0) ? Success { value: bench_get(tree, location) }
+        : Error { message: "missing key" }
+}
+
+type SlotKind = EntrySlot | KeySlot | ChildSlot
+
+fn shiftSlotsRight(tree, node, edge, i, kind) = {
+    (i <= edge) ? 0 : {
+        let previous = i - 1
+        let _ = match kind {
+            EntrySlot => copyEntry(tree, node, i, node, previous)
+            KeySlot => putKey(tree, node, i, keyAt(tree, node, previous))
+            ChildSlot => putChild(tree, node, i, childAt(tree, node, previous))
+        }
+        shiftSlotsRight(tree, node, edge, previous, kind)
+    }
+}
+
+fn copyEntries(tree, target, to, source, from, end) =
+    (from >= end) ? { 0 } : {
+        let _ = copyEntry(tree, target, to, source, from)
+        copyEntries(tree, target, to + 1, source, from + 1, end)
+    }
+
+fn copyKeys(tree, target, to, source, from, end) =
+    (from >= end) ? { 0 } : {
+        let _ = putKey(tree, target, to, keyAt(tree, source, from))
+        copyKeys(tree, target, to + 1, source, from + 1, end)
+    }
+
+fn copyChildren(tree, target, to, source, from, end) =
+    (from >= end) ? { 0 } : {
+        let child = childAt(tree, source, from)
+        let _ = putChild(tree, target, to, child)
+        let _ = (target != source) ? { nodeWrite(tree, child, parentSlot, target) } : { 0 }
+        copyChildren(tree, target, to + 1, source, from + 1, end)
+    }
+
+fn insertParent(tree, left, separator, right) = {
+    let parent = nodeRead(tree, left, parentSlot)
+    (parent < 0) ? {
+        let root = freshNode(tree, 0, -1)
+        let _ = putKey(tree, root, 0, separator)
+        let _ = putChild(tree, root, 0, left)
+        let _ = putChild(tree, root, 1, right)
+        let _ = nodeWrite(tree, root, countSlot, 1)
+        let _ = nodeWrite(tree, left, parentSlot, root)
+        let _ = nodeWrite(tree, right, parentSlot, root)
+        bench_set(tree, rootSlot, root)
+    } : {
+        let count = nodeCount(tree, parent)
+        let i = findChild(tree, parent, left, 0)
+        let _ = shiftSlotsRight(tree, parent, i, count, KeySlot)
+        let _ = shiftSlotsRight(tree, parent, i + 1, count + 1, ChildSlot)
+        let _ = putKey(tree, parent, i, separator)
+        let _ = putChild(tree, parent, i + 1, right)
+        let _ = nodeWrite(tree, right, parentSlot, parent)
+        (count + 1 < fan) ? { nodeWrite(tree, parent, countSlot, count + 1) } : {
+            let sibling = freshNode(tree, 0, nodeRead(tree, parent, parentSlot))
+            let promoted = keyAt(tree, parent, half)
+            let _ = copyKeys(tree, sibling, 0, parent, half + 1, fan)
+            let _ = copyChildren(tree, sibling, 0, parent, half + 1, fan + 1)
+            let _ = nodeWrite(tree, sibling, countSlot, innerMin)
+            let _ = nodeWrite(tree, parent, countSlot, half)
+            insertParent(tree, parent, promoted, sibling)
+        }
+    }
+}
+
+fn treeInsert(tree, key, value) = {
+    let leaf = leafFor(tree, bench_get(tree, rootSlot), key)
+    let i = leafPosition(tree, leaf, key)
+    let count = nodeCount(tree, leaf)
+    (i < count && keyAt(tree, leaf, i) == key) ? {
+        let _ = nodeWrite(tree, leaf, wrapAdd(values, i), value)
+        false
+    } : {
+        let _ = shiftSlotsRight(tree, leaf, i, count, EntrySlot)
+        let _ = putEntry(tree, leaf, i, key, value)
+        let _ = bench_set(tree, sizeSlot, bench_get(tree, sizeSlot) + 1)
+        let _ = (count < fan) ? { nodeWrite(tree, leaf, countSlot, count + 1) } : {
+            let right = freshNode(tree, 1, nodeRead(tree, leaf, parentSlot))
+            let _ = copyEntries(tree, right, 0, leaf, half, fan + 1)
+            let _ = nodeWrite(tree, right, countSlot, half + 1)
+            let _ = nodeWrite(tree, leaf, countSlot, half)
+            let _ = nodeWrite(tree, right, nextSlot, nodeRead(tree, leaf, nextSlot))
+            let _ = nodeWrite(tree, leaf, nextSlot, right)
+            insertParent(tree, leaf, keyAt(tree, right, 0), right)
+        }
+        true
+    }
+}
+
+fn deleteInternal(tree, parent, i) = {
+    let count = nodeCount(tree, parent)
+    let _ = copyKeys(tree, parent, i, parent, i + 1, count)
+    let _ = copyChildren(tree, parent, i + 1, parent, i + 2, count + 1)
+    nodeWrite(tree, parent, countSlot, count - 1)
+}
+
+fn borrowLeft(tree, node, count, left, leftCount, parent, i, leaf) = {
+    let _ = (leaf) ? {
+        let _ = shiftSlotsRight(tree, node, 0, count, EntrySlot)
+        let _ = copyEntry(tree, node, 0, left, leftCount - 1)
+        putKey(tree, parent, i - 1, keyAt(tree, node, 0))
+    } : {
+        let _ = shiftSlotsRight(tree, node, 0, count, KeySlot)
+        let _ = shiftSlotsRight(tree, node, 0, count + 1, ChildSlot)
+        let _ = putKey(tree, node, 0, keyAt(tree, parent, i - 1))
+        let _ = copyChildren(tree, node, 0, left, leftCount, leftCount + 1)
+        putKey(tree, parent, i - 1, keyAt(tree, left, leftCount - 1))
+    }
+    let _ = nodeWrite(tree, left, countSlot, leftCount - 1)
+    nodeWrite(tree, node, countSlot, count + 1)
+}
+
+fn borrowRight(tree, node, count, right, rightCount, parent, i, leaf) = {
+    let _ = (leaf) ? {
+        let _ = copyEntry(tree, node, count, right, 0)
+        let _ = copyEntries(tree, right, 0, right, 1, rightCount)
+        putKey(tree, parent, i, keyAt(tree, right, 0))
+    } : {
+        let _ = putKey(tree, node, count, keyAt(tree, parent, i))
+        let _ = copyChildren(tree, node, count + 1, right, 0, 1)
+        let _ = putKey(tree, parent, i, keyAt(tree, right, 0))
+        let _ = copyKeys(tree, right, 0, right, 1, rightCount)
+        copyChildren(tree, right, 0, right, 1, rightCount + 1)
+    }
+    let _ = nodeWrite(tree, right, countSlot, rightCount - 1)
+    nodeWrite(tree, node, countSlot, count + 1)
+}
+
+fn mergeSiblings(tree, left, right, parent, i, leaf) = {
+    let leftCount = nodeCount(tree, left)
+    let rightCount = nodeCount(tree, right)
+    let _ = (leaf) ? {
+        let _ = copyEntries(tree, left, leftCount, right, 0, rightCount)
+        let _ = nodeWrite(tree, left, countSlot, leftCount + rightCount)
+        nodeWrite(tree, left, nextSlot, nodeRead(tree, right, nextSlot))
+    } : {
+        let _ = putKey(tree, left, leftCount, keyAt(tree, parent, i))
+        let _ = copyKeys(tree, left, leftCount + 1, right, 0, rightCount)
+        let _ = copyChildren(tree, left, leftCount + 1, right, 0, rightCount + 1)
+        nodeWrite(tree, left, countSlot, leftCount + rightCount + 1)
+    }
+    let _ = releaseNode(tree, right)
+    deleteInternal(tree, parent, i)
+}
+
+fn rebalance(tree, node) = {
+    let parent = nodeRead(tree, node, parentSlot)
+    let count = nodeCount(tree, node)
+    let leaf = nodeLeaf(tree, node)
+    let minimum = (leaf) ? { half } : { innerMin }
+    (parent < 0) ? {
+        (!leaf && count == 0) ? {
+            let root = childAt(tree, node, 0)
+            let _ = nodeWrite(tree, root, parentSlot, -1)
+            let _ = bench_set(tree, rootSlot, root)
+            releaseNode(tree, node)
+        } : { 0 }
+    } : { (count >= minimum) ? { 0 } : {
+        let i = findChild(tree, parent, node, 0)
+        let left = (i > 0) ? { childAt(tree, parent, i - 1) } : { -1 }
+        let right = (i < nodeCount(tree, parent)) ? { childAt(tree, parent, i + 1) } : { -1 }
+        let leftCount = (left >= 0) ? { nodeCount(tree, left) } : { 0 }
+        let rightCount = (right >= 0) ? { nodeCount(tree, right) } : { 0 }
+        (leftCount > minimum) ? { borrowLeft(tree, node, count, left, leftCount, parent, i, leaf) } : { (rightCount > minimum) ? { borrowRight(tree, node, count, right, rightCount, parent, i, leaf) } : {
+            let _ = (left >= 0) ? { mergeSiblings(tree, left, node, parent, i - 1, leaf) } : { mergeSiblings(tree, node, right, parent, i, leaf) }
+            rebalance(tree, parent)
+        } }
+    } }
+}
+
+fn treeRemove(tree, key) = {
+    let leaf = leafFor(tree, bench_get(tree, rootSlot), key)
+    let i = leafPosition(tree, leaf, key)
+    let count = nodeCount(tree, leaf)
+    (i >= count || keyAt(tree, leaf, i) != key) ? { false } : {
+        let _ = copyEntries(tree, leaf, i, leaf, i + 1, count)
+        let _ = nodeWrite(tree, leaf, countSlot, count - 1)
+        let _ = bench_set(tree, sizeSlot, bench_get(tree, sizeSlot) - 1)
+        let parent = nodeRead(tree, leaf, parentSlot)
+        let _ = (parent >= 0 && i == 0 && count > 1) ? {
+            let child = findChild(tree, parent, leaf, 0)
+            (child > 0) ? { putKey(tree, parent, child - 1, keyAt(tree, leaf, 0)) } : { 0 }
+        } : { 0 }
+        let _ = rebalance(tree, leaf)
+        true
+    }
+}
+
+fn extremeLeaf(tree, node, last) =
+    (nodeLeaf(tree, node)) ? { node } : {
+        let i = (last) ? { nodeCount(tree, node) } : { 0 }
+        extremeLeaf(tree, childAt(tree, node, i), last)
+    }
+
+fn walkSum(tree, leaf, total) =
+    (leaf < 0) ? { total } : {
+        let subtotal = range(0, nodeCount(tree, leaf)) |> fold(total, fn(acc, i) =>
+            wrapAdd(acc, bitXor(keyAt(tree, leaf, i), valueAt(tree, leaf, i))))
+        walkSum(tree, nodeRead(tree, leaf, nextSlot), subtotal)
+    }
+
+type LookupStep = { rng: int, hits: int }
+
+fn nextLcg(rng) = wrapAdd(wrapMul(rng, 6364136223846793005), 1442695040888963407)
+
+fn benchmarkTree() = {
+    let n = 200000
+    let tree = newTree(n)
+    let started = bench_now()
+    let inserted = range(0, n) |> fold(-7046029254386353131, fn(rng, _) => {
+        let keyState = nextLcg(rng)
+        let valueState = nextLcg(keyState)
+        let _ = treeInsert(tree, shiftRightLogical(keyState, 11) % 800000, shiftRightLogical(valueState, 11))
+        valueState
+    })
+    let insertNs = bench_now() - started
+    let lookupStart = bench_now()
+    let found = range(0, n) |> fold(LookupStep { rng: inserted, hits: 0 }, fn(step, _) => {
+        let next = nextLcg(step.rng)
+        let address = lookupAddress(tree, shiftRightLogical(next, 11) % 800000)
+        let hit = (address >= 0) ? 1 : 0
+        LookupStep { rng: next, hits: step.hits + hit }
+    })
+    let getNs = bench_now() - lookupStart
+    let removeStart = bench_now()
+    let removed = range(0, 100000) |> fold(LookupStep { rng: found.rng, hits: 0 }, fn(step, _) => {
+        let next = nextLcg(step.rng)
+        let hit = (treeRemove(tree, shiftRightLogical(next, 11) % 800000)) ? { 1 } : { 0 }
+        LookupStep { rng: next, hits: step.hits + hit }
+    })
+    let removeNs = bench_now() - removeStart
+    let walkStart = bench_now()
+    let total = walkSum(tree, extremeLeaf(tree, bench_get(tree, rootSlot), false), 0)
+    let walkNs = bench_now() - walkStart
+    let _ = bench_drop(tree)
+    print("bt_insert_ns,${insertNs}")
+    print("bt_get_ns,${getNs}")
+    print("bt_remove_ns,${removeNs}")
+    print("bt_iter_ns,${walkNs}")
+    print("bt_sink,${found.hits}:${removed.hits}:${bench_u64(total)}")
+}
+
+fn main() = {
+    handle Arith {
+        overflow operation left right _ => bench_fail("B+ tree arithmetic overflow: ${operation} (${left}, ${right})")
+        remainderByZero lhs => bench_fail("B+ tree division by zero: ${lhs}")
+    }
+    match args() {
+        ["bench"] => benchmarkTree()
+        ["verify"] => verifyTree()
+        _ => { let _ = bench_fail("usage: bench_btree bench|verify") }
+    }
+}
+
+type FixtureRow = { sequence: string, op: string, arg1: string, arg2: string, expected: string }
+type ReplayStep = { tree: Ptr, sequence: string }
+
+fn require<T, E>(result: Result<T, E>, reason) = match result {
+    Success { value } => value
+    Error => {
+        let _ = bench_fail(reason)
+        require(result, reason)
+    }
+}
+
+fn parseRow(line) =
+    match require(split(line, "\t"), "could not split B+ tree fixture row") {
+        [seq, op, arg1, arg2, expected] => FixtureRow { sequence: seq, op: op, arg1: arg1, arg2: arg2, expected: expected }
+        _ => {
+            let _ = bench_fail("invalid B+ tree fixture row: ${line}")
+            parseRow(line)
+        }
+    }
+
+fn hexDigit(byte) =
+    (byte >= 48 && byte <= 57) ? byte - 48
+    : (byte >= 97 && byte <= 102) ? byte - 87
+    : bench_fail("invalid hexadecimal B+ tree fixture field")
+
+fn parseHex(field) =
+    range(0, byteLength(field)) |> fold(0, fn(result, i) =>
+        bitOr(shiftLeft(result, 4), hexDigit(require(byteAt(field, i), "missing hex digit"))))
+
+let hexDigits = "0123456789abcdef"
+fn showHex(value) =
+    range(0, 16) |> fold("", fn(result, i) => {
+        let nibble = bitAnd(shiftRightLogical(value, (15 - i) * 4), 15)
+        result + require(substring(hexDigits, nibble, nibble + 1), "invalid hex nibble")
+    })
+
+fn flag(value) = value ? "1" : "0"
+fn formatIntEntry(key, value) = showHex(key) + "=" + showHex(value)
+fn formatStringEntry(ranks, key, value) =
+    require(ranks[key], "string fixture rank missing") + "=" + toString(value)
+
+// For string fixtures, lowercase hexadecimal preserves byte ordering.
+// Use its order-preserving rank as the arena key and decode on output.
+fn stringRank(ranks, encoded, lo, hi) = (lo >= hi) ? lo : {
+    let mid = lo + intDiv(hi - lo, 2)
+    let value = require(ranks[mid], "invalid string fixture rank")
+    (value < encoded) ? stringRank(ranks, encoded, mid + 1, hi)
+        : stringRank(ranks, encoded, lo, mid)
+}
+
+fn formatMany(tree, leaf, index, limited, limit, formatter, result) =
+    (leaf < 0) ? result : {
+        let count = nodeCount(tree, leaf)
+        (index >= count) ? formatMany(tree, nodeRead(tree, leaf, nextSlot), 0, limited, limit, formatter, result)
+        : {
+            let key = keyAt(tree, leaf, index)
+            (limited && key >= limit) ? result : {
+                let entry = formatter(key, valueAt(tree, leaf, index))
+                let next = listAppend(result, entry)
+                formatMany(tree, leaf, index + 1, limited, limit, formatter, next)
+            }
+        }
+    }
+
+fn intRange(tree, lo, hi) = {
+    let leaf = leafFor(tree, bench_get(tree, rootSlot), lo)
+    let first = leafPosition(tree, leaf, lo)
+    join(formatMany(tree, leaf, first, true, hi, formatIntEntry, []), ";")
+}
+
+fn firstLast(tree, last) = (bench_get(tree, sizeSlot) == 0) ? "-" : {
+    let leaf = extremeLeaf(tree, bench_get(tree, rootSlot), last)
+    let i = last ? (nodeCount(tree, leaf) - 1) : 0
+    formatIntEntry(keyAt(tree, leaf, i), valueAt(tree, leaf, i))
+}
+
+fn evalInt(tree, row) = {
+    let key = parseHex(row.arg1)
+    match row.op {
+        "i" => flag(treeInsert(tree, key, parseHex(row.arg2)))
+        "r" => flag(treeRemove(tree, key))
+        "g" => match treeGet(tree, key) {
+            Success { value } => showHex(value)
+            Error => "-"
+        }
+        "f" => firstLast(tree, false)
+        "l" => firstLast(tree, true)
+        "R" => intRange(tree, key, parseHex(row.arg2))
+        "c" => toString(bench_get(tree, sizeSlot))
+        _ => {
+            let _ = bench_fail("unknown B+ tree fixture operation: ${row.op}")
+            ""
+        }
+    }
+}
+
+fn evalString(tree, row, ranks) = {
+    let key = stringRank(ranks, row.arg1, 0, length(ranks))
+    match row.op {
+        "i" => flag(treeInsert(tree, key, intDiv(byteLength(row.arg1), 2)))
+        "r" => flag(treeRemove(tree, key))
+        "g" => match treeGet(tree, key) {
+            Success { value } => toString(value)
+            Error => "-"
+        }
+        "d" => {
+            let leaf = extremeLeaf(tree, bench_get(tree, rootSlot), false)
+            let formatter = fn(k, v) => formatStringEntry(ranks, k, v)
+            join(formatMany(tree, leaf, 0, false, 0, formatter, []), ";")
+        }
+        _ => {
+            let _ = bench_fail("unknown string B+ tree fixture operation: ${row.op}")
+            ""
+        }
+    }
+}
+
+fn replayTree(path) = {
+    let text = require(readFile(path), "cannot read B+ tree fixture: ${path}")
+    let rows = mapList(lines(text), parseRow)
+    let count = length(rows)
+    let _ = (count == 0) ? bench_fail("empty B+ tree fixture: ${path}") : 0
+    let ranks = listSort(mapList(filterList(rows, fn(row) => row.sequence == "str"), fn(row) => row.arg1))
+    let first = require(rows[0], "missing first fixture row")
+    let final = range(0, count) |> fold(ReplayStep { tree: newTree(count), sequence: first.sequence }, fn(previous, i) => {
+        let row = require(rows[i], "missing B+ tree fixture row")
+        let tree = (previous.sequence == row.sequence) ? previous.tree : {
+            let _ = bench_drop(previous.tree)
+            newTree(count)
+        }
+        let got = (row.sequence == "str") ? evalString(tree, row, ranks) : evalInt(tree, row)
+        let _ = (got == row.expected) ? 0 :
+            bench_fail("${path}:${i + 1} ${row.sequence} ${row.op}: wanted [${row.expected}], got [${got}]")
+        ReplayStep { tree: tree, sequence: row.sequence }
+    })
+    let _ = bench_drop(final.tree)
+    print("${path}: ${count} passed")
+}
+
+fn verifyDepth() = {
+    let n = 5000
+    let tree = newTree(n)
+    range(0, n) |> forEach(fn(i) => {
+        let added = treeInsert(tree, i, i)
+        let _ = added ? 0 : bench_fail("duplicate insert in deep B+ tree at ${i}")
+    })
+    range(0, 2500) |> forEach(fn(i) => {
+        forEachList([i, n - i - 1], fn(key) => {
+            let found = treeGet(tree, key)
+            let _ = match found {
+                Success { value } => (value == key) ? 0 : bench_fail("wrong value in deep B+ tree at ${key}")
+                Error => bench_fail("missing key in deep B+ tree at ${key}")
+            }
+            let _ = treeRemove(tree, key) ? 0 : bench_fail("failed deep B+ tree removal at ${key}")
+        })
+    })
+    let root = bench_get(tree, rootSlot)
+    let _ = (bench_get(tree, sizeSlot) == 0 && nodeLeaf(tree, root) && nodeCount(tree, root) == 0) ?
+        0 : bench_fail("deep B+ tree failed to collapse its root")
+    let _ = bench_drop(tree)
+    print("deep B+ tree: ${n} removals passed")
+}
+
+fn verifyTree() = {
+    forEachList([
+        "testdata/btree_ops.tsv",
+        "testdata/fuzz_btree.tsv",
+        "testdata/fuzz_btree_nodel.tsv",
+        "testdata/fuzz_btree_py.tsv"
+    ], replayTree)
+    verifyDepth()
+}
