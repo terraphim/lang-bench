@@ -1,0 +1,818 @@
+// CleverLang port of the flashmap-goose benchmark workload (bench/v/workload.v is the
+// template; reference/src/bin/bench.rs is the Rust reference). Pure CleverLang: no extern,
+// no @native, no unsafe. Default checks (overflow, bounds, shifts) stay on; the LCG and
+// hash state updates use the explicit wrapping operators +% and *%.
+//
+// Output (stdout, key,value): ac_build_ns, ac_scan_ns, ac_hits, ahash_ns, fxhash_ns,
+// hash_sink (A:F), bt_insert_ns, bt_get_ns, bt_remove_ns, bt_iter_ns, bt_sink (H:R:S).
+// Times are io.clock.now() differences (CLOCK_MONOTONIC, nanoseconds).
+
+// about 20 MB of hash keys plus the tree and the matches: above the 64 MiB default ceiling
+@limits(heap = 1024 MiB)
+
+// ---- seeds: change these (and the same numbers in the Rust reference) to re-run ----
+const WORD_SEED_MUL: U64 = 2654435761u64          // word(i): Lcg(i * 2654435761)
+const AC_HAY_SEED: U64 = 7u64                      // haystack Lcg(7)
+const BT_SEED: U64 = 0x9e3779b97f4a7c15u64         // B+ tree Lcg(0x9e3779b97f4a7c15)
+
+const LCG_MUL: U64 = 6364136223846793005u64
+const LCG_INC: U64 = 1442695040888963407u64
+
+// state = state * 6364136223846793005 + 1442695040888963407 (mod 2^64); output state >> 11
+inline fun lcgNext(state: &mut U64): U64 {
+  state = state *% LCG_MUL +% LCG_INC
+  state >> 11
+}
+
+// the pseudo-word of `n` lowercase letters for `seed`, appended to `bytes`
+fun appendWord(seed: U64, n: U64, bytes: &mut Buf<U8>) {
+  var rng = seed *% WORD_SEED_MUL
+  for (j in 0u64 until n) {
+    bytes.push(97u8 + (lcgNext(rng) % 26u64).truncU8())
+  }
+}
+
+fun emit(out: &mut Out, line: String) {
+  out.println(line.utf8)
+}
+
+partial fun benchAc(out: &mut Out, clock: &mut Clock) {
+  // 500 patterns of 4 to 15 letters, stored back to back: pattern i is pats[off[i], off[i + 1])
+  var pats = Buf<U8>()
+  var off = Buf<U64>.withCapacity(501u64)
+  off.push(0u64)
+  for (i in 0u64 until 500u64) {
+    appendWord(i, 4u64 + i % 12u64, pats)
+    off.push(pats.len)
+  }
+
+  val t0 = clock.now()
+  val ac = newAc(pats, off)
+  val buildNs = clock.now() - t0
+
+  // 1 MiB haystack: a random pattern with probability 1/4, otherwise 'x'
+  var hay = Buf<U8>.withCapacity(1048576u64 + 15u64)
+  var rng = AC_HAY_SEED
+  while (hay.len < 1048576u64) {
+    if (lcgNext(rng) % 4u64 == 0u64) {
+      val p = lcgNext(rng) % 500u64
+      for (j in off[p] until off[p + 1u64]) { hay.push(pats[j]) }
+    } else {
+      hay.push(120u8)
+    }
+  }
+  // one untimed warm-up scan, then ten timed scans into the cleared match buffer
+  var matches = Buf<AcHit>()
+  acScanOverlap(ac, hay, matches)
+  var hits = 0u64
+  val t1 = clock.now()
+  for (r in 0u64 until 10u64) {
+    matches.clear()
+    acScanOverlap(ac, hay, matches)
+    hits = hits + matches.len
+  }
+  val scanNs = clock.now() - t1
+  emit(out, "ac_build_ns,$buildNs")
+  emit(out, "ac_scan_ns,$scanNs")
+  emit(out, "ac_hits,$hits")
+}
+
+partial fun benchHash(out: &mut Out, clock: &mut Clock) {
+  // 1,000,000 keys of 8 to 31 letters, back to back
+  var keys = Buf<U8>.withCapacity(31000000u64)
+  var lengths = Buf<U64>.withCapacity(1000000u64)
+  for (i in 0u64 until 1000000u64) {
+    val n = 8u64 + i % 24u64
+    appendWord(i, n, keys)
+    lengths.push(n)
+  }
+  val t0 = clock.now()
+  val ahSink = ahashBatch(keys, lengths)
+  val t1 = clock.now()
+  val fxSink = fxhashBatch(keys, lengths)
+  val t2 = clock.now()
+  emit(out, "ahash_ns,${t1 - t0}")
+  emit(out, "fxhash_ns,${t2 - t1}")
+  emit(out, "hash_sink,$ahSink:$fxSink")
+}
+
+partial fun benchBtree(out: &mut Out, clock: &mut Clock) {
+  val n = 200000u64
+  val range = n * 4u64
+  var tree = newTree()
+  var rng = BT_SEED
+  val t0 = clock.now()
+  for (r in 0u64 until n) {
+    val key = (lcgNext(rng) % range).checkedI64()
+    tree.insert(key, lcgNext(rng))
+  }
+  val insertNs = clock.now() - t0
+
+  var hits = 0u64
+  val t1 = clock.now()
+  for (r in 0u64 until n) {
+    if (tree.get((lcgNext(rng) % range).checkedI64()) != null) { hits = hits + 1u64 }
+  }
+  val getNs = clock.now() - t1
+
+  var removed = 0u64
+  val t2 = clock.now()
+  for (r in 0u64 until n / 2u64) {
+    if (tree.remove((lcgNext(rng) % range).checkedI64())) { removed = removed + 1u64 }
+  }
+  val removeNs = clock.now() - t2
+
+  // walk the linked leaves; Rust sums with wrapping_add
+  var sum = 0u64
+  val t3 = clock.now()
+  var leaf = tree.leftmost()
+  while (leaf != BT_NIL) {
+    val b = leaf * BT_KS
+    for (i in 0u64 until tree.cnt[leaf]) {
+      sum = sum +% (tree.keys[b + i].truncU64() ^ tree.vals[b + i])
+    }
+    leaf = tree.next[leaf]
+  }
+  val iterNs = clock.now() - t3
+  emit(out, "bt_insert_ns,$insertNs")
+  emit(out, "bt_get_ns,$getNs")
+  emit(out, "bt_remove_ns,$removeNs")
+  emit(out, "bt_iter_ns,$iterNs")
+  emit(out, "bt_sink,$hits:$removed:$sum")
+}
+
+partial fun main(io: Io) {
+  val (out, _, _, _, clock, _, _, _) = io
+  benchAc(out, clock)
+  benchHash(out, clock)
+  benchBtree(out, clock)
+}
+
+// ---- hashing: aHash 0.8.12 fallback (RandomState::with_seeds(0,0,0,0)) and rustc-hash 2.1.3 ----
+// Port of bench/v/hash.v. Every state update uses the explicit wrapping operators (+%, *%);
+// index arithmetic uses the default checked operators and every load is bounds-checked.
+
+const AH_MULTIPLIER: U64 = 6364136223846793005u64
+const AH_PAD: U64 = 0x452821e638d01377u64
+const AH_BUFFER: U64 = 0xbe5466cf34e90c6cu64
+const AH_EXTRA0: U64 = 0xc0ac29b7c97c50ddu64
+const AH_EXTRA1: U64 = 0x3f84d5b5b5470917u64
+const FX_MULTIPLIER: U64 = 0xf1357aea2e62a9c5u64
+const FX_SEED0: U64 = 0x243f6a8885a308d3u64
+const FX_SEED1: U64 = 0x13198a2e03707344u64
+const FX_MIX_KEY: U64 = 0xa4093822299f31d0u64
+
+// the high and low halves of the 128-bit product, xored
+inline fun foldedMultiply(a: U64, b: U64): U64 {
+  val p = mulWide(a, b)
+  (p >> 64).truncU64() ^ p.truncU64()
+}
+
+inline fun ahLargeUpdate(state: U64, lo: U64, hi: U64): U64 {
+  val combined = foldedMultiply(lo ^ AH_EXTRA0, hi ^ AH_EXTRA1)
+  rotl((state +% AH_PAD) ^ combined, 23u32)
+}
+
+inline fun ahFinish(state: U64): U64 =
+  rotl(foldedMultiply(state, AH_PAD), (state & 63u64).truncU32())
+
+// aHash state of the key data[s, s + n)
+partial fun ahBytesState(src: &Bytes, s: U64, n: U64): U64 {
+  var state = (AH_BUFFER +% n) *% AH_MULTIPLIER
+  if (n > 16u64) {
+    state = ahLargeUpdate(state, src.loadLe64(s + n - 16u64), src.loadLe64(s + n - 8u64))
+    var i = 0u64
+    while (i + 16u64 < n) {
+      state = ahLargeUpdate(state, src.loadLe64(s + i), src.loadLe64(s + i + 8u64))
+      i = i + 16u64
+    }
+  } else if (n > 8u64) {
+    state = ahLargeUpdate(state, src.loadLe64(s), src.loadLe64(s + n - 8u64))
+  } else {
+    var lo = 0u64
+    var hi = 0u64
+    if (n >= 4u64) {
+      lo = src.loadLe32(s).toU64()
+      hi = src.loadLe32(s + n - 4u64).toU64()
+    } else if (n >= 2u64) {
+      lo = src.loadLe16(s).toU64()
+      hi = src[s + n - 1u64].toU64()
+    } else if (n == 1u64) {
+      lo = src[s].toU64()
+      hi = lo
+    }
+    state = ahLargeUpdate(state, lo, hi)
+  }
+  state
+}
+
+// rustc-hash FxHasher state of the key data[s, s + n) before the final rotation
+partial fun fxBytesState(src: &Bytes, s: U64, n: U64): U64 {
+  var left = FX_SEED0
+  var right = FX_SEED1
+  if (n <= 16u64) {
+    if (n >= 8u64) {
+      left = left ^ src.loadLe64(s)
+      right = right ^ src.loadLe64(s + n - 8u64)
+    } else if (n >= 4u64) {
+      left = left ^ src.loadLe32(s).toU64()
+      right = right ^ src.loadLe32(s + n - 4u64).toU64()
+    } else if (n > 0u64) {
+      left = left ^ src[s].toU64()
+      right = right ^ ((src[s + n - 1u64].toU64() << 8) | src[s + n / 2u64].toU64())
+    }
+  } else {
+    var i = 0u64
+    while (i + 16u64 < n) {
+      val x = src.loadLe64(s + i)
+      val y = src.loadLe64(s + i + 8u64)
+      val mixed = foldedMultiply(left ^ x, FX_MIX_KEY ^ y)
+      left = right
+      right = mixed
+      i = i + 16u64
+    }
+    left = left ^ src.loadLe64(s + n - 16u64)
+    right = right ^ src.loadLe64(s + n - 8u64)
+  }
+  (foldedMultiply(left, right) ^ n) *% FX_MULTIPLIER
+}
+
+// FxHasher::finish: the state rotated left by 26
+fun fxFinish(state: U64): U64 = rotl(state, 26u32)
+
+// rustc-hash 2.1.3 finish() is `self.hash.rotate_left(26)`: the intrinsic rotation equals
+// the shift-or reference formula for every 64-bit state.
+law fx_finish_matches_reference(x: U64): fxFinish(x) == ((x << 26) | (x >> 38))
+  proof by bv
+
+// Clever 0.1 has no surface `panic`/`unreachable`: unwrapping a null is the explicit trap
+// (`trap: unwrap`) used for the V port's error returns.
+fun fail() {
+  val none: U64? = null
+  none!!
+}
+
+// Keys are consecutive in `data`; `lengths` gives each key's length. Traps (checked
+// arithmetic / bounds) if a length runs past the data; traps the same way when
+// lengths leave unconsumed input (the V port returns an error there).
+partial fun ahashBatch(src: &Bytes, lengths: &Buf<U64>): U64 {
+  var sink = 0u64
+  var start = 0u64
+  for (k in 0u64 until lengths.len) {
+    val n = lengths[k]
+    if (n > src.len - start) { fail() }
+    sink = sink ^ ahFinish(ahBytesState(src, start, n))
+    start = start + n
+  }
+  if (start != src.len) { fail() }
+  sink
+}
+
+partial fun fxhashBatch(src: &Bytes, lengths: &Buf<U64>): U64 {
+  var sink = 0u64
+  var start = 0u64
+  for (k in 0u64 until lengths.len) {
+    val n = lengths[k]
+    if (n > src.len - start) { fail() }
+    sink = sink ^ fxFinish(fxBytesState(src, start, n))
+    start = start + n
+  }
+  if (start != src.len) { fail() }
+  sink
+}
+// ---- Aho-Corasick: byte-class DFA, overlapping matches (port of bench/v/ac.v) ----
+// Only what the workload runs is ported: case-sensitive build and the overlapping scan.
+// Not ported: case-insensitive folding, the standard and leftmost scans, and empty
+// patterns (the builder traps on an empty pattern instead of handling it).
+
+const AC_NONE: U64 = 0xffffffffffffffffu64
+const AC_MAX_U32: U64 = 0xffffffffu64
+
+data AcHit(val pat: U64, val start: U64, val stop: U64)
+
+// The finished machine. Each transition packs the destination row offset (low 32 bits)
+// and the output descriptor of the destination state (high 32 bits; 0: no output).
+// Descriptor d's outputs are outPat/outLen[spanStart[d], spanEnd[d]).
+data Ac(
+  val classes: Buf<U64>,
+  val trans: Buf<U64>,
+  val spanStart: Buf<U64>,
+  val spanEnd: Buf<U64>,
+  val outPat: Buf<U64>,
+  val outLen: Buf<U64>
+)
+
+// Patterns are pats[off[i], off[i + 1]) for i < off.len - 1.
+partial fun newAc(pats: &Buf<U8>, off: &Buf<U64>): Ac {
+  val npat = off.len - 1u64
+  // Every byte used by a trie edge has its own column; all other bytes map to class 0.
+  var alphabet = Buf<U64>.zeros(256u64)
+  var classCount = 1u64
+  for (i in 0u64 until pats.len) {
+    val v = pats[i].toU64()
+    if (alphabet[v] == 0u64) {
+      alphabet[v] = classCount
+      classCount = classCount + 1u64
+    }
+  }
+  var classes = Buf<U64>.zeros(256u64)
+  for (i in 0u64 until 256u64) { classes[i] = alphabet[i] }
+
+  // Trie. A transition holds the destination row offset (state * classCount).
+  var trans = Buf<U64>()
+  trans.resize(classCount, AC_NONE)
+  // each state's own patterns, as a linked list in pattern order
+  var ownHead = Buf<U64>()
+  var ownTail = Buf<U64>()
+  ownHead.push(AC_NONE)
+  ownTail.push(AC_NONE)
+  var ownNext = Buf<U64>()
+  ownNext.resize(npat, AC_NONE)
+  for (id in 0u64 until npat) {
+    val s = off[id]
+    val e = off[id + 1u64]
+    if (e == s) { fail() }
+    var row = 0u64
+    for (j in s until e) {
+      val index = row + classes[pats[j].toU64()]
+      if (trans[index] == AC_NONE) {
+        trans[index] = trans.len
+        trans.resize(trans.len + classCount, AC_NONE)
+        ownHead.push(AC_NONE)
+        ownTail.push(AC_NONE)
+      }
+      row = trans[index]
+    }
+    val st = row / classCount
+    if (ownHead[st] == AC_NONE) { ownHead[st] = id } else { ownNext[ownTail[st]] = id }
+    ownTail[st] = id
+  }
+  val nstates = ownHead.len
+
+  // Breadth-first completion: each fallback row is complete before any state uses it.
+  // A state's outputs are its own patterns followed by its fallback state's outputs,
+  // stored flat in outBuf[outStart[s], outStart[s] + outCount[s]).
+  var failure = Buf<U64>.zeros(nstates)
+  var outStart = Buf<U64>.zeros(nstates)
+  var outCount = Buf<U64>.zeros(nstates)
+  var outBuf = Buf<U64>()
+  var queue = Buf<U64>.withCapacity(nstates)
+  for (c in 0u64 until classCount) {
+    if (trans[c] == AC_NONE) { trans[c] = 0u64 } else { queue.push(trans[c]) }
+  }
+  var head = 0u64
+  while (head < queue.len) {
+    val row = queue[head]
+    head = head + 1u64
+    val state = row / classCount
+    val fallbackRow = failure[state]
+    val fstate = fallbackRow / classCount
+    outStart[state] = outBuf.len
+    var p = ownHead[state]
+    while (p != AC_NONE) {
+      outBuf.push(p)
+      p = ownNext[p]
+    }
+    val fs = outStart[fstate]
+    for (k in 0u64 until outCount[fstate]) {
+      val x = outBuf[fs + k]
+      outBuf.push(x)
+    }
+    outCount[state] = outBuf.len - outStart[state]
+    for (c in 0u64 until classCount) {
+      val child = trans[row + c]
+      val fallback = trans[fallbackRow + c]
+      if (child == AC_NONE) {
+        trans[row + c] = fallback
+      } else {
+        failure[child / classCount] = fallback
+        queue.push(child)
+      }
+    }
+  }
+
+  // Flatten the outputs per state and give each output-bearing state a descriptor.
+  var spanStart = Buf<U64>()
+  var spanEnd = Buf<U64>()
+  spanStart.push(0u64)
+  spanEnd.push(0u64)
+  var descriptors = Buf<U64>.zeros(nstates)
+  var outPat = Buf<U64>()
+  var outLen = Buf<U64>()
+  for (state in 0u64 until nstates) {
+    if (outCount[state] != 0u64) {
+      val start = outPat.len
+      for (k in 0u64 until outCount[state]) {
+        val pat = outBuf[outStart[state] + k]
+        outPat.push(pat)
+        outLen.push(off[pat + 1u64] - off[pat])
+      }
+      descriptors[state] = spanStart.len
+      spanStart.push(start)
+      spanEnd.push(outPat.len)
+    }
+  }
+  if (trans.len - 1u64 > AC_MAX_U32 || spanStart.len - 1u64 > AC_MAX_U32) { fail() }
+  for (i in 0u64 until trans.len) {
+    val destination = trans[i]
+    trans[i] = destination | (descriptors[destination / classCount] << 32)
+  }
+  Ac(classes, trans, spanStart, spanEnd, outPat, outLen)
+}
+
+// Every overlapping match of every pattern, in end order, appended to `hits`.
+partial fun acScanOverlap(ac: &Ac, text: &Buf<U8>, hits: &mut Buf<AcHit>) {
+  var row = 0u64
+  for (i in 0u64 until text.len) {
+    val destination = ac.trans[row + ac.classes[text[i].toU64()]]
+    row = destination & AC_MAX_U32
+    val descriptor = destination >> 32
+    if (descriptor != 0u64) {
+      val end = i + 1u64
+      for (index in ac.spanStart[descriptor] until ac.spanEnd[descriptor]) {
+        hits.push(AcHit(ac.outPat[index], end - ac.outLen[index], end))
+      }
+    }
+  }
+}
+// ---- B+ tree map I64 -> U64 (port of bench/v/btree.v) ----
+// The same flat-node layout as the V and Goose ports, stored as struct-of-arrays: node n's
+// keys and values are keys/vals[n * 65 + i], its children kids[n * 66 + i]. Leaves hold the
+// entries and are doubly linked; interior keys route lookups. BT_NIL plays V's -1.
+// Not ported (unused by the workload): rightmost, first, last, entries_in_range.
+
+const BT_FAN: U64 = 64u64
+const BT_LEAF_MIN: U64 = 32u64
+const BT_INTERIOR_MIN: U64 = 31u64
+const BT_KS: U64 = 65u64
+const BT_CS: U64 = 66u64
+const BT_NIL: U64 = 0xffffffffffffffffu64
+
+data Tree(
+  val keys: Buf<I64>,
+  val vals: Buf<U64>,
+  val kids: Buf<U64>,
+  val cnt: Buf<U64>,
+  val leaf: Buf<Bool>,
+  val next: Buf<U64>,
+  val prev: Buf<U64>,
+  val parent: Buf<U64>,
+  val hdr: Buf<U64>         // [root, len]
+)
+
+fun Tree.newNode(&mut this, isLeaf: Bool, par: U64): U64 {
+  val id = this.cnt.len
+  this.keys.resize(this.keys.len + BT_KS, 0i64)
+  this.vals.resize(this.vals.len + BT_KS, 0u64)
+  this.kids.resize(this.kids.len + BT_CS, 0u64)
+  this.cnt.push(0u64)
+  this.leaf.push(isLeaf)
+  this.next.push(BT_NIL)
+  this.prev.push(BT_NIL)
+  this.parent.push(par)
+  id
+}
+
+fun newTree(): Tree {
+  var t = Tree(Buf<I64>(), Buf<U64>(), Buf<U64>(), Buf<U64>(), Buf<Bool>(), Buf<U64>(),
+    Buf<U64>(), Buf<U64>(), Buf<U64>.zeros(2u64))
+  val r = t.newNode(true, BT_NIL)
+  t.hdr[0u64] = r
+  t
+}
+
+fun Tree.root(&this): U64 = this.hdr[0u64]
+fun Tree.size(&this): U64 = this.hdr[1u64]
+
+partial fun Tree.leftmost(&this): U64 {
+  var id = this.root()
+  while (!this.leaf[id]) { id = this.kids[id * BT_CS] }
+  id
+}
+
+// the leaf that k belongs to
+partial fun Tree.leafFor(&this, k: I64): U64 {
+  var id = this.root()
+  while (!this.leaf[id]) {
+    val b = id * BT_KS
+    val c = this.cnt[id]
+    var i = 0u64
+    while (i < c && k >= this.keys[b + i]) { i = i + 1u64 }
+    id = this.kids[id * BT_CS + i]
+  }
+  id
+}
+
+// first index whose key is >= k inside node id
+partial fun Tree.lowerBound(&this, id: U64, k: I64): U64 {
+  val b = id * BT_KS
+  val c = this.cnt[id]
+  var i = 0u64
+  while (i < c && this.keys[b + i] < k) { i = i + 1u64 }
+  i
+}
+
+partial fun Tree.get(&this, k: I64): U64? {
+  val id = this.leafFor(k)
+  val i = this.lowerBound(id, k)
+  if (i < this.cnt[id] && this.keys[id * BT_KS + i] == k) {
+    return this.vals[id * BT_KS + i]
+  }
+  null
+}
+
+// ---- insert ----
+
+// Insert the separator and right child after the left child, splitting interior nodes and
+// growing a new root as needed.
+partial fun Tree.parentInsert(&mut this, lc: U64, sep: I64, rc: U64) {
+  if (lc == this.root()) {
+    val nr = this.newNode(false, BT_NIL)
+    this.keys[nr * BT_KS] = sep
+    this.kids[nr * BT_CS] = lc
+    this.kids[nr * BT_CS + 1u64] = rc
+    this.cnt[nr] = 1u64
+    this.parent[lc] = nr
+    this.parent[rc] = nr
+    this.hdr[0u64] = nr
+    return
+  }
+  val p = this.parent[lc]
+  val pk = p * BT_KS
+  val pc = p * BT_CS
+  var ci = 0u64
+  while (ci <= this.cnt[p] && this.kids[pc + ci] != lc) { ci = ci + 1u64 }
+  var i = this.cnt[p]
+  while (i > ci) {
+    this.keys[pk + i] = this.keys[pk + i - 1u64]
+    i = i - 1u64
+  }
+  i = this.cnt[p] + 1u64
+  while (i > ci + 1u64) {
+    this.kids[pc + i] = this.kids[pc + i - 1u64]
+    i = i - 1u64
+  }
+  this.keys[pk + ci] = sep
+  this.kids[pc + ci + 1u64] = rc
+  this.parent[rc] = p
+  this.cnt[p] = this.cnt[p] + 1u64
+  if (this.cnt[p] <= BT_FAN - 1u64) { return }
+  // Promote the middle key; the new right node takes the upper half.
+  val rn = this.newNode(false, this.parent[p])
+  val mid = BT_FAN / 2u64
+  val up = this.keys[pk + mid]
+  var rcnt = 0u64
+  for (j in mid + 1u64 until BT_FAN) {
+    this.keys[rn * BT_KS + rcnt] = this.keys[pk + j]
+    rcnt = rcnt + 1u64
+  }
+  for (j in mid + 1u64 until BT_FAN + 1u64) {
+    val ch = this.kids[pc + j]
+    this.kids[rn * BT_CS + (j - mid - 1u64)] = ch
+    this.parent[ch] = rn
+  }
+  this.cnt[rn] = rcnt
+  this.cnt[p] = mid
+  this.parentInsert(p, up, rn)
+}
+
+partial fun Tree.insert(&mut this, k: I64, v: U64): Bool {
+  val id = this.leafFor(k)
+  val b = id * BT_KS
+  val i = this.lowerBound(id, k)
+  if (i < this.cnt[id] && this.keys[b + i] == k) {
+    this.vals[b + i] = v
+    return false
+  }
+  var j = this.cnt[id]
+  while (j > i) {
+    this.keys[b + j] = this.keys[b + j - 1u64]
+    this.vals[b + j] = this.vals[b + j - 1u64]
+    j = j - 1u64
+  }
+  this.keys[b + i] = k
+  this.vals[b + i] = v
+  this.cnt[id] = this.cnt[id] + 1u64
+  this.hdr[1u64] = this.hdr[1u64] + 1u64
+  if (this.cnt[id] <= BT_FAN) { return true }
+  val rightId = this.newNode(true, this.parent[id])
+  val rb = rightId * BT_KS
+  val half = BT_FAN / 2u64
+  for (slot in half until BT_FAN + 1u64) {
+    this.keys[rb + slot - half] = this.keys[b + slot]
+    this.vals[rb + slot - half] = this.vals[b + slot]
+  }
+  this.cnt[rightId] = BT_FAN + 1u64 - half
+  this.cnt[id] = half
+  this.next[rightId] = this.next[id]
+  this.prev[rightId] = id
+  this.next[id] = rightId
+  if (this.next[rightId] != BT_NIL) { this.prev[this.next[rightId]] = rightId }
+  this.parentInsert(id, this.keys[rb], rightId)
+  true
+}
+
+// ---- remove ----
+
+// Drop key index i (and child i + 1) from interior node s.
+partial fun Tree.interiorDelete(&mut this, s: U64, i: U64) {
+  val sk = s * BT_KS
+  val sc = s * BT_CS
+  var j = i
+  while (j + 1u64 < this.cnt[s]) {
+    this.keys[sk + j] = this.keys[sk + j + 1u64]
+    j = j + 1u64
+  }
+  j = i + 1u64
+  while (j < this.cnt[s]) {
+    this.kids[sc + j] = this.kids[sc + j + 1u64]
+    j = j + 1u64
+  }
+  this.cnt[s] = this.cnt[s] - 1u64
+}
+
+// After a deletion node s may underflow: borrow from a sibling or merge through the parent,
+// recursing up when an interior node loses a child.
+partial fun Tree.rebalance(&mut this, s: U64) {
+  if (s == this.root()) {
+    // an empty interior root leaves its only child as the new root
+    if (!this.leaf[s] && this.cnt[s] == 0u64) {
+      val r = this.kids[s * BT_CS]
+      this.hdr[0u64] = r
+      this.parent[r] = BT_NIL
+    }
+    return
+  }
+  val mn = if (this.leaf[s]) { BT_LEAF_MIN } else { BT_INTERIOR_MIN }
+  if (this.cnt[s] >= mn) { return }
+  val p = this.parent[s]
+  val pk = p * BT_KS
+  val pc = p * BT_CS
+  var ci = 0u64
+  while (this.kids[pc + ci] != s) { ci = ci + 1u64 }
+  val ls = if (ci > 0u64) { this.kids[pc + ci - 1u64] } else { BT_NIL }
+  val rs = if (ci < this.cnt[p]) { this.kids[pc + ci + 1u64] } else { BT_NIL }
+  val sk = s * BT_KS
+  val sc = s * BT_CS
+  if (this.leaf[s]) {
+    if (ls != BT_NIL && this.cnt[ls] > BT_LEAF_MIN) {
+      // move ls's last entry to the front of s
+      val lk = ls * BT_KS
+      var j = this.cnt[s]
+      while (j > 0u64) {
+        this.keys[sk + j] = this.keys[sk + j - 1u64]
+        this.vals[sk + j] = this.vals[sk + j - 1u64]
+        j = j - 1u64
+      }
+      this.keys[sk] = this.keys[lk + this.cnt[ls] - 1u64]
+      this.vals[sk] = this.vals[lk + this.cnt[ls] - 1u64]
+      this.cnt[ls] = this.cnt[ls] - 1u64
+      this.cnt[s] = this.cnt[s] + 1u64
+      this.keys[pk + ci - 1u64] = this.keys[sk]
+      return
+    }
+    if (rs != BT_NIL && this.cnt[rs] > BT_LEAF_MIN) {
+      val rk = rs * BT_KS
+      this.keys[sk + this.cnt[s]] = this.keys[rk]
+      this.vals[sk + this.cnt[s]] = this.vals[rk]
+      this.cnt[s] = this.cnt[s] + 1u64
+      var j = 0u64
+      while (j + 1u64 < this.cnt[rs]) {
+        this.keys[rk + j] = this.keys[rk + j + 1u64]
+        this.vals[rk + j] = this.vals[rk + j + 1u64]
+        j = j + 1u64
+      }
+      this.cnt[rs] = this.cnt[rs] - 1u64
+      this.keys[pk + ci] = this.keys[rk]
+      return
+    }
+    // merge into the left sibling if present, otherwise absorb the right one
+    if (ls != BT_NIL) {
+      val lk = ls * BT_KS
+      for (j in 0u64 until this.cnt[s]) {
+        this.keys[lk + this.cnt[ls]] = this.keys[sk + j]
+        this.vals[lk + this.cnt[ls]] = this.vals[sk + j]
+        this.cnt[ls] = this.cnt[ls] + 1u64
+      }
+      this.next[ls] = this.next[s]
+      if (this.next[s] != BT_NIL) { this.prev[this.next[s]] = ls }
+      this.interiorDelete(p, ci - 1u64)
+    } else {
+      val rk = rs * BT_KS
+      for (j in 0u64 until this.cnt[rs]) {
+        this.keys[sk + this.cnt[s]] = this.keys[rk + j]
+        this.vals[sk + this.cnt[s]] = this.vals[rk + j]
+        this.cnt[s] = this.cnt[s] + 1u64
+      }
+      this.next[s] = this.next[rs]
+      if (this.next[rs] != BT_NIL) { this.prev[this.next[rs]] = s }
+      this.interiorDelete(p, ci)
+    }
+    this.rebalance(p)
+    return
+  }
+  // interior node s: cnt + 1 children
+  if (ls != BT_NIL && this.cnt[ls] > BT_INTERIOR_MIN) {
+    // the parent's separator moves to the front of s, ls's last key rises to the parent,
+    // ls's last child becomes s's first
+    val lk = ls * BT_KS
+    var j = this.cnt[s]
+    while (j > 0u64) {
+      this.keys[sk + j] = this.keys[sk + j - 1u64]
+      j = j - 1u64
+    }
+    j = this.cnt[s] + 1u64
+    while (j > 0u64) {
+      this.kids[sc + j] = this.kids[sc + j - 1u64]
+      j = j - 1u64
+    }
+    this.keys[sk] = this.keys[pk + ci - 1u64]
+    val lc = this.kids[ls * BT_CS + this.cnt[ls]]
+    this.kids[sc] = lc
+    this.parent[lc] = s
+    this.keys[pk + ci - 1u64] = this.keys[lk + this.cnt[ls] - 1u64]
+    this.cnt[ls] = this.cnt[ls] - 1u64
+    this.cnt[s] = this.cnt[s] + 1u64
+    return
+  }
+  if (rs != BT_NIL && this.cnt[rs] > BT_INTERIOR_MIN) {
+    val rk = rs * BT_KS
+    val rc = rs * BT_CS
+    this.keys[sk + this.cnt[s]] = this.keys[pk + ci]
+    val fc = this.kids[rc]
+    this.kids[sc + this.cnt[s] + 1u64] = fc
+    this.parent[fc] = s
+    this.cnt[s] = this.cnt[s] + 1u64
+    this.keys[pk + ci] = this.keys[rk]
+    var j = 0u64
+    while (j + 1u64 < this.cnt[rs]) {
+      this.keys[rk + j] = this.keys[rk + j + 1u64]
+      j = j + 1u64
+    }
+    j = 0u64
+    while (j + 1u64 < this.cnt[rs] + 1u64) {
+      this.kids[rc + j] = this.kids[rc + j + 1u64]
+      j = j + 1u64
+    }
+    this.cnt[rs] = this.cnt[rs] - 1u64
+    return
+  }
+  // merge into the left sibling if present; the first child absorbs its right sibling
+  if (ls != BT_NIL) {
+    val lk = ls * BT_KS
+    val lc = ls * BT_CS
+    this.keys[lk + this.cnt[ls]] = this.keys[pk + ci - 1u64]
+    this.cnt[ls] = this.cnt[ls] + 1u64
+    val childOffset = this.cnt[ls]
+    for (j in 0u64 until this.cnt[s]) {
+      this.keys[lk + this.cnt[ls]] = this.keys[sk + j]
+      this.cnt[ls] = this.cnt[ls] + 1u64
+    }
+    for (j in 0u64 until this.cnt[s] + 1u64) {
+      val ch = this.kids[sc + j]
+      this.kids[lc + childOffset + j] = ch
+      this.parent[ch] = ls
+    }
+    this.interiorDelete(p, ci - 1u64)
+  } else {
+    val rk = rs * BT_KS
+    val rc = rs * BT_CS
+    this.keys[sk + this.cnt[s]] = this.keys[pk + ci]
+    this.cnt[s] = this.cnt[s] + 1u64
+    val childOffset = this.cnt[s]
+    for (j in 0u64 until this.cnt[rs]) {
+      this.keys[sk + this.cnt[s]] = this.keys[rk + j]
+      this.cnt[s] = this.cnt[s] + 1u64
+    }
+    for (j in 0u64 until this.cnt[rs] + 1u64) {
+      val ch = this.kids[rc + j]
+      this.kids[sc + childOffset + j] = ch
+      this.parent[ch] = s
+    }
+    this.interiorDelete(p, ci)
+  }
+  this.rebalance(p)
+}
+
+partial fun Tree.remove(&mut this, k: I64): Bool {
+  val id = this.leafFor(k)
+  val b = id * BT_KS
+  val i = this.lowerBound(id, k)
+  if (i >= this.cnt[id] || this.keys[b + i] != k) { return false }
+  for (j in i until this.cnt[id] - 1u64) {
+    this.keys[b + j] = this.keys[b + j + 1u64]
+    this.vals[b + j] = this.vals[b + j + 1u64]
+  }
+  this.cnt[id] = this.cnt[id] - 1u64
+  this.hdr[1u64] = this.hdr[1u64] - 1u64
+  if (id == this.root()) { return true }
+  // refresh the parent's separator when this right child's first key changes
+  if (this.cnt[id] > 0u64 && i == 0u64) {
+    val p = this.parent[id]
+    var child = 0u64
+    while (this.kids[p * BT_CS + child] != id) { child = child + 1u64 }
+    if (child > 0u64) { this.keys[p * BT_KS + child - 1u64] = this.keys[b] }
+  }
+  this.rebalance(id)
+  true
+}

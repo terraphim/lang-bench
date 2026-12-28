@@ -1,0 +1,152 @@
+namespace bench
+
+/// Reads a decimal u64 environment variable, falling back to `default` when unset.
+pub fn env_u64(name: str, default: u64) -> u64 needs { std.sys.Env } fails { std.Malformed, std.Overflow } {
+    match std.sys.Env.var(name) {
+        .Some(text) => std.num.parse_u64(text)?,
+        .None => default,
+    }
+}
+
+pub fn push_u64_line(mut out: std.bytes.Bytes, key: str, value: u64) {
+    out.push_str(key)
+    out.push_u64(value)
+    out.push_byte('\n')
+}
+
+/// Aho-Corasick workload: automaton build, haystack generation, then ten overlapping scans.
+pub fn bench_ac(mut out: std.bytes.Bytes, word_seed_mul: u64, hay_seed: u64) needs { std.sys.Clock } {
+    let pats: Vec<u8> = Vec.with_capacity(5000)
+    let off: Vec<u64> = Vec.with_capacity(501)
+    off.push(0)
+    for i in 0..500 {
+        append_word(i, 4 + i % 12, word_seed_mul, mut pats)
+        off.push(pats.len())
+    };
+
+    let t0 = std.time.Timer.start()
+    let ac = new_ac(pats, off)
+    let build_ns = t0.elapsed_ns()
+
+    let hay: Vec<u8> = Vec.with_capacity(1048576 + 15)
+    let rng = hay_seed
+    while hay.len() < 1048576 {
+        if lcg_next(mut rng) % 4 == 0 {
+            let p = lcg_next(mut rng) % 500
+            for j in off[p]..off[p + 1] {
+                hay.push(pats[j])
+            }
+        } else {
+            hay.push(120)
+        }
+    };
+
+    let hits: u64 = 0
+    let matches: Vec<AcHit> = []
+    let t1 = std.time.Timer.start()
+    for _r in 0..10 {
+        matches.clear()
+        ac_scan_overlap(ac, hay, mut matches)
+        hits += matches.len()
+    };
+    let scan_ns = t1.elapsed_ns()
+
+    push_u64_line(mut out, "ac_build_ns,", build_ns)
+    push_u64_line(mut out, "ac_scan_ns,", scan_ns)
+    push_u64_line(mut out, "ac_hits,", hits)
+}
+
+/// Hash workload over one million concatenated deterministic keys.
+pub fn bench_hash(mut out: std.bytes.Bytes, word_seed_mul: u64) needs { std.sys.Clock } {
+    let keys: Vec<u8> = Vec.with_capacity(31000000)
+    let lengths: Vec<u64> = Vec.with_capacity(1000000)
+    for i in 0..1000000 {
+        let n = 8 + i % 24
+        append_word(i, n, word_seed_mul, mut keys)
+        lengths.push(n)
+    };
+
+    let t0 = std.time.Timer.start()
+    let ah_sink = ahash_batch(keys, lengths)
+    let ah_ns = t0.elapsed_ns()
+    let t1 = std.time.Timer.start()
+    let fx_sink = fxhash_batch(keys, lengths)
+    let fx_ns = t1.elapsed_ns()
+
+    push_u64_line(mut out, "ahash_ns,", ah_ns)
+    push_u64_line(mut out, "fxhash_ns,", fx_ns)
+    out.push_str("hash_sink,")
+    out.push_u64(ah_sink)
+    out.push_byte(':')
+    out.push_u64(fx_sink)
+    out.push_byte('\n')
+}
+
+/// B+ tree workload: inserts, lookups, removals, then an ordered leaf walk.
+pub fn bench_btree(mut out: std.bytes.Bytes, bt_seed: u64, rm_iters: u64) needs { std.sys.Clock } {
+    let n = 200000u64
+    let range = n * 4
+    let tree = new_tree()
+    let rng = bt_seed
+    let t0 = std.time.Timer.start()
+    for _r in 0..n {
+        let key = (lcg_next(mut rng) % range).to_i64()
+        tree.insert(key, lcg_next(mut rng))
+    };
+    let insert_ns = t0.elapsed_ns()
+
+    let hits: u64 = 0
+    let t1 = std.time.Timer.start()
+    for _r in 0..n {
+        if tree.get((lcg_next(mut rng) % range).to_i64()) is .Some(_) {
+            hits += 1
+        }
+    };
+    let get_ns = t1.elapsed_ns()
+
+    let removed: u64 = 0
+    let t2 = std.time.Timer.start()
+    for _r in 0..rm_iters {
+        if tree.remove((lcg_next(mut rng) % range).to_i64()) {
+            removed += 1
+        }
+    };
+    let remove_ns = t2.elapsed_ns()
+
+    let sum: u64 = 0
+    let t3 = std.time.Timer.start()
+    let leaf = tree.leftmost()
+    while leaf != BT_NIL {
+        let b = leaf * BT_KS
+        for i in 0..tree.cnt[leaf] {
+            sum = sum.wrapping_add((tree.keys[b + i]).to_u64() ^ tree.vals[b + i])
+        };
+        leaf = tree.next[leaf]
+    };
+    let iter_ns = t3.elapsed_ns()
+
+    push_u64_line(mut out, "bt_insert_ns,", insert_ns)
+    push_u64_line(mut out, "bt_get_ns,", get_ns)
+    push_u64_line(mut out, "bt_remove_ns,", remove_ns)
+    push_u64_line(mut out, "bt_iter_ns,", iter_ns)
+    out.push_str("bt_sink,")
+    out.push_u64(hits)
+    out.push_byte(':')
+    out.push_u64(removed)
+    out.push_byte(':')
+    out.push_u64(sum)
+    out.push_byte('\n')
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let word_seed_mul = env_u64("WORD_SEED_MUL", 2654435761)?
+    let hay_seed = env_u64("AC_HAY_SEED", 7)?
+    let bt_seed = env_u64("BT_SEED", 0x9e3779b97f4a7c15)?
+    let rm_iters = env_u64("RM_ITERS", 100000)?
+    let out = std.bytes.Bytes.with_capacity(512)
+    bench_ac(mut out, word_seed_mul, hay_seed)
+    bench_hash(mut out, word_seed_mul)
+    bench_btree(mut out, bt_seed, rm_iters)
+    std.sys.Stdio.write_out(out)?
+    0
+}

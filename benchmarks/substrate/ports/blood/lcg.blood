@@ -1,0 +1,25 @@
+namespace bench
+
+pub const LCG_MUL: u64 = 6364136223846793005
+pub const LCG_INC: u64 = 1442695040888963407
+
+/// Advances the LCG state in place and returns the shifted output word.
+pub fn lcg_next(mut state: u64) -> u64 {
+    state = state.wrapping_mul(LCG_MUL).wrapping_add(LCG_INC)
+    state >> 11
+}
+
+/// Appends the deterministic lowercase pseudo-word for `seed` to `bytes`.
+pub fn append_word(seed: u64, n: u64, seed_mul: u64, mut bytes: Vec<u8>) {
+    let rng = seed.wrapping_mul(seed_mul)
+    for j in 0..n {
+        let x = lcg_next(mut rng) % 26
+        bytes.push((97 + x).to_u8())
+    }
+}
+
+test "lcg first values are stable" {
+    let s = 7u64
+    assert lcg_next(mut s) == 4442461162303423
+    assert s == 9098160460397411210
+}

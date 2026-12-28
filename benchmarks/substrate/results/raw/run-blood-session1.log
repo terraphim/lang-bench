@@ -1,0 +1,46 @@
+round 0 load 1.0 order ['Goose-pure', 'Rust', 'Blood', 'Goose']
+round 1 load 1.0 order ['Blood', 'Rust', 'Goose', 'Goose-pure']
+round 2 load 1.0 order ['Blood', 'Rust', 'Goose', 'Goose-pure']
+round 3 load 1.1 order ['Goose-pure', 'Rust', 'Goose', 'Blood']
+round 4 load 1.1 order ['Rust', 'Blood', 'Goose', 'Goose-pure']
+round 5 load 1.1 order ['Goose-pure', 'Rust', 'Blood', 'Goose']
+round 6 load 1.1 order ['Goose-pure', 'Goose', 'Blood', 'Rust']
+round 7 load 1.1 order ['Goose', 'Blood', 'Goose-pure', 'Rust']
+round 8 load 1.1 order ['Rust', 'Goose', 'Goose-pure', 'Blood']
+round 9 load 1.1 order ['Blood', 'Goose', 'Goose-pure', 'Rust']
+round 10 load 1.2 order ['Rust', 'Goose', 'Goose-pure', 'Blood']
+round 11 load 1.2 order ['Blood', 'Goose-pure', 'Goose', 'Rust']
+round 12 load 1.2 order ['Rust', 'Goose-pure', 'Blood', 'Goose']
+round 13 load 1.2 order ['Goose', 'Blood', 'Rust', 'Goose-pure']
+round 14 load 1.2 order ['Blood', 'Goose', 'Rust', 'Goose-pure']
+round 15 load 1.2 order ['Rust', 'Goose-pure', 'Blood', 'Goose']
+round 16 load 1.2 order ['Rust', 'Blood', 'Goose-pure', 'Goose']
+round 17 load 1.2 order ['Goose-pure', 'Blood', 'Goose', 'Rust']
+round 18 load 1.2 order ['Goose', 'Rust', 'Goose-pure', 'Blood']
+round 19 load 1.2 order ['Goose-pure', 'Goose', 'Blood', 'Rust']
+round 20 load 1.2 order ['Goose-pure', 'Blood', 'Goose', 'Rust']
+round 21 load 1.2 order ['Goose', 'Blood', 'Goose-pure', 'Rust']
+round 22 load 1.2 order ['Goose', 'Rust', 'Blood', 'Goose-pure']
+round 23 load 1.2 order ['Goose', 'Rust', 'Goose-pure', 'Blood']
+round 24 load 1.2 order ['Blood', 'Rust', 'Goose-pure', 'Goose']
+round 25 load 1.2 order ['Goose', 'Goose-pure', 'Rust', 'Blood']
+round 26 load 1.4 order ['Rust', 'Goose', 'Goose-pure', 'Blood']
+round 27 load 1.4 order ['Blood', 'Goose-pure', 'Goose', 'Rust']
+round 28 load 1.4 order ['Goose', 'Goose-pure', 'Rust', 'Blood']
+round 29 load 1.4 order ['Blood', 'Goose-pure', 'Goose', 'Rust']
+round 30 load 1.4 order ['Goose-pure', 'Goose', 'Blood', 'Rust']
+sink mismatches: none
+
+median ms over 31 interleaved rounds (min-max); ratio = median / Rust median
+| metric | Rust | Blood | Goose | Goose-pure |
+|---|---|---|---|---|
+| ac_build_ns | 0.42 (0.40-0.44) 1.00x | 0.45 (0.43-0.53) 1.09x | 9.06 (8.32-11.70) 21.73x | 8.94 (8.31-11.43) 21.46x |
+| ac_scan_ns | 46.19 (45.49-47.32) 1.00x | 38.01 (37.45-38.82) 0.82x | 79.20 (76.69-85.41) 1.71x | 82.44 (80.00-95.33) 1.78x |
+| ahash_ns | 2.70 (2.59-3.69) 1.00x | 2.01 (1.96-2.77) 0.74x | 2.20 (2.05-2.94) 0.81x | 4.98 (4.94-6.65) 1.84x |
+| fxhash_ns | 2.53 (2.42-3.31) 1.00x | 2.18 (2.10-2.60) 0.86x | 1.68 (1.60-2.22) 0.66x | 4.49 (4.40-5.69) 1.77x |
+| bt_insert_ns | 22.66 (22.10-25.27) 1.00x | 17.84 (17.52-18.74) 0.79x | 16.76 (16.52-17.81) 0.74x | 16.78 (16.56-22.89) 0.74x |
+| bt_get_ns | 16.49 (16.26-17.31) 1.00x | 14.61 (14.44-15.25) 0.89x | 14.78 (14.46-15.45) 0.90x | 14.75 (14.46-15.24) 0.89x |
+| bt_remove_ns | 8.40 (8.30-8.78) 1.00x | 8.20 (8.01-8.75) 0.98x | 7.52 (7.32-8.30) 0.90x | 7.48 (7.31-8.38) 0.89x |
+| bt_iter_ns | 0.43 (0.42-0.48) 1.00x | 0.09 (0.08-0.12) 0.21x | 0.13 (0.12-0.16) 0.30x | 0.13 (0.12-0.20) 0.30x |
+Goose ac_packed_ns: 42.76 (42.40-43.89) 0.93x
+load1 during runs: median 1.2, min 1.0, max 1.4

@@ -1,0 +1,469 @@
+namespace bench
+
+pub const BT_FAN: u64 = 64
+pub const BT_LEAF_MIN: u64 = 32
+pub const BT_INTERIOR_MIN: u64 = 31
+pub const BT_KS: u64 = 65
+pub const BT_CS: u64 = 66
+pub const BT_NIL: u64 = 0xffffffffffffffff
+
+/// Flat struct-of-arrays B+ tree. Node `n` uses keys/vals at `n * 65` and
+/// children at `n * 66`. Leaves are doubly linked in key order.
+pub struct Tree {
+    keys: Vec<i64>,
+    vals: Vec<u64>,
+    kids: Vec<u64>,
+    cnt: Vec<u64>,
+    leaf: Vec<bool>,
+    next: Vec<u64>,
+    prev: Vec<u64>,
+    parent: Vec<u64>,
+    hdr: Vec<u64>,
+}
+
+pub fn Tree.new_node(mut t: Tree, is_leaf: bool, par: u64) -> u64 {
+    let id = t.cnt.len()
+    for _z in 0..BT_KS {
+        t.keys.push(0)
+        t.vals.push(0)
+    };
+    for _z in 0..BT_CS {
+        t.kids.push(0)
+    };
+    t.cnt.push(0)
+    t.leaf.push(is_leaf)
+    t.next.push(BT_NIL)
+    t.prev.push(BT_NIL)
+    t.parent.push(par)
+    id
+}
+
+pub fn new_tree() -> Tree {
+    let t = Tree {
+        keys: [],
+        vals: [],
+        kids: [],
+        cnt: [],
+        leaf: [],
+        next: [],
+        prev: [],
+        parent: [],
+        hdr: Vec.filled(2, 0u64),
+    }
+    let r = t.new_node(true, BT_NIL)
+    t.hdr[0] = r
+    t
+}
+
+pub fn Tree.root(t: Tree) -> u64 {
+    t.hdr[0]
+}
+
+pub fn Tree.leftmost(t: Tree) -> u64 {
+    let id = t.root()
+    while !t.leaf[id] {
+        id = t.kids[id * BT_CS]
+    };
+    id
+}
+
+pub fn Tree.leaf_for(t: Tree, k: i64) -> u64 {
+    let id = t.root()
+    while !t.leaf[id] {
+        let b = id * BT_KS
+        let c = t.cnt[id]
+        let i: u64 = 0
+        while i < c && k >= t.keys[b + i] {
+            i += 1
+        };
+        id = t.kids[id * BT_CS + i]
+    };
+    id
+}
+
+pub fn Tree.lower_bound(t: Tree, id: u64, k: i64) -> u64 {
+    let b = id * BT_KS
+    let c = t.cnt[id]
+    let i: u64 = 0
+    while i < c && t.keys[b + i] < k {
+        i += 1
+    };
+    i
+}
+
+pub fn Tree.get(t: Tree, k: i64) -> Option<u64> {
+    let id = t.leaf_for(k)
+    let i = t.lower_bound(id, k)
+    if i < t.cnt[id] && t.keys[id * BT_KS + i] == k {
+        Option<u64>.Some(t.vals[id * BT_KS + i])
+    } else {
+        Option<u64>.None
+    }
+}
+
+/// Inserts separator `sep` and right child `rc` after left child `lc`, splitting
+/// interior nodes and growing the root as needed.
+pub fn Tree.parent_insert(mut t: Tree, lc: u64, sep: i64, rc: u64) {
+    if lc == t.root() {
+        let nr = t.new_node(false, BT_NIL)
+        t.keys[nr * BT_KS] = sep
+        t.kids[nr * BT_CS] = lc
+        t.kids[nr * BT_CS + 1] = rc
+        t.cnt[nr] = 1
+        t.parent[lc] = nr
+        t.parent[rc] = nr
+        t.hdr[0] = nr
+        return
+    };
+    let p = t.parent[lc]
+    let pk = p * BT_KS
+    let pc = p * BT_CS
+    let ci: u64 = 0
+    while ci <= t.cnt[p] && t.kids[pc + ci] != lc {
+        ci += 1
+    };
+    let i = t.cnt[p]
+    while i > ci {
+        t.keys[pk + i] = t.keys[pk + i - 1]
+        i -= 1
+    };
+    i = t.cnt[p] + 1
+    while i > ci + 1 {
+        t.kids[pc + i] = t.kids[pc + i - 1]
+        i -= 1
+    };
+    t.keys[pk + ci] = sep
+    t.kids[pc + ci + 1] = rc
+    t.parent[rc] = p
+    t.cnt[p] += 1
+    if t.cnt[p] <= BT_FAN - 1 { return };
+    let rn = t.new_node(false, t.parent[p])
+    let mid = BT_FAN / 2
+    let up = t.keys[pk + mid]
+    let rcnt: u64 = 0
+    for j in (mid + 1)..BT_FAN {
+        t.keys[rn * BT_KS + rcnt] = t.keys[pk + j]
+        rcnt += 1
+    };
+    for j in (mid + 1)..(BT_FAN + 1) {
+        let ch = t.kids[pc + j]
+        t.kids[rn * BT_CS + (j - mid - 1)] = ch
+        t.parent[ch] = rn
+    };
+    t.cnt[rn] = rcnt
+    t.cnt[p] = mid
+    t.parent_insert(p, up, rn)
+}
+
+pub fn Tree.insert(mut t: Tree, k: i64, v: u64) -> bool {
+    let id = t.leaf_for(k)
+    let b = id * BT_KS
+    let i = t.lower_bound(id, k)
+    if i < t.cnt[id] && t.keys[b + i] == k {
+        t.vals[b + i] = v
+        return false
+    };
+    let j = t.cnt[id]
+    while j > i {
+        t.keys[b + j] = t.keys[b + j - 1]
+        t.vals[b + j] = t.vals[b + j - 1]
+        j -= 1
+    };
+    t.keys[b + i] = k
+    t.vals[b + i] = v
+    t.cnt[id] += 1
+    t.hdr[1] += 1
+    if t.cnt[id] <= BT_FAN { return true };
+    let right_id = t.new_node(true, t.parent[id])
+    let rb = right_id * BT_KS
+    let half = BT_FAN / 2
+    for slot in half..(BT_FAN + 1) {
+        t.keys[rb + slot - half] = t.keys[b + slot]
+        t.vals[rb + slot - half] = t.vals[b + slot]
+    };
+    t.cnt[right_id] = BT_FAN + 1 - half
+    t.cnt[id] = half
+    t.next[right_id] = t.next[id]
+    t.prev[right_id] = id
+    t.next[id] = right_id
+    if t.next[right_id] != BT_NIL {
+        t.prev[t.next[right_id]] = right_id
+    };
+    t.parent_insert(id, t.keys[rb], right_id)
+    true
+}
+
+/// Drops key index `i` and child `i + 1` from interior node `s`.
+pub fn Tree.interior_delete(mut t: Tree, s: u64, i: u64) {
+    let sk = s * BT_KS
+    let sc = s * BT_CS
+    let j = i
+    while j + 1 < t.cnt[s] {
+        t.keys[sk + j] = t.keys[sk + j + 1]
+        j += 1
+    };
+    j = i + 1
+    while j < t.cnt[s] {
+        t.kids[sc + j] = t.kids[sc + j + 1]
+        j += 1
+    };
+    t.cnt[s] -= 1
+}
+
+/// Restores the minimum occupancy of node `s` after deletion.
+pub fn Tree.rebalance(mut t: Tree, s: u64) {
+    if s == t.root() {
+        if !t.leaf[s] && t.cnt[s] == 0 {
+            let r = t.kids[s * BT_CS]
+            t.hdr[0] = r
+            t.parent[r] = BT_NIL
+        };
+        return
+    };
+    let mn = if t.leaf[s] { BT_LEAF_MIN } else { BT_INTERIOR_MIN }
+    if t.cnt[s] >= mn { return };
+    let p = t.parent[s]
+    let pk = p * BT_KS
+    let pc = p * BT_CS
+    let ci: u64 = 0
+    while t.kids[pc + ci] != s {
+        ci += 1
+    };
+    let ls = if ci > 0 { t.kids[pc + ci - 1] } else { BT_NIL }
+    let rs = if ci < t.cnt[p] { t.kids[pc + ci + 1] } else { BT_NIL }
+    let sk = s * BT_KS
+    let sc = s * BT_CS
+    if t.leaf[s] {
+        if ls != BT_NIL && t.cnt[ls] > BT_LEAF_MIN {
+            let lk = ls * BT_KS
+            let j = t.cnt[s]
+            while j > 0 {
+                t.keys[sk + j] = t.keys[sk + j - 1]
+                t.vals[sk + j] = t.vals[sk + j - 1]
+                j -= 1
+            };
+            t.keys[sk] = t.keys[lk + t.cnt[ls] - 1]
+            t.vals[sk] = t.vals[lk + t.cnt[ls] - 1]
+            t.cnt[ls] -= 1
+            t.cnt[s] += 1
+            t.keys[pk + ci - 1] = t.keys[sk]
+            return
+        };
+        if rs != BT_NIL && t.cnt[rs] > BT_LEAF_MIN {
+            let rk = rs * BT_KS
+            t.keys[sk + t.cnt[s]] = t.keys[rk]
+            t.vals[sk + t.cnt[s]] = t.vals[rk]
+            t.cnt[s] += 1
+            let j: u64 = 0
+            while j + 1 < t.cnt[rs] {
+                t.keys[rk + j] = t.keys[rk + j + 1]
+                t.vals[rk + j] = t.vals[rk + j + 1]
+                j += 1
+            };
+            t.cnt[rs] -= 1
+            t.keys[pk + ci] = t.keys[rk]
+            return
+        };
+        if ls != BT_NIL {
+            let lk = ls * BT_KS
+            for j in 0..t.cnt[s] {
+                t.keys[lk + t.cnt[ls]] = t.keys[sk + j]
+                t.vals[lk + t.cnt[ls]] = t.vals[sk + j]
+                t.cnt[ls] += 1
+            };
+            t.next[ls] = t.next[s]
+            if t.next[s] != BT_NIL {
+                t.prev[t.next[s]] = ls
+            };
+            t.interior_delete(p, ci - 1)
+        } else {
+            let rk = rs * BT_KS
+            for j in 0..t.cnt[rs] {
+                t.keys[sk + t.cnt[s]] = t.keys[rk + j]
+                t.vals[sk + t.cnt[s]] = t.vals[rk + j]
+                t.cnt[s] += 1
+            };
+            t.next[s] = t.next[rs]
+            if t.next[rs] != BT_NIL {
+                t.prev[t.next[rs]] = s
+            };
+            t.interior_delete(p, ci)
+        };
+        t.rebalance(p)
+        return
+    };
+    if ls != BT_NIL && t.cnt[ls] > BT_INTERIOR_MIN {
+        let lk = ls * BT_KS
+        let j = t.cnt[s]
+        while j > 0 {
+            t.keys[sk + j] = t.keys[sk + j - 1]
+            j -= 1
+        };
+        j = t.cnt[s] + 1
+        while j > 0 {
+            t.kids[sc + j] = t.kids[sc + j - 1]
+            j -= 1
+        };
+        t.keys[sk] = t.keys[pk + ci - 1]
+        let lc = t.kids[ls * BT_CS + t.cnt[ls]]
+        t.kids[sc] = lc
+        t.parent[lc] = s
+        t.keys[pk + ci - 1] = t.keys[lk + t.cnt[ls] - 1]
+        t.cnt[ls] -= 1
+        t.cnt[s] += 1
+        return
+    };
+    if rs != BT_NIL && t.cnt[rs] > BT_INTERIOR_MIN {
+        let rk = rs * BT_KS
+        let rc = rs * BT_CS
+        t.keys[sk + t.cnt[s]] = t.keys[pk + ci]
+        let fc = t.kids[rc]
+        t.kids[sc + t.cnt[s] + 1] = fc
+        t.parent[fc] = s
+        t.cnt[s] += 1
+        t.keys[pk + ci] = t.keys[rk]
+        let j: u64 = 0
+        while j + 1 < t.cnt[rs] {
+            t.keys[rk + j] = t.keys[rk + j + 1]
+            j += 1
+        };
+        j = 0
+        while j + 1 < t.cnt[rs] + 1 {
+            t.kids[rc + j] = t.kids[rc + j + 1]
+            j += 1
+        };
+        t.cnt[rs] -= 1
+        return
+    };
+    if ls != BT_NIL {
+        let lk = ls * BT_KS
+        let lcbase = ls * BT_CS
+        t.keys[lk + t.cnt[ls]] = t.keys[pk + ci - 1]
+        t.cnt[ls] += 1
+        let child_offset = t.cnt[ls]
+        for j in 0..t.cnt[s] {
+            t.keys[lk + t.cnt[ls]] = t.keys[sk + j]
+            t.cnt[ls] += 1
+        };
+        for j in 0..(t.cnt[s] + 1) {
+            let ch = t.kids[sc + j]
+            t.kids[lcbase + child_offset + j] = ch
+            t.parent[ch] = ls
+        };
+        t.interior_delete(p, ci - 1)
+    } else {
+        let rk = rs * BT_KS
+        let rc = rs * BT_CS
+        t.keys[sk + t.cnt[s]] = t.keys[pk + ci]
+        t.cnt[s] += 1
+        let child_offset = t.cnt[s]
+        for j in 0..t.cnt[rs] {
+            t.keys[sk + t.cnt[s]] = t.keys[rk + j]
+            t.cnt[s] += 1
+        };
+        for j in 0..(t.cnt[rs] + 1) {
+            let ch = t.kids[rc + j]
+            t.kids[sc + child_offset + j] = ch
+            t.parent[ch] = s
+        };
+        t.interior_delete(p, ci)
+    };
+    t.rebalance(p)
+}
+
+pub fn Tree.remove(mut t: Tree, k: i64) -> bool {
+    let id = t.leaf_for(k)
+    let b = id * BT_KS
+    let i = t.lower_bound(id, k)
+    if i >= t.cnt[id] || t.keys[b + i] != k { return false };
+    for j in i..(t.cnt[id] - 1) {
+        t.keys[b + j] = t.keys[b + j + 1]
+        t.vals[b + j] = t.vals[b + j + 1]
+    };
+    t.cnt[id] -= 1
+    t.hdr[1] -= 1
+    if id == t.root() { return true };
+    if t.cnt[id] > 0 && i == 0 {
+        let p = t.parent[id]
+        let child: u64 = 0
+        while t.kids[p * BT_CS + child] != id {
+            child += 1
+        };
+        if child > 0 {
+            t.keys[p * BT_KS + child - 1] = t.keys[b]
+        }
+    };
+    t.rebalance(id)
+    true
+}
+
+test "btree ordered insert lookup remove walk" {
+    let t = new_tree()
+    for i in 0..300u64 {
+        let k = ((i * 37) % 211).to_i64()
+        t.insert(k, i + 1)
+    };
+    let sum: u64 = 0
+    let leaf = t.leftmost()
+    let last: i64 = -1
+    let entries: u64 = 0
+    while leaf != BT_NIL {
+        let b = leaf * BT_KS
+        for i in 0..t.cnt[leaf] {
+            assert entries == 0 || t.keys[b + i] > last
+            last = t.keys[b + i]
+            sum += t.vals[b + i]
+            entries += 1
+        };
+        leaf = t.next[leaf]
+    };
+    assert entries == t.hdr[1]
+    assert t.get(37i64) is .Some(_)
+    let before = t.hdr[1]
+    if t.remove(37) {
+        assert t.hdr[1] + 1 == before
+    } else {
+        assert false
+    }
+}
+
+
+test "btree churn keeps membership and ordered leaves" {
+    let t = new_tree()
+    for i in 0..2000u64 {
+        let k = ((i * 37) % 2000).to_i64()
+        assert t.insert(k, i + 1)
+    };
+    assert t.hdr[1] == 2000
+    for i in 0..2000u64 {
+        assert t.get(i.to_i64()) is .Some(_)
+    };
+    let removed: u64 = 0
+    for i in 0..2000u64 {
+        if i % 3 == 0 {
+            assert t.remove(i.to_i64())
+            removed += 1
+        }
+    };
+    assert t.hdr[1] == 2000 - removed
+    for i in 0..2000u64 {
+        if i % 3 == 0 {
+            assert t.get(i.to_i64()) is .None
+        } else {
+            assert t.get(i.to_i64()) is .Some(_)
+        }
+    };
+    let leaf = t.leftmost()
+    let last: i64 = -1
+    let entries: u64 = 0
+    while leaf != BT_NIL {
+        let b = leaf * BT_KS
+        for i in 0..t.cnt[leaf] {
+            assert entries == 0 || t.keys[b + i] > last
+            last = t.keys[b + i]
+            entries += 1
+        };
+        leaf = t.next[leaf]
+    };
+    assert entries == t.hdr[1]
+}

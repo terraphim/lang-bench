@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/substrate/harness/schema.json",
+  "title": "Interleaved substrate benchmark session",
+  "description": "Output of harness/interleave.py. schema_version 1 is an object with config, environment and rows. The legacy raw session files in results/raw are plain arrays of rows with flat string values; see results/summarize.py.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "config",
+    "environment",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "config": {
+      "type": "object",
+      "required": [
+        "rounds",
+        "shuffle_seed",
+        "languages",
+        "seed_env",
+        "commands"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shuffle_seed": {
+          "type": "integer"
+        },
+        "pin_cpu": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "load_gate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "timeout_s": {
+          "type": "number"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "allow_missing": {
+          "type": "boolean"
+        },
+        "seed_env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "commands": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "platform",
+        "machine",
+        "python"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "machine": {
+          "type": "string"
+        },
+        "python": {
+          "type": "string"
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "round",
+          "lang",
+          "load1",
+          "load1_after",
+          "metrics_ns",
+          "sinks"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "round": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lang": {
+            "type": "string"
+          },
+          "load1": {
+            "type": "number"
+          },
+          "load1_after": {
+            "type": "number"
+          },
+          "metrics_ns": {
+            "type": "object",
+            "required": [
+              "ac_build_ns",
+              "ac_scan_ns",
+              "ahash_ns",
+              "fxhash_ns",
+              "bt_insert_ns",
+              "bt_get_ns",
+              "bt_remove_ns",
+              "bt_iter_ns"
+            ],
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "properties": {
+              "ac_packed_ns": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "sinks": {
+            "type": "object",
+            "required": [
+              "ac_hits",
+              "hash_sink",
+              "bt_sink"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ac_hits": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 1,
+                "maxItems": 2
+              },
+              "hash_sink": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "bt_sink": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

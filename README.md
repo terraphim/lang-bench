@@ -1,0 +1,66 @@
+# lang-bench
+
+Same bits, or no score.
+
+We port real Rust library code to other languages. A port gets a timing only when its output matches the Rust reference, bit for bit. This repository holds the benchmark code and the raw measurements.
+
+The first suite is the **substrate benchmark**: Aho-Corasick, aHash, FxHash and an ordered map.
+
+## What is here
+
+| Path | Content |
+|---|---|
+| `benchmarks/substrate/reference/rust/` | The Rust reference that defines the expected output |
+| `benchmarks/substrate/ports/` | Source of the Blood, Cleverlang and V ports, each with a build note |
+| `benchmarks/substrate/harness/` | The timing harness, its schema and its tests. Python standard library only |
+| `benchmarks/substrate/results/` | Five recorded sessions, their run logs and the script that makes the tables |
+| `benchmarks/substrate/METHOD.md` | Workloads, output checks, ratio definition and port differences |
+| `benchmarks/substrate/ENVIRONMENT.md` | Tool versions and build commands |
+| `PROVENANCE.md`, `THIRD_PARTY.md` | Where each file came from, and the licences of other projects |
+
+## What is not here
+
+- **Goose, Osprey and Strata ports.** We measured them, and their results are in the raw files. Their source is not published yet.
+- **Rattle.** We compared its design only. We did not build it, and we have no port.
+- **Compilers, binaries and test fixtures.** Install the compilers from their own projects.
+
+## How to read a ratio
+
+The ratio is the median time of the port divided by the median time of the Rust reference, in the same session. Below 1.00 the port ran faster than our Rust reference code. That does not mean that the language beat Rust. The reference calls its crates the way an application does, and each port is one tuned program.
+
+A port is **benched** when its output was wrong or it crashed on a seed that we tested. The Goose B+ tree is benched. Its default-seed timings stay in the raw files and in `RESULTS.md`, because those are the record of what we ran. Do not use them as a result.
+
+## Run it
+
+Build the Rust reference:
+
+```sh
+mkdir -p /tmp/lang-bench-bin
+cd benchmarks/substrate/reference/rust
+cargo build --release --locked --bin bench
+cp target/release/bench /tmp/lang-bench-bin/rust
+cd -
+```
+
+Build the ports that you want with the commands in [ENVIRONMENT.md](benchmarks/substrate/ENVIRONMENT.md). Then run a session:
+
+```sh
+python3 benchmarks/substrate/harness/interleave.py \
+  --bin-dir /tmp/lang-bench-bin \
+  --languages Rust,Blood,Cleverlang,V \
+  --rounds 11 --seed 12345 \
+  --out my-session.json
+```
+
+The harness compares every output with Rust on every run. If one differs, it stops and writes no file. On Linux, add `--pin-cpu N` to keep every run on one core.
+
+Check the harness, and make the tables again from the raw files:
+
+```sh
+python3 benchmarks/substrate/harness/tests/test_interleave.py
+python3 benchmarks/substrate/results/summarize.py
+```
+
+## Report an error, or send a better port
+
+Open an issue. A correction needs the raw output, the seeds and the compiler version. A port must print the same output lines as the Rust reference on the default seeds and on seed sets A and B in [METHOD.md](benchmarks/substrate/METHOD.md). Say who wrote it and under which licence.
