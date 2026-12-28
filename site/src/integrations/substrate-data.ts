@@ -28,7 +28,7 @@ export async function buildSubstrateData(siteRoot: string): Promise<SiteData> {
 			throw new Error(`raw file ${id}.json is missing, but src/data/sessions.ts lists the session`);
 		}
 	}
-	checkVerdicts(VERDICTS, PORTS, jsonFiles);
+	checkVerdicts(VERDICTS, PORTS, jsonFiles, SESSIONS);
 
 	const sessions: SessionTable[] = [];
 	for (const file of jsonFiles) {

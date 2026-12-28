@@ -1,0 +1,7 @@
+{
+	// Sends every address on language-benchmarks.dev to the same path on lang-bench.dev.
+	"name": "language-benchmarks-redirect",
+	"compatibility_date": "2026-12-01",
+	"assets": { "directory": "./public" },
+	"routes": [{ "pattern": "language-benchmarks.dev", "custom_domain": true }]
+}

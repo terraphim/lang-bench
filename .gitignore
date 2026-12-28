@@ -13,3 +13,6 @@ benchmarks/substrate/ports/cleverlang/bench_o2
 benchmarks/substrate/ports/cleverlang/bench_o2.c
 benchmarks/substrate/ports/cleverlang/bench_o3
 benchmarks/substrate/ports/cleverlang/bench.proofs.json
+
+# wrangler
+.wrangler/
