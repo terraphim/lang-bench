@@ -140,7 +140,7 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/` or `antt-p
 | `antt-probe/projects/p6/src/Lib.antt` | `9f96f5522ad7c8b7ac62faa1f97d38ca8c75ff1db138769ee0cdd459ec3ec21c` |
 | `antt-probe/results/2026-12-18-run1.log` | `02883c046d880b2cecc87e04301b27c48ab947f46530456c4b4af8c57dda9780` |
 | `antt-probe/results/2026-12-18-run2.log` | `c2b5dea829f55bddefc38eedfa0066822c94fc3b5a3c074a83f927babecd71f9` |
-| `antt-probe/run.sh` | `74f72878e1b0b0d2d2740fc737927c9f45c375640058179f7c9049d182095e6b` |
+| `antt-probe/run.sh` | `0cb9d79bbbe48caa2c7500487949f7d171966299dc0e653e25dc651f5d1d1d9d` |
 | `subrosa/common.sh` | `25d7c030de628d5e299ecf0c5cad7ed95d88e1e3851359529d900da8796168d4` |
 | `subrosa/habits.sh` | `89c4386b62e5f8b1ac172b1b102c9aacb729d7844a5507314d89b6b5ff722423` |
 | `subrosa/habits/Cargo.toml` | `50c8f95d28e27609d5583585ac5eb4339ea59fe7a4fde8822d23852746beb167` |

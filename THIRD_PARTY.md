@@ -16,7 +16,7 @@ No compiler, runtime, toolchain, downloaded archive or third-party binary is inc
 | Lean 4 and lean4export | checking the Osprey port's proof | Apache-2.0 | no |
 | Cleverlang | building the Cleverlang port | Apache-2.0 WITH LLVM-exception | no |
 | Strata | building and running the Strata port | no licence file in the 0.5.8 snapshot | no |
-| Rattle | design comparison, and probes of its proof checker AnTT | Apache-2.0 | no; the Rattle compiler was not built or benchmarked |
+| Rattle | design comparison, and probes of its proof checker AnTT | Apache-2.0 | no |
 | Subrosa | the build tool post | Apache-2.0 | no |
 | mbx (mr boxington) | the build tool post | MIT | no |
 | ripgrep | workload of the build tool post | Unlicense OR MIT | no |

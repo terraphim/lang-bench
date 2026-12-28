@@ -14,8 +14,10 @@ lib=$(cd "$2" && pwd) || exit 2
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/antt-probe.XXXXXX") || exit 2
 cp -R "$here/projects/." "$work/"
+# Escape the characters that sed reads as commands in a replacement.
+mount=$(printf '%s' "$lib" | sed 's/[\\&|]/\\&/g')
 for file in "$work"/*/antt-project.json; do
-  sed "s|@ANTT_LIB@|$lib|" "$file" > "$file.new" && mv "$file.new" "$file"
+  sed "s|@ANTT_LIB@|$mount|" "$file" > "$file.new" && mv "$file.new" "$file"
 done
 cd "$work" || exit 2
 count=0

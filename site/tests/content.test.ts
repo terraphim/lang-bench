@@ -1,6 +1,6 @@
 /** Acceptance tests on the pages, feeds and endpoints of the built site. */
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { CORRECTIONS, correctionsForPost } from '../src/data/corrections';
 import { LANGUAGES } from '../src/data/languages';
@@ -334,13 +334,15 @@ describe('rss.xml', () => {
 describe('links to the repository', () => {
 	const REPO_LINK = /https:\/\/github\.com\/terraphim\/lang-bench\/(?:tree|blob)\/main\/([^"#)\s]+)/g;
 
-	test('every linked file and folder exists in this repository', () => {
+	test('every linked file and folder exists in this repository, and the link fits its kind', () => {
 		const missing: string[] = [];
 		let checked = 0;
 		for (const name of readdirSync(dist, { recursive: true, encoding: 'utf8' })) {
 			if (!/\.(html|txt|xml|json)$/.test(name)) continue;
-			for (const [, path] of read(name).matchAll(REPO_LINK)) {
-				if (!existsSync(join(REPO, path!))) missing.push(`${name}: ${path}`);
+			for (const [link, path] of read(name).matchAll(REPO_LINK)) {
+				const found = statSync(join(REPO, path!), { throwIfNoEntry: false });
+				const kind = link.includes('/lang-bench/tree/') ? 'folder' : 'file';
+				if (!found || found.isDirectory() !== (kind === 'folder')) missing.push(`${name}: ${kind} ${path}`);
 				checked += 1;
 			}
 		}
