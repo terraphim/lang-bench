@@ -8,6 +8,8 @@ __pycache__/
 *.o
 *.a
 .DS_Store
+benchmarks/substrate/testdata/fuzz_*.tsv
+!benchmarks/substrate/testdata/fuzz_btree_nodel.tsv
 benchmarks/substrate/ports/blood/bench
 benchmarks/substrate/ports/cleverlang/bench_o2
 benchmarks/substrate/ports/cleverlang/bench_o2.c

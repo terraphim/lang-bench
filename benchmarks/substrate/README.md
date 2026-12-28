@@ -1,4 +1,6 @@
-# Substrate benchmark
+# Benchmark of search building blocks
+
+The folder is called `substrate` because that was our working name for the parts below our search tools.
 
 Four workloads (Aho-Corasick, aHash, FxHash, an ordered map) written once in Rust and ported to other languages so that every implementation prints the same checksum sinks. A session runs every language once per round in shuffled order, compares the sinks with Rust on every run, and reports median runtimes and ratios.
 
@@ -24,6 +26,8 @@ benchmarks/substrate/
     raw/                session JSON and run logs behind the published tables
     summarize.py        generates the Markdown tables from raw JSON
     RESULTS.md          published tables and how they are derived
+  corpus/               writes the test vectors with the real Rust crates
+  testdata/             test vectors for the ports, with their own README
 ```
 
 ## Languages, binaries and seed support

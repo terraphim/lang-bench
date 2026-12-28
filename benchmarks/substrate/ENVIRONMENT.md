@@ -84,7 +84,7 @@ The three `libs/*/*.build` files tell Goose to compile and link the package C so
 v -prod -o "$BIN/v" benchmarks/substrate/ports/v
 ```
 
-`v` takes the directory `ports/v`; the binary is run as `v bench`. `v verify` expects `testdata/*.tsv` fixture files that are not part of this repository.
+`v` takes the directory `ports/v`; the binary is run as `v bench`. `v verify` replays the files in `testdata/`. Run it from `benchmarks/substrate`, after you write the random vectors with the commands in [testdata/README.md](testdata/README.md).
 
 ## Osprey
 
@@ -99,7 +99,7 @@ for b in ac hash btree; do
 done
 ```
 
-Each Osprey binary is run with `bench`. Its `verify` mode expects `testdata/*.tsv` fixtures under the current directory that are not part of this repository. `ports/osprey/proof/` holds the Lean proof used for the B+ tree arena index bound; see its README.
+Each Osprey binary is run with `bench`. Its `verify` mode replays the files in `testdata/`. Run it from `benchmarks/substrate`, after you write the random vectors with the commands in [testdata/README.md](testdata/README.md). `ports/osprey/proof/` holds the Lean proof used for the B+ tree arena index bound; see its README.
 
 ## Cleverlang
 

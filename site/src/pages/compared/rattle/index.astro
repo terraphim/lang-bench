@@ -2,6 +2,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import TextTable from '../../../components/TextTable.astro';
 import { postLink } from '../../../data/posts';
+import { repoTree } from '../../../data/repo';
 
 // Source of every statement: the two posts linked at the end of the page.
 const rows = [
@@ -59,7 +60,10 @@ const headings = [
 >
 	<div class="lb-page">
 		<div class="lb-warning lb-prose">
-			<p><strong>Not benchmarked.</strong> We did not build Rattle, and we have no port.</p>
+			<p>
+				<strong>Not benchmarked yet.</strong> We built the Rattle compiler on 25 December 2026. We have no
+				Rattle port of the four workloads, so this page has no timing.
+			</p>
 		</div>
 
 		<section class="lb-section lb-prose">
@@ -104,6 +108,9 @@ const headings = [
 				Two choices still make a check succeed without a full proof. One is the
 				<code>--allow-holes</code> option. The other is an axiom that the project file lists. The
 				exit code alone does not show either of them.
+			</p>
+			<p>
+				The repository has <a href={repoTree('benchmarks/antt-probe')}>the projects, the script and our logs</a>.
 			</p>
 		</section>
 

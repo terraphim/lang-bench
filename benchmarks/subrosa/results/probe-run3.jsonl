@@ -1,0 +1,29 @@
+{"type":"actions","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"crates":["probe","probe","probe","probe"]}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":0,"event":"end","action":0,"attempt":1,"crate":"probe","reason":"reused","duration":0}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":1,"event":"end","action":1,"attempt":1,"crate":"probe","reason":"reused","duration":0}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":2,"event":"wait","action":2,"attempt":1,"crate":"probe","reason":"token"}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":3,"event":"wait","action":3,"attempt":1,"crate":"probe","reason":"token"}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":4,"event":"wait","action":3,"attempt":1,"crate":"probe","reason":"lane"}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":5,"event":"start","action":3,"attempt":1,"crate":"probe"}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":6,"event":"end","action":3,"attempt":1,"crate":"probe","reason":"ran","duration":0}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":7,"event":"wait","action":2,"attempt":1,"crate":"probe","reason":"lane"}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":8,"event":"start","action":2,"attempt":1,"crate":"probe"}
+{"type":"event","operation":"15fb3d3c22344c2d-18f53e1aa5ca1037-2fd635-0","generation":1,"sequence":9,"event":"end","action":2,"attempt":1,"crate":"probe","reason":"ran","duration":2776}
+{"type":"diagnostic","severity":"warning","code":"SR3006","message":"the environment: `CARGO_BUILD_JOBS` is not imported as written","source":null,"labels":[],"notes":["it is machine policy, which no project sets: add `jobs = \"4\"` to the machine config file"],"help":[]}
+{"type":"diagnostic","severity":"warning","code":"SR3009","message":"the environment: `CARGO_TERM_COLOR` is not imported as written","source":null,"labels":[],"notes":["subrosa takes the color of each run from `--color <when>`"],"help":[]}
+{"type":"diagnostic","severity":"warning","code":"SR3008","message":"<home>/.cargo/config.toml: `net.git-fetch-with-cli` is not imported as written","source":null,"labels":[],"notes":["subrosa fetches each git source with the `git` of the system"],"help":[]}
+{"type":"diagnostic","severity":"warning","code":"SR3008","message":"the environment: `RUSTC_WRAPPER` is not imported as written","source":null,"labels":[],"notes":["subrosa runs no wrapper of rustc: it keys and reuses each compile itself"],"help":[]}
+{"type":"build","profile":"test","compiled":0,"reused":2,"failed":[]}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::a_std_fs","outcome":"passed","status":null,"duration":null,"stdout":null,"stderr":null,"reused":{"origin":"this machine","time":1798411910,"micros":3788},"seed":"40fd379b7e516af9"}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::b_child_cat","outcome":"passed","status":null,"duration":null,"stdout":null,"stderr":null,"reused":{"origin":"this machine","time":1798411910,"micros":4800},"seed":"ae373d008822f9b3"}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::c_static_child","outcome":"passed","status":null,"duration":null,"stdout":null,"stderr":null,"reused":{"origin":"this machine","time":1798411910,"micros":6642},"seed":"294f3e50315023c2"}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::d_env_var","outcome":"passed","status":null,"duration":null,"stdout":null,"stderr":null,"reused":{"origin":"this machine","time":1798411910,"micros":3540},"seed":"8d5369569408abdc"}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::e_directory_listing","outcome":"passed","status":null,"duration":null,"stdout":null,"stderr":null,"reused":{"origin":"this machine","time":1798411910,"micros":4281},"seed":"a02e7f7128a2c26d"}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::f_absent_file","outcome":"passed","status":null,"duration":null,"stdout":null,"stderr":null,"reused":{"origin":"this machine","time":1798411910,"micros":4929},"seed":"bbca2a79e6e69c4f"}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::g_clock","outcome":"passed","status":"exit 0","duration":2768,"stdout":null,"stderr":null,"reused":null,"seed":null}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::h_inline_syscall","outcome":"passed","status":null,"duration":null,"stdout":null,"stderr":null,"reused":{"origin":"this machine","time":1798411910,"micros":3567},"seed":"ba3c3ca4bac1d9a9"}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::i_clock_named_temp_dir","outcome":"passed","status":"exit 0","duration":2468,"stdout":null,"stderr":null,"reused":null,"seed":null}
+{"type":"case","package":"probe","crate":"probe","kind":"lib","name":"tests::j_pid_named_temp_dir","outcome":"passed","status":null,"duration":null,"stdout":null,"stderr":null,"reused":{"origin":"this machine","time":1798411910,"micros":3041},"seed":"965fc39f1e9be8e0"}
+{"type":"test","package":"probe","crate":"probe","kind":"lib","harness":"libtest","class":"shared","status":"exit 0","duration":7559,"stdout":null,"stderr":null,"counters":{}}
+{"type":"test","package":"probe","crate":"probe","kind":"lib","harness":"doctest","class":"shared","status":"exit 0","duration":103,"stdout":null,"stderr":null,"counters":{}}
+{"type":"tests","runs":2,"passed":10,"failed":0,"ignored":0,"filtered":0,"unstarted":0,"verified":0,"differed":0}

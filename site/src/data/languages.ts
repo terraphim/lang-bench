@@ -87,7 +87,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	goose: {
 		slug: 'goose',
 		found: [
-			'The matcher and both hashes match Rust on the default seeds. The B+ tree fails on another seed, so it is benched.',
+			'The matcher and both hashes match Rust on the default seeds. The B+ tree fails on all four other seeds that we tried, so it is benched.',
 			'With C helpers, hashing takes less time than Rust on Linux: 0.78 to 0.83 times for aHash and 0.65 to 0.67 times for FxHash.',
 			'Pure Goose hashes and scans at 1.7 to 1.9 times the Rust time on Linux.',
 			'The matcher build is slow, at more than 20 times the Rust time on Linux.',
@@ -103,7 +103,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		version: ['The compiler was Goose v2026.5, commit `3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22`.'],
 		limits: [
 			'All Goose ports use the default seeds.',
-			'The B+ tree stops with an index-out-of-bounds error on one other seed. The cause is not known.',
+			'The B+ tree stops with an index-out-of-bounds error on three other seeds. On a fourth it prints a wrong output and exits with 0. The cause is not known.',
 		],
 		articles: [goosePost, bloodPost, rattlePost],
 	},
@@ -125,7 +125,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		limits: [
 			'Seeds are fixed at the reference defaults.',
 			'The Aho-Corasick benchmark performs one untimed scan before the timed scans.',
-			'The `verify` mode needs fixture files that are not part of this benchmark.',
+			'We have not run the `verify` mode with the published test vectors.',
 			'A pure Osprey measurement is not claimed because the C bridge is part of the port.',
 		],
 		articles: [six],

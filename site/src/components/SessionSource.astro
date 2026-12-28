@@ -1,0 +1,21 @@
+---
+/** Links from a chart or a table to the raw files of its session. */
+import { sessionSources, sourceUrl } from '../data/reproduce';
+
+interface Props {
+	id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<p class="lb-note lb-source" data-source={id}>
+	Source: {
+		sessionSources(id).map((source, index) => (
+			<>
+				{index > 0 && ' and '}
+				<a href={sourceUrl(source)}>{source.label}</a>
+			</>
+		))
+	} on GitHub. <a href="/reproduce/">How to reproduce it</a>
+</p>

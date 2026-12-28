@@ -18,6 +18,17 @@ export interface Correction {
 /** Every correction, newest first. */
 export const CORRECTIONS: readonly Correction[] = [
 	{
+		id: 'rattle-compiler-built',
+		date: '2026-12-28',
+		post: 'blood',
+		alsoIn: ['rattle'],
+		notice: 'We have built the Rattle compiler since this post. We still have no timing for Rattle.',
+		said: 'Rattle: not built and not benchmarked. Its documented Bazel bootstrap takes 4 to 6 hours.',
+		actual:
+			'That was so when we published. We built the compiler on 25 December 2026, in 1 hour and 56 minutes on a machine with 20 threads. The long bootstrap was a poor reason to leave Rattle out. A timing needs a Rattle port of the four workloads, and we do not have one yet.',
+		changed: 'A notice at the top of both posts gives the new state. The text of the posts is not changed.',
+	},
+	{
 		id: 'six-languages-ordered-walk',
 		date: '2026-12-28',
 		post: 'six',
@@ -38,6 +49,17 @@ export const CORRECTIONS: readonly Correction[] = [
 		changed: 'A notice at the top of the post names the error. The text of the post is not changed.',
 	},
 	{
+		id: 'goose-corpus-count',
+		date: '2026-12-28',
+		post: 'goose',
+		notice: 'The matcher passes 315 cases of the crate, not 340. The other 25 checks are our own.',
+		said: '`libs/ahocorasick`: `aho-corasick` 1.1.3 semantics, 340/340 corpus cases.',
+		actual:
+			'The test does report 340 passes. Of these, 315 are cases from the test tables of the crate, and 25 are checks that we wrote. The tables hold 457 cases. The test skips the other 142, because they need anchored search and the port has none.',
+		changed:
+			'A notice at the top of the post names the error, and this site shows 315. The text of the post is not changed.',
+	},
+	{
 		id: 'goose-b-tree-other-seed',
 		date: '2026-12-26',
 		post: 'goose',
@@ -46,7 +68,7 @@ export const CORRECTIONS: readonly Correction[] = [
 			'The Goose B+ tree is benched. Its map timings here use the default seeds, and the port crashes on another seed.',
 		said: 'All three Goose libraries are bit-exact with the Rust originals.',
 		actual:
-			'The B+ tree library, `libs/bbtree`, is not bit-exact on every input. It matches Rust on the default seed. With one other seed it stops with an index-out-of-bounds error where `std::BTreeMap` completes. We have not found the cause. It may be in our library or in the generated C.',
+			'The B+ tree library, `libs/bbtree`, is not bit-exact on every input. It matches Rust on the default seed. With one other seed it stops with an index-out-of-bounds error where `std::BTreeMap` completes. We have not found the cause. It may be in our library or in the generated C. Added on 28 December 2026: we have now tried four other seeds. It stops on three of them. On the fourth it prints a wrong output and exits with 0. The Reproduce page has the commands.',
 		changed:
 			'The post carries the correction. The results tables, the charts and the data file of this site show the Goose B+ tree as benched, without a timing. The posts keep the timings that we published, for the default seeds only, below a notice.',
 	},

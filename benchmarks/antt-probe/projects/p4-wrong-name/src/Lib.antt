@@ -1,0 +1,7 @@
+from std.Nat use suc, zero, ℕ, ◌+◌, add_comm
+from std.Path use refl, ◌≡◌
+
+axiom bad : ⊥
+
+oops : ⊥
+oops = bad

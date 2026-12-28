@@ -2,6 +2,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import RatioChart from '../../../components/RatioChart.astro';
 import ResultsTable from '../../../components/ResultsTable.astro';
+import SessionSource from '../../../components/SessionSource.astro';
 import { sessionsByPlatform } from '../../../data/site';
 
 const linuxSessions = sessionsByPlatform('linux');
@@ -16,12 +17,18 @@ const headings = [
 
 <StarlightPage
 	frontmatter={{
-		title: 'Substrate results',
-		description: 'Bit-exact substrate benchmark results from interleaved Linux and macOS sessions.',
+		title: 'Results: search building blocks',
+		description:
+			'Timings of a matcher, two hashes and an ordered map, ported from Rust to six languages.',
 	}}
 	headings={headings}
 >
 	<div class="lb-page">
+		<p class="lb-prose">
+			The workloads are four building blocks of a search tool: the Aho-Corasick matcher, aHash,
+			FxHash and an ordered map. Our working name for them was the substrate. The address of this
+			page and some posts still use that word.
+		</p>
 		<p class="lb-prose">
 			Each ratio is the port median time divided by the Rust median time for the same workload in
 			the same session. Below 1.00 the port ran faster than our Rust reference code. That does not
@@ -36,6 +43,7 @@ const headings = [
 						<h3 id={session.id}>{session.title}</h3>
 						<RatioChart session={session} showRule={false} />
 						<ResultsTable session={session} showRule={false} />
+						<SessionSource id={session.id} />
 					</section>
 				))
 			}
@@ -55,6 +63,7 @@ const headings = [
 						<h3 id={session.id}>{session.title}</h3>
 						<RatioChart session={session} showRule={false} />
 						<ResultsTable session={session} showRule={false} />
+						<SessionSource id={session.id} />
 					</section>
 				))
 			}

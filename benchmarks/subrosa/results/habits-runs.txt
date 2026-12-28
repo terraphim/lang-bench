@@ -1,0 +1,86 @@
+== first
+ran    passed tests::child_process
+ran    passed tests::current_dir
+ran    passed tests::hash_map
+ran    passed tests::instant_elapsed
+ran    passed tests::localhost_socket
+ran    passed tests::manifest_dir
+ran    passed tests::pure_function
+ran    passed tests::sleep
+ran    passed tests::temp_dir_from_tempfile
+ran    passed tests::temp_dir_named_by_clock
+ran    passed tests::temp_dir_named_by_pid_and_counter
+== second
+reused passed tests::child_process
+reused passed tests::current_dir
+reused passed tests::hash_map
+reused passed tests::instant_elapsed
+reused passed tests::localhost_socket
+reused passed tests::manifest_dir
+reused passed tests::pure_function
+reused passed tests::sleep
+reused passed tests::temp_dir_from_tempfile
+ran    passed tests::temp_dir_named_by_clock
+reused passed tests::temp_dir_named_by_pid_and_counter
+== third
+reused passed tests::child_process
+reused passed tests::current_dir
+reused passed tests::hash_map
+reused passed tests::instant_elapsed
+reused passed tests::localhost_socket
+reused passed tests::manifest_dir
+reused passed tests::pure_function
+reused passed tests::sleep
+reused passed tests::temp_dir_from_tempfile
+ran    passed tests::temp_dir_named_by_clock
+reused passed tests::temp_dir_named_by_pid_and_counter
+== fourth
+reused passed tests::child_process
+reused passed tests::current_dir
+reused passed tests::hash_map
+reused passed tests::instant_elapsed
+reused passed tests::localhost_socket
+reused passed tests::manifest_dir
+reused passed tests::pure_function
+reused passed tests::sleep
+reused passed tests::temp_dir_from_tempfile
+ran    passed tests::temp_dir_named_by_clock
+reused passed tests::temp_dir_named_by_pid_and_counter
+== otherdir
+ran    passed tests::child_process
+ran    passed tests::current_dir
+ran    passed tests::hash_map
+ran    passed tests::instant_elapsed
+ran    passed tests::localhost_socket
+ran    passed tests::manifest_dir
+ran    passed tests::pure_function
+ran    passed tests::sleep
+ran    passed tests::temp_dir_from_tempfile
+ran    passed tests::temp_dir_named_by_clock
+ran    passed tests::temp_dir_named_by_pid_and_counter
+== otherdir-again
+reused passed tests::child_process
+reused passed tests::current_dir
+reused passed tests::hash_map
+reused passed tests::instant_elapsed
+ran    passed tests::localhost_socket
+reused passed tests::manifest_dir
+reused passed tests::pure_function
+reused passed tests::sleep
+reused passed tests::temp_dir_from_tempfile
+ran    passed tests::temp_dir_named_by_clock
+reused passed tests::temp_dir_named_by_pid_and_counter
+== verify
+ran    passed tests::child_process
+ran    passed tests::current_dir
+ran    passed tests::hash_map
+ran    passed tests::instant_elapsed
+ran    passed tests::localhost_socket
+ran    passed tests::manifest_dir
+ran    passed tests::pure_function
+ran    passed tests::sleep
+ran    passed tests::temp_dir_from_tempfile
+ran    passed tests::temp_dir_named_by_clock
+ran    passed tests::temp_dir_named_by_pid_and_counter
+== verify summary
+{"type":"tests","runs":2,"passed":11,"failed":0,"ignored":0,"filtered":0,"unstarted":0,"verified":10,"differed":0}

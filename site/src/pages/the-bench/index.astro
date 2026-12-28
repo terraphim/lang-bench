@@ -36,7 +36,9 @@ const benched = siteData.verdicts
 						</div>
 						<p>{verdict.reason}</p>
 						<p>
-							Evidence: <a href={verdict.evidence.url}>{verdict.evidence.label}</a>
+							Evidence: <a href={verdict.evidence.url}>{verdict.evidence.label}</a>. <a
+								href="/reproduce/#goose-crash">Make it fail yourself</a
+							>
 						</p>
 					</li>
 				))

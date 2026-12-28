@@ -16,7 +16,17 @@ No compiler, runtime, toolchain, downloaded archive or third-party binary is inc
 | Lean 4 and lean4export | checking the Osprey port's proof | Apache-2.0 | no |
 | Cleverlang | building the Cleverlang port | Apache-2.0 WITH LLVM-exception | no |
 | Strata | building and running the Strata port | no licence file in the 0.5.8 snapshot | no |
-| Rattle | design comparison only | Apache-2.0 | no; not built or benchmarked |
+| Rattle | design comparison, and probes of its proof checker AnTT | Apache-2.0 | no; the Rattle compiler was not built or benchmarked |
+| Subrosa | the build tool post | Apache-2.0 | no |
+| mbx (mr boxington) | the build tool post | MIT | no |
+| ripgrep | workload of the build tool post | Unlicense OR MIT | no |
+
+## Copied test data
+
+| File | From | Licence |
+|---|---|---|
+| `benchmarks/substrate/corpus/src/ac_tests.rs`, and the texts in `testdata/ac_cases.tsv` | the test tables of aho-corasick 1.1.3 by Andrew Gallant | Unlicense OR MIT. We use them under the Unlicense |
+| `benchmarks/substrate/testdata/regex_corpus.txt` | strings from the test data of the regex crate, by The Rust Project Developers | MIT OR Apache-2.0. We use them under Apache-2.0. [LICENSE](LICENSE) has the text |
 
 ## Rust crates
 
@@ -61,4 +71,4 @@ The three verdict icons in `site/src/components/VerdictBadge.astro` are from Fon
 
 ## Port sources
 
-We wrote the files under `benchmarks/substrate/ports/`. The licences in the first table cover the compilers and their own code. They do not cover the port files.
+We wrote the files under `benchmarks/substrate/ports/`, `benchmarks/subrosa/` and `benchmarks/antt-probe/`. The licences in the first table cover the compilers and their own code. They do not cover the port files.

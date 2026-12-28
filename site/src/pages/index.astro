@@ -2,6 +2,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import RatioChart from '../components/RatioChart.astro';
 import ResultsTable from '../components/ResultsTable.astro';
+import SessionSource from '../components/SessionSource.astro';
 import VerdictBadge from '../components/VerdictBadge.astro';
 import { sessionById, verdictsForLanguage } from '../data/site';
 import { LANGUAGES, LANGUAGE_ORDER } from '../data/languages';
@@ -82,6 +83,7 @@ const verdictRows = [
 			</p>
 			<RatioChart session={session} ports={homePorts} showRule={false} />
 			<ResultsTable session={session} ports={homePorts} />
+			<SessionSource id={session.id} />
 		</section>
 
 		<section class="lb-section">
@@ -92,6 +94,7 @@ const verdictRows = [
 				> has both sessions.
 			</p>
 			<RatioChart session={bloodSession} ports={['Blood', 'Goose']} showRule={false} />
+			<SessionSource id={bloodSession.id} />
 		</section>
 
 		<section class="lb-section lb-prose">

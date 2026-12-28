@@ -17,6 +17,11 @@ export const SIDEBAR_PAGES: readonly Page[] = [
 		path: '/results/substrate/',
 		description: 'Every published session, with a chart and a table for each.',
 	},
+	{
+		label: 'Reproduce',
+		path: '/reproduce/',
+		description: 'The code, the raw data and the commands behind every result.',
+	},
 	{ label: 'Languages', path: '/languages/', description: 'All languages in alphabetical order.' },
 	{
 		label: 'The bench',

@@ -1,0 +1,14 @@
+[package]
+name = "substrate_corpus"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Writes ../testdata with the real Rust crates. See ../testdata/README.md.
+
+[dependencies]
+aho-corasick = "=1.1.3"
+ahash = "=0.8.12"
+rustc-hash = "=2.1.3"
+
+[workspace]

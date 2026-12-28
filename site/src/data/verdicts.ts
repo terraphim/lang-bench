@@ -54,7 +54,7 @@ export const VERDICTS: readonly Verdict[] = [
 		workload: 'map',
 		verdict: 'benched',
 		reason:
-			'Our B+ tree matches Rust on the default seeds and stops with an index-out-of-bounds error on another seed. We do not know the cause yet. It may be our library.',
+			'Our B+ tree matches Rust on the default seeds. On three other seeds it stops with an index-out-of-bounds error, and on a fourth it prints a wrong output. We do not know the cause yet. It may be our library.',
 		evidence: GOOSE,
 		extraSeedFiles: [],
 	},
