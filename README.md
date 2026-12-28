@@ -26,7 +26,7 @@ The first suite measures four **building blocks of a search tool**: Aho-Corasick
 
 ## What is not here
 
-- **A Rattle port of these four workloads.** We compared its design and probed its proof checker. We built the Rattle compiler on 25 December 2026, after the two posts about it. We have no timing yet.
+- **A Rattle port of these four workloads.** We compared its design and probed its proof checker. We built the Rattle compiler on 25 December 2026, after the two posts about it. The port exists since 28 December 2026 and is not in this repository. We have no timing yet.
 - **Compilers and binaries.** Install the compilers from their own projects.
 - **The private workspace** behind three figures of the Subrosa post: 156 tests, 66 reused and 112 reused.
 

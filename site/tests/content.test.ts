@@ -185,7 +185,7 @@ describe('pages', () => {
 
 	test('the Rattle page says that nothing was benchmarked, and shows no speed', () => {
 		const shown = text(main(page('/compared/rattle/')));
-		expect(shown).toContain('Not benchmarked yet. We built the Rattle compiler on 25 December 2026. We have no Rattle port of the four workloads, so this page has no timing.');
+		expect(shown).toContain('Not benchmarked yet. We built the Rattle compiler on 25 December 2026. Since 28 December 2026 we also have a Rattle port of the four workloads. We have not published a timing of it yet.');
 		expect(shown).not.toMatch(/\d+(\.\d+)?x\b/);
 		expect(shown).not.toMatch(/\d\s?(ns|µs|ms|seconds|minutes|hours)\b/);
 		expect(shown).not.toMatch(/\b(fast|faster|slow|slower)\b/i);

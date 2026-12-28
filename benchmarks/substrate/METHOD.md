@@ -63,7 +63,7 @@ For a session and a metric, the ratio of a language is its **median runtime divi
 - **Osprey:** Aho-Corasick states, buffers and the clock live behind a C bridge (`bridge.c`, 171 lines), including the 128-bit multiply; the tree and automaton logic run in Osprey. Fixed default seeds; one untimed scan; `verify` replays the files in `testdata/`.
 - **Cleverlang:** seed constants are compile time values in `bench.clvr`. `Cleverlang` is the binary built from the compiler's generated C with `clang -O3 -march=native`; `Cleverlang-O2` is the compiler's default C build (`cc -O2`). Overflow and bounds checks stay on in both.
 - **Strata:** 0.5.8 ships for macOS arm64 only, so its rows exist only in the loaded Mac session. The faithful port calls `strata_enter`/`strata_leave` on every function entry and exit, which dominates its hashing rows (about 85x Rust); `Strata-inlined` narrows the hash code and lands near 10x to 13x. Seeds are CLI options `--word-mul`, `--hay-seed`, `--bt-seed`; there is no removal-count option. One untimed scan.
-- **Rattle:** no port of these four workloads yet, so no timing. Nothing in this repository is a Rattle port or measurement.
+- **Rattle:** no timing yet. A port of these four workloads exists since 28 December 2026 and is not in this repository. Nothing here is a Rattle port or measurement.
 
 ## Limits of the evidence
 

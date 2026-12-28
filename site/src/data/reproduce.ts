@@ -98,7 +98,7 @@ export const POST_SOURCES: Record<PostId, PostSources> = {
 			session('interleave-linux-session1', 'Goose timings, session 1'),
 			session('interleave-linux-session2', 'Goose timings, session 2'),
 		],
-		missing: ['Any speed of Rattle. We have no Rattle port of the four workloads yet.'],
+		missing: ['Any speed of Rattle. We have a Rattle port of the four workloads since 28 December 2026, but no timing yet. The port is not in the repository.'],
 	},
 	six: {
 		code: [
