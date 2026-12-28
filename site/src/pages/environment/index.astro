@@ -1,6 +1,7 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import InlineText from '../../components/InlineText.astro';
+import TextTable from '../../components/TextTable.astro';
 import { HOST_FACTS, TOOL_VERSIONS } from '../../data/environment';
 import { repoFile } from '../../data/repo';
 import { siteData } from '../../data/site';
@@ -62,33 +63,13 @@ const headings = [
 
 		<section class="lb-section">
 			<h2 id="compiler-versions">Compiler versions</h2>
-			<div class="lb-table-wrap" tabindex="0" role="region" aria-label="Compiler versions table">
-				<table class="lb-text-table" data-versions>
-					<caption>In alphabetical order.</caption>
-					<thead>
-						<tr>
-							<th scope="col">Language</th>
-							<th scope="col">Version and revision</th>
-							<th scope="col">Notes</th>
-						</tr>
-					</thead>
-					<tbody>
-						{
-							TOOL_VERSIONS.map((tool) => (
-								<tr>
-									<th scope="row">{tool.language}</th>
-									<td>
-										<InlineText text={tool.version} />
-									</td>
-									<td>
-										<InlineText text={tool.notes} />
-									</td>
-								</tr>
-							))
-						}
-					</tbody>
-				</table>
-			</div>
+			<TextTable
+				label="Compiler versions table"
+				caption="In alphabetical order."
+				columns={['Language', 'Version and revision', 'Notes']}
+				rows={TOOL_VERSIONS.map((tool) => [tool.language, tool.version, tool.notes])}
+				data-versions
+			/>
 		</section>
 
 		<section class="lb-section lb-prose">

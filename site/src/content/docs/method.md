@@ -19,6 +19,16 @@ The sink lines are `ac_hits`, `hash_sink` and `bt_sink`. The harness compares th
 
 Any difference aborts the whole session, and the harness writes no output file. A non-zero exit, a timeout or a missing output row does the same.
 
+## Verdicts
+
+Each port has one verdict for each workload.
+
+- **Cleared**: the output matches Rust on the default seeds and on other seeds. The raw files record all of those runs.
+- **Warming up**: the output matches Rust on the default seeds. The raw files do not record other seeds yet.
+- **Benched**: the output was wrong, or the port crashed, on a seed that we tried. The site shows no timing for that workload.
+
+A verdict says nothing about speed. [The bench](/the-bench/) lists the benched ports and says how a port leaves it.
+
 ## Seeds
 
 The Rust reference and the Blood port read the four seed environment variables. Goose, V, Osprey and Cleverlang use fixed default seeds.

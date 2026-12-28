@@ -8,6 +8,7 @@ import { POSTS, displayDate } from '../data/posts';
 
 const session = sessionById('interleave-linux-session1');
 const homePorts = ['Cleverlang', 'Goose', 'Osprey', 'V'];
+const otherBuilds = session.ports.filter((port) => !homePorts.includes(port.id));
 const humanList = (items: string[]) =>
 	items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '');
 const nonGooseWarming = LANGUAGE_ORDER.filter((slug) => {
@@ -59,18 +60,29 @@ const verdictRows = [
 					<VerdictBadge verdict="benched" />
 					<br />
 					<strong>On the bench today: our own Goose B+ tree.</strong> It matched Rust on one seed and
-					crashed on the next. We do not know the cause yet. It may be our library.
+					crashed on the next. We do not know the cause yet. It may be our library. <a
+						href="/the-bench/">How a port leaves the bench</a
+					>.
 				</div>
 			)
 		}
 
 		<section class="lb-section">
-			<h2 id="substrate-linux-session-1">Substrate, Linux session 1</h2>
+			<h2 id="results">{session.title}</h2>
+			<p class="lb-prose">
+				This table shows one build of each language. <a href="/results/substrate/">All results</a>
+				adds {humanList(otherBuilds.map((port) => port.label))}, and every other session. <a
+					href="/method/">Method</a
+				> explains the workloads.
+			</p>
 			<ResultsTable session={session} ports={homePorts} />
 		</section>
 
 		<section class="lb-section lb-prose">
 			<h2 id="verdicts">Verdicts</h2>
+			<p>
+				Method explains <a href="/method/#verdicts">what each verdict means</a>.
+			</p>
 			<ul class="lb-rows">
 				{
 					verdictRows.map((row) => (

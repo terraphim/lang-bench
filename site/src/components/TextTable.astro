@@ -1,0 +1,43 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import InlineText from './InlineText.astro';
+
+interface Props extends HTMLAttributes<'table'> {
+	/** Accessible name of the scroll region. */
+	label: string;
+	caption?: string;
+	columns: readonly string[];
+	/** One list of cells for each row. The first cell names the row. */
+	rows: readonly (readonly string[])[];
+}
+
+const { label, caption, columns, rows, ...attrs } = Astro.props;
+---
+
+{/* On phones the CSS stacks the cells. That drops the table roles in some browsers, so they are explicit. */}
+<div class="lb-table-wrap" tabindex="0" role="region" aria-label={label}>
+	<table class="lb-text-table" role="table" {...attrs}>
+		{caption && <caption>{caption}</caption>}
+		<thead role="rowgroup">
+			<tr role="row">
+				{columns.map((column) => <th scope="col" role="columnheader">{column}</th>)}
+			</tr>
+		</thead>
+		<tbody role="rowgroup">
+			{
+				rows.map(([name, ...cells]) => (
+					<tr role="row">
+						<th scope="row" role="rowheader">
+							<InlineText text={name!} />
+						</th>
+						{cells.map((cell, index) => (
+							<td role="cell" data-label={columns[index + 1]}>
+								<InlineText text={cell} />
+							</td>
+						))}
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</div>

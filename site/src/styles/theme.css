@@ -100,6 +100,8 @@
 html {
 	background: var(--lb-bg);
 	scrollbar-color: var(--lb-line) transparent;
+	/* Short pages keep the place of the scrollbar, so the text does not move. */
+	scrollbar-gutter: stable;
 }
 
 body {
@@ -154,21 +156,27 @@ body {
 	background: transparent;
 }
 
-.sidebar-pane [aria-current='page'],
-.sidebar-pane [aria-current='page']:hover,
-.sidebar-pane [aria-current='page']:focus {
-	color: var(--lb-title);
-	background: transparent;
-	font-weight: 500;
-}
-
 .sidebar-pane .large {
 	font-family: var(--lb-font-body);
 	font-weight: 400;
 }
 
+/* "page" is this page. "true" is the section that holds this page. */
+.sidebar-pane a[aria-current],
+.sidebar-pane a[aria-current]:hover,
+.sidebar-pane a[aria-current]:focus {
+	color: var(--lb-title);
+	background: transparent;
+	font-weight: 600;
+}
+
 .sidebar-pane summary {
 	padding-inline: 0;
+}
+
+/* The rule above removes the side padding, so the matching margin goes too. */
+.sidebar-pane .mobile-preferences a {
+	margin-inline: 0;
 }
 
 .sidebar-pane summary .large {
@@ -249,7 +257,8 @@ body {
 
 .sl-markdown-content a {
 	color: var(--lb-title);
-	text-decoration-color: var(--lb-line);
+	/* At least 3:1 on the page, so that a link shows without its colour. */
+	text-decoration-color: var(--sl-color-gray-4);
 	text-underline-offset: 4px;
 }
 
@@ -381,18 +390,17 @@ main {
 	flex: none;
 }
 
-.lb-rows a {
-	text-decoration-color: transparent;
-}
-
-.lb-rows a:hover {
-	text-decoration-color: var(--lb-brand);
-}
-
 .lb-table-wrap {
+	/* Lets a caption take the visible width, not the width of the table. */
+	container-type: inline-size;
 	overflow-x: auto;
 	margin-top: 1.125rem;
 	border-radius: 4px;
+	/* A shadow on the right edge while more columns wait there. The first layer
+	   moves with the content and covers the shadow at the end of the scroll. */
+	background:
+		linear-gradient(to left, var(--lb-bg) 40%, transparent) right / 2.5rem 100% no-repeat local,
+		linear-gradient(to left, var(--lb-line), transparent) right / 1rem 100% no-repeat scroll;
 }
 
 .lb-table-wrap:focus-visible {
@@ -410,7 +418,7 @@ main {
 .lb-results-table caption {
 	position: sticky;
 	inset-inline-start: 0;
-	max-width: calc(100vw - 2.5rem);
+	max-width: 100cqi;
 	text-align: left;
 	font-size: 0.875rem;
 	line-height: 1.5;
@@ -420,7 +428,7 @@ main {
 
 .lb-results-table th,
 .lb-results-table td {
-	padding: 0.625rem 0 0.625rem 1.25rem;
+	padding: 0.625rem 0 0.625rem 1rem;
 	border-bottom: 1px solid var(--lb-line);
 	text-align: right;
 	white-space: nowrap;
@@ -493,6 +501,24 @@ main {
 	list-style: none;
 	padding: 0;
 	margin: 0;
+}
+
+.lb-prose + .lb-language-list,
+.lb-language-list + .lb-prose {
+	margin-top: 1.875rem;
+}
+
+.lb-language-list li > :last-child {
+	margin-bottom: 0;
+}
+
+.lb-language-name > :first-child {
+	color: var(--lb-title);
+	font-weight: 500;
+}
+
+.lb-language-name > .lb-note {
+	font-weight: 400;
 }
 
 .lb-language-list li {
@@ -597,7 +623,7 @@ main {
 .lb-text-table caption {
 	position: sticky;
 	inset-inline-start: 0;
-	max-width: calc(100vw - 2.5rem);
+	max-width: 100cqi;
 	text-align: left;
 	font-size: 0.875rem;
 	color: var(--lb-dim);
@@ -622,5 +648,118 @@ main {
 @media (max-width: 760px) {
 	.lb-entry-head {
 		flex-direction: column;
+	}
+}
+
+/* Phones: the row name stays in view while the figures scroll. */
+@media (max-width: 760px) {
+	.lb-results-table th:first-child {
+		position: sticky;
+		inset-inline-start: 0;
+		background: var(--lb-bg);
+		padding-inline-end: 0.75rem;
+	}
+
+	/* Text does not fit in columns here, so each row becomes a short list. */
+	.lb-text-table,
+	.lb-text-table caption,
+	.lb-text-table tbody,
+	.lb-text-table tr,
+	.lb-text-table th,
+	.lb-text-table td {
+		display: block;
+		min-width: 0;
+	}
+
+	.lb-text-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.lb-text-table tr {
+		padding-block: 0.875rem;
+		border-bottom: 1px solid var(--lb-line);
+	}
+
+	.lb-text-table tbody th,
+	.lb-text-table tbody td {
+		padding: 0;
+		border: 0;
+	}
+
+	.lb-text-table tbody td {
+		margin-top: 0.375rem;
+	}
+
+	.lb-text-table tbody td::before {
+		content: attr(data-label);
+		display: block;
+		font-size: 0.8125rem;
+		color: var(--lb-dim);
+	}
+}
+
+/* Starlight centres a page without a table of contents in the whole width. This
+   gives every page the same left edge, so the text does not jump between pages. */
+@media (min-width: 72rem) {
+	[data-has-sidebar]:not([data-has-toc]) .sl-container {
+		margin-inline: max(
+				0rem,
+				(100% - 2 * var(--sl-content-pad-x) - var(--sl-content-width) - var(--sl-sidebar-width)) / 2
+			)
+			auto;
+	}
+}
+
+.sl-menu-button,
+.sl-menu-button:has(~ :popover-open) {
+	background-color: transparent;
+	color: var(--lb-title);
+	box-shadow: none;
+}
+
+/* Touch screens: every control outside running text is at least 44 px high. */
+@media (pointer: coarse) {
+	.sidebar-pane a,
+	.sidebar-pane summary,
+	mobile-starlight-toc a {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+
+	.sidebar-pane summary {
+		justify-content: space-between;
+	}
+
+	.site-title,
+	.sl-markdown-content .lb-rows a,
+	.sl-markdown-content .lb-entry-head a,
+	.sl-markdown-content .lb-language-name a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+
+	.lb-rows li {
+		padding-block: 0;
+	}
+
+	:root {
+		--sl-menu-button-size: 2.75rem;
+	}
+
+	.sl-menu-button {
+		align-items: center;
+		justify-content: center;
+		padding: 0;
+	}
+
+	.header button[data-open-modal] {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
 	}
 }

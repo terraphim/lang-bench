@@ -1,5 +1,6 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import TextTable from '../../../components/TextTable.astro';
 import { postLink } from '../../../data/posts';
 
 // Source of every statement: the two posts linked at the end of the page.
@@ -85,31 +86,12 @@ const headings = [
 
 		<section class="lb-section">
 			<h2 id="side-by-side">Side by side</h2>
-			<div class="lb-table-wrap" tabindex="0" role="region" aria-label="Goose and Rattle design table">
-				<table class="lb-text-table">
-					<caption>
-						The Rattle column comes from the documents of the project. We did not check it.
-					</caption>
-					<thead>
-						<tr>
-							<th scope="col">Topic</th>
-							<th scope="col">Goose</th>
-							<th scope="col">Rattle, by its own documents</th>
-						</tr>
-					</thead>
-					<tbody>
-						{
-							rows.map((row) => (
-								<tr>
-									<th scope="row">{row.topic}</th>
-									<td>{row.goose}</td>
-									<td>{row.rattle}</td>
-								</tr>
-							))
-						}
-					</tbody>
-				</table>
-			</div>
+			<TextTable
+				label="Goose and Rattle design table"
+				caption="The Rattle column comes from the documents of the project. We did not check it."
+				columns={['Topic', 'Goose', 'Rattle, by its own documents']}
+				rows={rows.map((row) => [row.topic, row.goose, row.rattle])}
+			/>
 		</section>
 
 		<section class="lb-section lb-prose">

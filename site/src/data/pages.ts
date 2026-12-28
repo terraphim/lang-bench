@@ -10,7 +10,7 @@ export interface Page {
 
 /** Pages of the sidebar, in sidebar order. */
 export const SIDEBAR_PAGES: readonly Page[] = [
-	{ label: 'Latest', path: '/', description: 'One Linux session, the current verdicts and the posts.' },
+	{ label: 'Home', path: '/', description: 'One Linux session, the current verdicts and the posts.' },
 	{
 		label: 'Results',
 		path: '/results/substrate/',

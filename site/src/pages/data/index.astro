@@ -1,6 +1,6 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import InlineText from '../../components/InlineText.astro';
+import TextTable from '../../components/TextTable.astro';
 import { repoFile, repoTree } from '../../data/repo';
 
 const fields = [
@@ -33,10 +33,10 @@ const fields = [
 	<div class="lb-page">
 		<div class="lb-prose">
 			<p>
-				Every table on this site comes from one file:
+				Every benchmark result on this site comes from one file:
 				<a href="/data/substrate.json">substrate.json</a>. The build makes it from
 				<a href={repoTree('benchmarks/substrate/results/raw')}>the raw session files</a>. The build
-				stops when an output differs from Rust and the port is not benched.
+				stops on an output that differs from Rust, unless that workload is benched.
 			</p>
 			<p>
 				A ratio below 1.00 means that the port ran faster than our Rust reference code. It does not
@@ -46,30 +46,11 @@ const fields = [
 
 		<section class="lb-section">
 			<h2 id="fields">Fields</h2>
-			<div class="lb-table-wrap" tabindex="0" role="region" aria-label="JSON fields table">
-				<table class="lb-text-table">
-					<thead>
-						<tr>
-							<th scope="col">Field</th>
-							<th scope="col">Meaning</th>
-						</tr>
-					</thead>
-					<tbody>
-						{
-							fields.map((field) => (
-								<tr>
-									<th scope="row">
-										<code>{field.name}</code>
-									</th>
-									<td>
-										<InlineText text={field.meaning} />
-									</td>
-								</tr>
-							))
-						}
-					</tbody>
-				</table>
-			</div>
+			<TextTable
+				label="JSON fields table"
+				columns={['Field', 'Meaning']}
+				rows={fields.map((field) => [`\`${field.name}\``, field.meaning])}
+			/>
 		</section>
 
 		<section class="lb-section lb-prose">

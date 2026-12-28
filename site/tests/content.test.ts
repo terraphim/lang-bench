@@ -65,6 +65,18 @@ describe('pages', () => {
 		}
 	});
 
+	test('every page names the share image, and the image has the stated size', () => {
+		const image = readFileSync(join(dist, 'og.png'));
+		// A PNG file keeps its width and height in bytes 16 to 23.
+		expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630]);
+		for (const path of builtPaths()) {
+			const html = page(path);
+			expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/og.png"`);
+			expect(html).toContain('<meta property="og:image:width" content="1200"');
+			expect(html).toContain('<meta property="og:image:height" content="630"');
+		}
+	});
+
 	test('no link or code mark is joined to the word before or after it', () => {
 		const joined = builtPaths().flatMap((path) =>
 			[...main(page(path)).matchAll(/[\w,.:;]<(?:a|code|strong|time)\b[^>]*>[^<]*|<\/(?:a|code|strong|time)>\w+/g)].map(
@@ -91,6 +103,52 @@ describe('pages', () => {
 		];
 		expect(SIDEBAR_PAGES.map((item) => item.path)).toEqual(expected);
 		expect(links.filter((href, index) => links.indexOf(href) === index)).toEqual(expected);
+	});
+
+	test('the sidebar marks this page, or the section that holds it', () => {
+		for (const path of builtPaths()) {
+			const sidebar = page(path).match(/<nav\b[^>]*class="[^"]*sidebar[\s\S]*?<\/nav>/)![0];
+			const marked = [...sidebar.matchAll(/<a\b[^>]*\baria-current="(\w+)"[^>]*>/g)].map(
+				(match) => `${match[0].match(/href="([^"]+)"/)![1]} ${match[1]}`,
+			);
+			const child = path.startsWith('/languages/') && path !== '/languages/';
+			expect(`${path}: ${marked.join()}`).toBe(
+				`${path}: ${child ? '/languages/ true' : `${path} page`}`,
+			);
+		}
+	});
+
+	test('the home table has the name of its session, and names every build that it leaves out', () => {
+		const html = main(page('/'));
+		const section = html.match(/<h2 id="results">[\s\S]*?<\/section>/)![0];
+		const id = section.match(/<table[^>]*data-session="([^"]+)"/)![1];
+		const session = data().sessions.find((item) => item.id === id)!;
+		expect(text(section.split('</h2>')[0]!)).toBe(session.title);
+		const [introduction, table] = section.split('<table') as [string, string];
+		const shown = new Set([...table.matchAll(/data-port="([^"]+)"/g)].map((match) => match[1]!));
+		const hidden = session.ports.filter((port) => !shown.has(port.id));
+		expect(hidden.length).toBeGreaterThan(0);
+		for (const port of hidden) expect(text(introduction)).toContain(port.label);
+	});
+
+	test('Method defines every verdict, and the pages with verdicts link to it', () => {
+		const section = page('/method/').split('<h2 id="verdicts"')[1]!.split('<h2')[0]!;
+		for (const label of Object.values(VERDICT_LABELS)) {
+			expect(section).toContain(`<strong>${label}</strong>:`);
+		}
+		for (const path of ['/', '/languages/']) {
+			expect(main(page(path))).toContain('href="/method/#verdicts"');
+		}
+	});
+
+	test('every page with a results table states the rule about ratios', () => {
+		const paths = builtPaths().filter((path) => page(path).includes('data-session='));
+		expect(paths.length).toBeGreaterThan(6);
+		for (const path of paths) {
+			expect(`${path} ${text(main(page(path)))}`).toMatch(
+				/Below 1\.00 the port ran faster than our Rust reference code\. That does not mean (that )?the language beat Rust\./,
+			);
+		}
 	});
 
 	test('the home page and the posts page show every post with its date, newest first', () => {

@@ -45,8 +45,18 @@ export default defineConfig({
 						href: '/rss.xml',
 					},
 				},
+				...Object.entries({
+					'og:image': `${SITE_URL}/og.png`,
+					'og:image:width': '1200',
+					'og:image:height': '630',
+					'og:image:alt': 'lang-bench: Same bits, or no score.',
+				}).map(([property, content]) => ({
+					tag: /** @type {const} */ ('meta'),
+					attrs: { property, content },
+				})),
 			],
 			pagination: false,
+			routeMiddleware: './src/route-data.ts',
 			disable404Route: true,
 			sidebar: sidebar(),
 		}),

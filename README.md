@@ -74,7 +74,7 @@ bun test tests
 bun run build
 ```
 
-The build reads the raw files and checks every output against Rust. It stops when an output, a port or a round is missing or wrong.
+The build reads the raw files and checks every output against Rust. It stops when an output, a port or a round is missing. It also stops on a wrong output, unless that workload is benched.
 
 ## Report an error, or send a better port
 

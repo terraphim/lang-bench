@@ -109,6 +109,10 @@ const headings = [
 			sessions.length > 0 && (
 				<section class="lb-section">
 					<h2 id="results">Results</h2>
+					<p class="lb-prose">
+						Below 1.00 the port ran faster than our Rust reference code. That does not mean the
+						language beat Rust.
+					</p>
 					{sessions.map((session) => (
 						<section>
 							<h3 id={session.id}>{session.title}</h3>
@@ -117,7 +121,7 @@ const headings = [
 								This session ran under heavy load. Do not compare it numerically with the Linux tables.
 							</p>
 						)}
-						<ResultsTable session={session} />
+						<ResultsTable session={session} showRule={false} />
 						</section>
 					))}
 				</section>

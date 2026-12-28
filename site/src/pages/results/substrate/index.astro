@@ -23,7 +23,8 @@ const headings = [
 	<div class="lb-page">
 		<p class="lb-prose">
 			Each ratio is the port median time divided by the Rust median time for the same workload in
-			the same session. A ratio below 1.00 does not mean that the language beat Rust.
+			the same session. Below 1.00 the port ran faster than our Rust reference code. That does not
+			mean that the language beat Rust. A benched cell shows no timing.
 		</p>
 
 		<section class="lb-section">
@@ -32,7 +33,7 @@ const headings = [
 				linuxSessions.map((session) => (
 					<section>
 						<h3 id={session.id}>{session.title}</h3>
-						<ResultsTable session={session} />
+						<ResultsTable session={session} showRule={false} />
 					</section>
 				))
 			}
@@ -50,7 +51,7 @@ const headings = [
 				macSessions.map((session) => (
 					<section>
 						<h3 id={session.id}>{session.title}</h3>
-						<ResultsTable session={session} />
+						<ResultsTable session={session} showRule={false} />
 					</section>
 				))
 			}
