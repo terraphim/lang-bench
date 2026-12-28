@@ -3,6 +3,8 @@ import { postLink } from './posts';
 export interface LanguageInfo {
 	slug: string;
 	name: string;
+	/** Main results. Every ratio comes from the published sessions. */
+	found: string[];
 	ported: string[];
 	version: string[];
 	limits: string[];
@@ -29,6 +31,12 @@ export const LANGUAGE_ORDER = [
 export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = {
 	blood: {
 		slug: 'blood',
+		found: [
+			'The outputs match Rust on the default seeds and on two other seed sets.',
+			'On the pinned Linux core, Blood took 0.21 to 1.11 times as long as Rust over the eight workloads.',
+			'It builds the matcher about 20 times faster than Goose and scans about twice as fast.',
+			'Blood proves nothing about a function. It checks `requires` and `ensures` while the program runs.',
+		],
 		source: 'benchmarks/substrate/ports/blood',
 		name: 'Blood',
 		ported: [
@@ -51,6 +59,12 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	},
 	cleverlang: {
 		slug: 'cleverlang',
+		found: [
+			'With overflow and bounds checks on, the `-O3` build beats our Rust reference on seven of the eight Linux workloads.',
+			'The matcher build is the exception, at 1.47 and 1.48 times the Rust time.',
+			'On the loaded Mac, the same port is slower than Rust on six of the eight workloads.',
+			'Its proof report names what each proof assumes. We gave it a false contract for a host function, and it named that contract beside the verdict.',
+		],
 		source: 'benchmarks/substrate/ports/cleverlang',
 		name: 'Cleverlang',
 		ported: [
@@ -72,6 +86,12 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	},
 	goose: {
 		slug: 'goose',
+		found: [
+			'The matcher and both hashes match Rust on the default seeds. The B+ tree fails on another seed, so it is benched.',
+			'With C helpers, hashing takes less time than Rust on Linux: 0.78 to 0.83 times for aHash and 0.65 to 0.67 times for FxHash.',
+			'Pure Goose hashes and scans at 1.7 to 1.9 times the Rust time on Linux.',
+			'The matcher build is slow, at more than 20 times the Rust time on Linux.',
+		],
 		source: 'benchmarks/substrate/ports/goose',
 		name: 'Goose',
 		ported: [
@@ -89,6 +109,11 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	},
 	osprey: {
 		slug: 'osprey',
+		found: [
+			'The outputs match Rust on the default seeds. We have not run other seeds.',
+			'Osprey takes longer than Rust on seven of the eight workloads in Linux session 1 and on all eight in session 2. Its ordered walk moved from 0.80 to 1.05 times.',
+			'Hashing is its slowest group on Linux, at 5.0 to 5.4 times the Rust time.',
+		],
 		source: 'benchmarks/substrate/ports/osprey',
 		name: 'Osprey',
 		ported: [
@@ -107,6 +132,11 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	},
 	'rust-reference': {
 		slug: 'rust-reference',
+		found: [
+			'Every port must produce the same three checksums as this program.',
+			'The program calls its crates the way an application does. That is why a tuned port can take less time.',
+			'A Rust version that is tuned like the ports does not exist yet.',
+		],
 		source: 'benchmarks/substrate/reference/rust',
 		name: 'Rust reference',
 		ported: [
@@ -132,6 +162,12 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	},
 	strata: {
 		slug: 'strata',
+		found: [
+			'The outputs match Rust on the default seeds and on other seeds.',
+			'The direct port of the hashes takes 86 to 89 times as long as Rust, because Strata 0.5.8 does bookkeeping on every function call.',
+			'One function for each hash cuts that to 11 to 13 times.',
+			'All Strata figures come from one session on a loaded Mac. Do not compare them with the Linux figures.',
+		],
 		source: 'benchmarks/substrate/ports/strata',
 		name: 'Strata',
 		ported: [
@@ -152,6 +188,11 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	},
 	v: {
 		slug: 'v',
+		found: [
+			'The outputs match Rust on the default seeds. We have not run other seeds.',
+			'On Linux, V scans slightly faster than Rust, at 0.93 and 0.94 times the Rust time.',
+			'Its ordered walk is faster too, at 0.79 times. The other six workloads take 1.4 to 4.1 times as long.',
+		],
 		source: 'benchmarks/substrate/ports/v',
 		name: 'V',
 		ported: [

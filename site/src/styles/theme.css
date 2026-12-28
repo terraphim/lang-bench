@@ -763,3 +763,215 @@ main {
 		min-height: 2.75rem;
 	}
 }
+
+/* Charts. One colour for every mark, apart from the three verdict colours. */
+:root[data-theme='light'] {
+	--lb-mark: #257de0;
+	--lb-rust-line: #687687;
+}
+
+:root[data-theme='dark'] {
+	--lb-mark: #338ced;
+	--lb-rust-line: #66778a;
+}
+
+.lb-chart {
+	margin: 1.125rem 0 1.875rem;
+}
+
+.lb-chart > .lb-note {
+	max-width: 38.75rem;
+}
+
+.lb-chart-panels {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	gap: 1.875rem 2.5rem;
+	margin-top: 1.125rem;
+}
+
+.lb-chart-panel {
+	margin: 0;
+	/* Keeps one panel at the width that it has beside another one. */
+	max-width: 30rem;
+}
+
+.lb-chart-panel figcaption {
+	color: var(--lb-title);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	margin-bottom: 0.375rem;
+}
+
+.lb-chart-panel dl {
+	margin: 0;
+}
+
+.lb-chart-row,
+.lb-chart-axis {
+	display: grid;
+	grid-template-columns: 7rem minmax(0, 1fr) 4rem;
+	align-items: center;
+	column-gap: 0.625rem;
+	margin: 0;
+}
+
+.lb-chart-row > * {
+	margin: 0;
+}
+
+.lb-chart-row dt {
+	color: var(--lb-body);
+	font-size: 0.875rem;
+	font-weight: 400;
+}
+
+.lb-chart-row dd {
+	display: grid;
+	grid-column: 2 / 4;
+	grid-template-columns: subgrid;
+	align-items: center;
+	padding: 0;
+}
+
+.lb-chart-value {
+	color: var(--lb-title);
+	font-family: var(--lb-font-mono);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.lb-chart-value.lb-benched {
+	color: var(--lb-benched);
+}
+
+.lb-chart-track {
+	position: relative;
+	height: 1.75rem;
+	/* The Rust line, 1.5 px wide and dashed. */
+	background: repeating-linear-gradient(
+			to bottom,
+			var(--lb-rust-line) 0 0.25rem,
+			transparent 0.25rem 0.4375rem
+		)
+		var(--rust) 0 / 1.5px 100% no-repeat;
+}
+
+.lb-chart-stem {
+	position: absolute;
+	top: calc(50% - 1px);
+	height: 2px;
+	background: var(--lb-mark);
+}
+
+.lb-chart-dot {
+	position: absolute;
+	top: 50%;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--lb-mark);
+	box-shadow: 0 0 0 2px var(--lb-bg);
+	transform: translate(-50%, -50%);
+}
+
+.lb-chart-axis > span {
+	grid-column: 2;
+	position: relative;
+	height: 1.5rem;
+	border-top: 1px solid var(--lb-line);
+}
+
+.lb-chart-axis span span {
+	position: absolute;
+	top: 0.25rem;
+	transform: translateX(-50%);
+	color: var(--lb-dim);
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+	.lb-chart-stem,
+	.lb-chart-dot {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+}
+
+/* Posts. */
+.content-panel h1.lb-post-title {
+	font-size: 2.125rem;
+	line-height: 1.18;
+}
+
+.lb-post-head {
+	max-width: 38.75rem;
+	margin-top: 1rem;
+}
+
+.lb-post-subtitle {
+	color: var(--lb-title);
+	font-size: 1.125rem;
+	line-height: 1.55;
+}
+
+.lb-post-head .lb-note {
+	margin-top: 0.75rem;
+}
+
+.lb-post-head .lb-warning {
+	margin-top: 1.25rem;
+	font-size: 0.9375rem;
+}
+
+.lb-post-head .lb-warning ul {
+	margin: 0.375rem 0 0;
+	padding-inline-start: 1.125rem;
+}
+
+.lb-post-head .lb-warning a {
+	color: var(--lb-title);
+	text-decoration-color: var(--sl-color-gray-4);
+	text-underline-offset: 4px;
+}
+
+.sl-markdown-content > table {
+	font-size: 0.9375rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.sl-markdown-content > table td:empty {
+	padding: 0;
+}
+
+/* A wide figure scrolls on a phone, because its text is too small when it shrinks. */
+.sl-markdown-content > p:has(> img:only-child) {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.sl-markdown-content > p > img:only-child {
+	min-width: 46rem;
+	border-radius: 8px;
+}
+
+.lb-findings {
+	list-style: none;
+	padding: 0;
+	margin: 1.125rem 0 0;
+}
+
+.lb-findings li {
+	padding: 1rem 0;
+	border-top: 1px solid var(--lb-line);
+}
+
+.lb-findings li:last-child {
+	border-bottom: 1px solid var(--lb-line);
+}
+
+.lb-findings p {
+	margin: 0.3rem 0 0;
+}

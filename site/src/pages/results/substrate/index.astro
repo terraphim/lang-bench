@@ -1,5 +1,6 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import RatioChart from '../../../components/RatioChart.astro';
 import ResultsTable from '../../../components/ResultsTable.astro';
 import { sessionsByPlatform } from '../../../data/site';
 
@@ -33,6 +34,7 @@ const headings = [
 				linuxSessions.map((session) => (
 					<section>
 						<h3 id={session.id}>{session.title}</h3>
+						<RatioChart session={session} showRule={false} />
 						<ResultsTable session={session} showRule={false} />
 					</section>
 				))
@@ -43,7 +45,7 @@ const headings = [
 			<h2 id="macos-session">macOS session</h2>
 			<div class="lb-warning">
 				<p>
-					<strong>Do not compare this table with the Linux tables.</strong> It ran under heavy
+					<strong>Do not compare this session with the Linux sessions.</strong> It ran under heavy
 					load. We keep it because Strata 0.5.8 ships for macOS arm64 only.
 				</p>
 			</div>
@@ -51,6 +53,7 @@ const headings = [
 				macSessions.map((session) => (
 					<section>
 						<h3 id={session.id}>{session.title}</h3>
+						<RatioChart session={session} showRule={false} />
 						<ResultsTable session={session} showRule={false} />
 					</section>
 				))

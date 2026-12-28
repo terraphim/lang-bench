@@ -1,0 +1,99 @@
+---
+/**
+ * One panel for each port of one session. Every dot is a time ratio on a
+ * logarithmic scale, and the line in the middle is the Rust reference.
+ * One colour: panels carry the identity, and verdict colours never mark speed.
+ */
+import type { SessionTable } from '../data/types';
+import { METRICS } from '../data/types';
+
+interface Props {
+	session: SessionTable;
+	ports?: readonly string[];
+	/** False where the page itself states the rule about ratios. */
+	showRule?: boolean;
+}
+
+const { session, ports, showRule = true } = Astro.props;
+const visiblePorts = ports
+	? session.ports.filter((port) => ports.includes(port.id))
+	: session.ports;
+const metricLabels = new Map(METRICS.map((metric) => [metric.id, metric.label]));
+
+// The Mac session holds Strata, which needs a longer scale. The two platforms never share a chart.
+const TICKS = session.platform === 'macos' ? [0.1, 1, 10, 100] : [0.1, 1, 10];
+const MIN = 0.1;
+const MAX = session.platform === 'macos' ? 130 : 30;
+const position = (ratio: number) => {
+	if (ratio < MIN || ratio > MAX) throw new Error(`${session.id}: ratio ${ratio} is off the scale`);
+	return (100 * Math.log(ratio / MIN)) / Math.log(MAX / MIN);
+};
+const percent = (value: number) => `${value.toFixed(2)}%`;
+const number = new Intl.NumberFormat('en-GB', {
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2,
+});
+const rust = position(1);
+const panels = visiblePorts.map((port) => ({
+	port,
+	rows: session.rows.map((row) => {
+		const cell = row.cells.find((item) => item.port === port.id);
+		if (!cell) throw new Error(`${session.id}: ${port.id} has no ${row.metric}`);
+		return { metric: row.metric, label: metricLabels.get(row.metric), cell };
+	}),
+}));
+---
+
+<div class="lb-chart" data-chart={session.id}>
+	<p class="lb-note">
+		Time divided by the Rust time, on a logarithmic scale. The dashed line is Rust, at 1.00. Left of
+		the line, the port took less time.
+		{
+			showRule &&
+				'Below 1.00 the port ran faster than our Rust reference code. That does not mean the language beat Rust.'
+		}
+	</p>
+	<div class="lb-chart-panels">
+		{
+			panels.map(({ port, rows }) => (
+				<figure class="lb-chart-panel" style={`--rust: ${percent(rust)}`}>
+					<figcaption>{port.label}</figcaption>
+					<dl>
+						{rows.map(({ metric, label, cell }) => (
+							<div class="lb-chart-row">
+								<dt>{label}</dt>
+								<dd>
+									<span class="lb-chart-track" aria-hidden="true">
+										{!cell.benched && (
+											<>
+												<span
+													class="lb-chart-stem"
+													style={`left: ${percent(Math.min(rust, position(cell.ratio)))}; width: ${percent(Math.abs(position(cell.ratio) - rust))}`}
+												/>
+												<span class="lb-chart-dot" style={`left: ${percent(position(cell.ratio))}`} />
+											</>
+										)}
+									</span>
+									<span
+										data-chart-port={port.id}
+										data-chart-metric={metric}
+										class:list={['lb-chart-value', { 'lb-benched': cell.benched }]}
+									>
+										{cell.benched ? 'benched' : number.format(cell.ratio)}
+									</span>
+								</dd>
+							</div>
+						))}
+					</dl>
+					<div class="lb-chart-axis" aria-hidden="true">
+						<span>
+							{TICKS.map((tick) => (
+								<span style={`left: ${percent(position(tick))}`}>{tick}</span>
+							))}
+						</span>
+					</div>
+				</figure>
+			))
+		}
+	</div>
+</div>

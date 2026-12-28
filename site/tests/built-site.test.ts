@@ -158,11 +158,45 @@ describe('built site', () => {
 		}
 	});
 
+	test('every chart shows the ratios of summarize.py, with each dot in its place', () => {
+		let onResults = 0;
+		for (const file of htmlFiles(dist)) {
+			for (const chart of readFileSync(file, 'utf8').split('data-chart="').slice(1)) {
+				const session = chart.slice(0, chart.indexOf('"'));
+				const [min, max] = session.includes('macos') ? [0.1, 130] : [0.1, 30];
+				const lines = [...chart.matchAll(/style="--rust: ([\d.]+)%"/g)].map((match) => match[1]);
+				const rust = ((100 * Math.log(1 / min!)) / Math.log(max! / min!)).toFixed(2);
+				const panels = chart.match(/class="lb-chart-panel"/g) ?? [];
+				expect(panels.length).toBeGreaterThan(0);
+				expect(lines.length).toBe(panels.length);
+				expect({ file, session, lines }).toEqual({ file, session, lines: lines.map(() => rust) });
+				for (const row of chart.match(/<div class="lb-chart-row[\s\S]*?<\/div>/g) ?? []) {
+					const port = row.match(/data-chart-port="([^"]+)"/)![1]!;
+					const metric = row.match(/data-chart-metric="([^"]+)"/)![1]!;
+					const shown = row.match(/data-chart-metric[^>]*>([^<]+)</)![1]!.trim();
+					const dot = row.match(/lb-chart-dot"[^>]*left: ([\d.]+)%/)?.[1];
+					const key = `${session}/${metric}/${port}`;
+					if (file.endsWith('results/substrate/index.html')) onResults += 1;
+					if (isBenched({ metric, port })) {
+						expect(`${file} ${key} ${shown} ${dot}`).toBe(`${file} ${key} benched undefined`);
+						continue;
+					}
+					expect(`${file} ${key} ${shown}`).toBe(`${file} ${key} ${expected.get(key)}`);
+					// The text has two decimals, and the place of the dot has two decimals of a percent.
+					const ratio = min! * (max! / min!) ** (Number(dot) / 100);
+					expect(Math.abs(ratio - Number(shown))).toBeLessThan(0.0051 + ratio * 0.001);
+				}
+			}
+		}
+		// Eight metrics for the 3, 3, 6, 6 and 7 ports of the five sessions.
+		expect(onResults).toBe(8 * 25);
+	});
+
 	test('pages load nothing from another host', () => {
 		const external: string[] = [];
 		const files = readdirSync(dist, { recursive: true, encoding: 'utf8' });
 		for (const name of files) {
-			if (!/\.(html|css)$/.test(name)) continue;
+			if (!/\.(html|css|svg)$/.test(name)) continue;
 			const text = readFileSync(join(dist, name), 'utf8');
 			const loads = [
 				...text.matchAll(/<(?:script|img|iframe|source)\b[^>]*\bsrc="(?:https?:)?\/\/[^"]+"/g),

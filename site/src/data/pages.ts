@@ -1,4 +1,5 @@
 import { LANGUAGES, LANGUAGE_ORDER } from './languages';
+import { POSTS } from './posts';
 
 export interface Page {
 	label: string;
@@ -10,11 +11,11 @@ export interface Page {
 
 /** Pages of the sidebar, in sidebar order. */
 export const SIDEBAR_PAGES: readonly Page[] = [
-	{ label: 'Home', path: '/', description: 'One Linux session, the current verdicts and the posts.' },
+	{ label: 'Home', path: '/', description: 'What we found, the main charts and the current verdicts.' },
 	{
 		label: 'Results',
 		path: '/results/substrate/',
-		description: 'Every published session, with one table for each.',
+		description: 'Every published session, with a chart and a table for each.',
 	},
 	{ label: 'Languages', path: '/languages/', description: 'All languages in alphabetical order.' },
 	{
@@ -43,7 +44,7 @@ export const SIDEBAR_PAGES: readonly Page[] = [
 		path: '/corrections/',
 		description: 'What we published that was wrong, and what changed.',
 	},
-	{ label: 'Posts', path: '/posts/', description: 'The series Compilers at Dawn.' },
+	{ label: 'Posts', path: '/posts/', description: 'The series Compilers at Dawn, in full.' },
 	{ label: 'Data', path: '/data/', description: 'The published JSON and the raw files.' },
 ];
 
@@ -53,8 +54,9 @@ export const ALL_PAGES: readonly Page[] = [
 	...LANGUAGE_ORDER.map((slug) => ({
 		label: LANGUAGES[slug].name,
 		path: `/languages/${slug}/`,
-		description: 'The port, its version, verdicts, results, checks and limits.',
+		description: 'What we found, the port, its version, verdicts, results, checks and limits.',
 	})),
+	...POSTS.map((post) => ({ label: post.title, path: post.url, description: post.finding })),
 ];
 
 /** The same list in the shape that Starlight reads. */

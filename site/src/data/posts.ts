@@ -1,52 +1,78 @@
 export interface Post {
 	id: string;
+	/** Short title for lists. The page itself shows the full title of the article. */
 	title: string;
+	subtitle: string;
+	/** Path on this site. */
 	url: string;
 	/** ISO date of publication. */
 	date: string;
+	/** The main result, in one or two sentences. */
+	finding: string;
 	summary: string;
 }
 
-const post = (slug: string) => `https://metacortex.engineer/post/${slug}/`;
+/** The text of a post is in src/content/docs/posts/<slug>.md. */
+const post = (slug: string) => `/posts/${slug}/`;
 
-/** Every post of the series, newest first. No other file repeats a title, URL or date. */
+/** Every post of the series, newest first. No other file repeats a short title, URL or date. */
 export const POSTS = [
 	{
 		id: 'subrosa',
 		title: 'Subrosa against mbx and Cargo',
+		subtitle:
+			'Subrosa is a new Rust build tool that remembers which tests passed and does not run them again. We timed it on ripgrep beside mbx and plain Cargo, then tried to make it report a pass for a test that fails.',
 		url: post('subrosa-vs-mbx-vs-cargo'),
 		date: '2026-12-28',
+		finding:
+			'A repeat test run of ripgrep took 0.2 s with Subrosa and 3.4 s with Cargo. In one of nine attempts, Subrosa reported a pass for a test that fails.',
 		summary: 'Whether a Rust build tool can safely skip tests that it has already run.',
 	},
 	{
 		id: 'blood',
 		title: 'Blood against Goose and Rattle',
+		subtitle:
+			'Anomaly published Blood on 12 December and Anthropic published Rattle on 17 December. We ported our bit-exact benchmark to pure Blood and measured it on a pinned Linux core beside Goose. Rattle stays a design comparison.',
 		url: post('blood-vs-goose-rattle'),
 		date: '2026-12-23',
+		finding:
+			'Pure Blood takes 0.21 to 1.11 times as long as our Rust reference over eight workloads. Its contracts are checked while the program runs. They are not proofs.',
 		summary:
 			'The benchmark ported to pure Blood, a language with runtime contracts and no proofs. Rattle is compared on design only.',
 	},
 	{
 		id: 'rattle',
 		title: 'Rattle against Goose',
+		subtitle:
+			'Anthropic released Rattle, a Rust-like language whose proofs reach the x86 executable. We compared it with Goose, the language we ported our substrates to, and probed its proof checker for the holes we have met in other tools.',
 		url: post('rattle-vs-goose-proofs-that-reach-the-bytes'),
 		date: '2026-12-18',
+		finding:
+			'The proof checker of Rattle refused every missing proof, false theorem and unlisted axiom in its default mode. Two documented choices still let an unproved claim exit with success.',
 		summary:
 			'One language makes the safe default cheap. The other makes a proof reach the executable. We tested the proof checker of Rattle, not Rattle itself.',
 	},
 	{
 		id: 'six',
 		title: 'Six languages, one bit-exact benchmark',
+		subtitle:
+			"We re-ran our Goose substrate benchmark with two new verified languages. On the benchmark's default seeds, every port matches the Rust crates bit for bit. Cleverlang, with its checks left on, runs below our Rust baseline on seven of the eight Linux workloads.",
 		url: post('six-languages-one-bit-exact-benchmark'),
 		date: '2026-12-04',
+		finding:
+			'Cleverlang, with overflow and bounds checks on, takes less time than our Rust reference on seven of eight Linux workloads. The exception is the matcher build, at about 1.5 times.',
 		summary:
 			'Cleverlang, Goose, Osprey, Strata and V run the same workload as Rust, and the harness checks every output.',
 	},
 	{
 		id: 'goose',
 		title: 'Bit-exact Rust-to-Goose ports',
+		subtitle:
+			"Three reusable packages for Terraphim's search substrate in Goose, verified against the test corpora of the crates: 340 matcher cases, 5,900 map operations and 124 hash vectors.",
 		url: post('goose-substrate-packages-bitexact-rust-port'),
 		date: '2026-10-29',
+		finding:
+			'The Goose matcher passes all 340 corpus cases and the hashes match all 124 vectors. The B+ tree passed its corpus too, then failed on another seed, so it is benched.',
 		summary:
 			'Three Rust libraries ported to Goose and checked against the real crates. One of the three has a later correction.',
 	},
@@ -56,6 +82,11 @@ export type PostId = (typeof POSTS)[number]['id'];
 
 export function postById(id: PostId): Post {
 	return POSTS.find((item) => item.id === id)!;
+}
+
+/** The post that a page of this site shows, if it shows one. */
+export function postByPath(path: string): (Post & { id: PostId }) | undefined {
+	return POSTS.find((item) => item.url === path);
 }
 
 /** A post as a link. */
