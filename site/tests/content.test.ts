@@ -434,6 +434,7 @@ describe('links to the repository', () => {
 	test('each post links to the sessions that it reports', () => {
 		// Written from the text of the posts, not from POST_SOURCES.
 		const reported: Record<string, string[]> = {
+			ports: [],
 			subrosa: [],
 			blood: ['interleave-blood-session1', 'interleave-blood-session2'],
 			rattle: ['interleave-linux-session1', 'interleave-linux-session2'],

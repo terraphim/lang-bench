@@ -20,6 +20,9 @@ The first version of this repository was made on 28 December 2026 from a private
 | Subrosa scripts, `benchmarks/subrosa/` | Written for this project | Merged and cleaned. The folder README names the changes |
 | Subrosa results | Recorded in December 2026 | In three `probe-*.jsonl` files we replaced our home folder with `<home>` |
 | AnTT probes, `benchmarks/antt-probe/` | Written for this project | One script replaces two. In the logs we replaced the work folder with `<probe>` |
+| Shared search rows, `benchmarks/search-ports/rows/` | Written for this project from the tests of `ignore` 0.4.26 and `fff-search` 0.11.0 | None in the rows. We changed paths in `FORMAT.md` |
+| Search reference, `benchmarks/search-ports/reference/` | Written for this project | Moved to its own package. We added the option `--file` |
+| Search results | Recorded on 28 December 2026 | Written as tables from our private logs |
 | Harness | Written for this repository | It replaces the two scripts that recorded the published sessions |
 | Raw session files | Recorded by those two scripts in December 2026 | Renamed. The content is byte for byte the recorded content |
 

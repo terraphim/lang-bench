@@ -9,6 +9,7 @@ export interface Source {
 
 const RAW = 'benchmarks/substrate/results/raw';
 const SUBROSA = 'benchmarks/subrosa';
+const SEARCH = 'benchmarks/search-ports';
 
 /** A name with a dot is a file. Every other path is a folder. */
 export const sourceUrl = ({ path }: Source) =>
@@ -52,6 +53,25 @@ export interface PostSources {
 
 /** The code and the raw data of every post. */
 export const POST_SOURCES: Record<PostId, PostSources> = {
+	ports: {
+		code: [
+			{ label: 'Commands for the original side', path: `${SEARCH}/README.md` },
+			{ label: 'Program that replays the rows on the original crates', path: `${SEARCH}/reference` },
+			{ label: 'Script that compares two search programs', path: `${SEARCH}/new-inputs/compare_programs.py` },
+		],
+		data: [
+			{ label: 'The 664 shared rows', path: `${SEARCH}/rows` },
+			{ label: 'Shared rows that each port passes', path: `${SEARCH}/results/shared-rows.tsv` },
+			{ label: 'Old mistakes put back', path: `${SEARCH}/results/planted-faults.tsv` },
+			{ label: 'The 10,000 new cases for Goose', path: `${SEARCH}/results/new-inputs-goose.tsv` },
+			{ label: 'The 15,480 score pairs', path: `${SEARCH}/new-inputs/score-pairs.tsv` },
+			{ label: 'The agent work', path: `${SEARCH}/results/agent-work.tsv` },
+		],
+		missing: [
+			'The source of the three ports. You can run the original side, but not the ports.',
+			'The review comments behind the counts of findings.',
+		],
+	},
 	subrosa: {
 		code: [
 			{ label: 'Commands for every step', path: `${SUBROSA}/README.md` },

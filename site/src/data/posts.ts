@@ -18,6 +18,17 @@ const post = (slug: string) => `/posts/${slug}/`;
 /** Every post of the series, newest first. No other file repeats a short title, URL or date. */
 export const POSTS = [
 	{
+		id: 'ports',
+		title: 'Three ports of a search engine',
+		subtitle:
+			'Coding agents ported the file walker of ripgrep and the fff-search engine from Rust to Goose, Rattle and Blood. Every port passed its checks. Then new inputs found one mistake that all three share.',
+		url: post('three-ports-one-shared-mistake'),
+		date: '2026-12-29',
+		finding:
+			'No port fails any of the 664 shared rows. New inputs then showed one wrong condition in all three ports. It changes a few file name scores by 1 to 4 points.',
+		summary: 'What the checks caught, what they missed, and what the coding agents did.',
+	},
+	{
 		id: 'subrosa',
 		title: 'Subrosa against mbx and Cargo',
 		subtitle:
