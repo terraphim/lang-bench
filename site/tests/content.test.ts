@@ -160,10 +160,11 @@ describe('pages', () => {
 		expect(dates as string[]).toEqual([...dates].sort().reverse());
 		for (const path of ['/', '/posts/']) {
 			const html = main(page(path));
-			// The footer has a date of its own, so only the list of posts counts here.
-			const list = html.match(/<ul class="lb-entry-list[\s\S]*?<\/ul>/)![0];
-			const shown = [...list.matchAll(/<time datetime="([^"]+)"/g)].map((match) => match[1]!);
+			// The footer has a date of its own. No other date stands outside the list.
+			const body = html.replace(/<footer class="lb-footer"[\s\S]*?<\/footer>/, '');
+			const shown = [...body.matchAll(/<time datetime="([^"]+)"/g)].map((match) => match[1]!);
 			expect(shown).toEqual(dates);
+			const list = html.match(/<ul class="lb-entry-list[\s\S]*?<\/ul>/)![0];
 			for (const post of POSTS) {
 				expect(list).toContain(`href="${post.url}"`);
 				expect(text(list)).toContain(post.finding);
