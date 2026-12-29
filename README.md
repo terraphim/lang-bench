@@ -25,6 +25,8 @@ The first suite measures four **building blocks of a search tool**: Aho-Corasick
 | `LICENSE`, `LICENSE-CC-BY-4.0.txt`, `NOTICE` | The licences, and what each one covers |
 | `PROVENANCE.md`, `THIRD_PARTY.md` | Where each file came from, and the licences of other projects |
 
+[lang-bench.dev/architecture](https://lang-bench.dev/architecture/) shows how these parts work together, with diagrams. Its source is [architecture.md](site/src/content/docs/architecture.md).
+
 ## What is not here
 
 - **The source of the search ports.** `benchmarks/search-ports/` has the rows and the results. It can run the original crates, not the ports.

@@ -37,6 +37,11 @@ export const SIDEBAR_PAGES: readonly Page[] = [
 		description: 'Workloads, output checks, seeds, sessions and ratios.',
 	},
 	{
+		label: 'Architecture',
+		path: '/architecture/',
+		description: 'Concepts, functions, modules, services and components, with diagrams.',
+	},
+	{
 		label: 'Environment',
 		path: '/environment/',
 		description: 'The timing host and the compiler versions.',

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import diagrams from './src/integrations/diagrams';
 import markdownPages from './src/integrations/markdown-pages';
 import markdownTables from './src/integrations/scroll-tables';
 import substrateData from './src/integrations/substrate-data';
@@ -15,6 +16,7 @@ export default defineConfig({
 	integrations: [
 		substrateData(),
 		markdownTables(),
+		diagrams(),
 		starlight({
 			title: 'lang-bench',
 			description:

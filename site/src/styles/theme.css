@@ -1791,3 +1791,70 @@ site-search dialog::backdrop {
 		display: none;
 	}
 }
+
+/* Diagrams. The build draws them, see src/integrations/diagrams.ts. */
+.lb-diagram {
+	margin: 1.5rem 0;
+}
+
+.lb-diagram-view {
+	overflow-x: auto;
+	padding: 1rem;
+	border-radius: var(--lb-radius);
+	background: var(--lb-card);
+	box-shadow: var(--lb-ring);
+}
+
+.lb-diagram figcaption {
+	margin-top: 0.625rem;
+	color: var(--lb-dim);
+	font-size: var(--lb-small);
+}
+
+.lb-diagram svg {
+	--_text: var(--lb-title);
+	--_text-sec: var(--lb-dim);
+	--_text-muted: var(--lb-dim);
+	--_text-faint: var(--lb-dim);
+	--_line: var(--lb-mute);
+	--_arrow: var(--lb-mute);
+	--_node-fill: var(--lb-card);
+	--_node-stroke: var(--lb-mute);
+	--_group-fill: color-mix(in srgb, var(--lb-title) 3%, var(--lb-card));
+	--_group-hdr: transparent;
+	--_inner-stroke: var(--lb-line);
+	--_key-badge: var(--lb-line);
+	--bg: var(--lb-card);
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin-inline: auto;
+	font-family: var(--lb-font-body);
+}
+
+.lb-diagram .node rect {
+	rx: 6px;
+}
+
+.lb-diagram .subgraph rect {
+	rx: 10px;
+	stroke: var(--lb-line);
+}
+
+/* The library draws a second rectangle for the title of a group. */
+.lb-diagram .subgraph rect + rect {
+	stroke: none;
+}
+
+.lb-diagram .node text {
+	font-weight: 400;
+}
+
+/* A line may pass behind the title of a group. The outline keeps the title readable. */
+.lb-diagram .lb-group-title {
+	font-weight: 400;
+	paint-order: stroke;
+	stroke: var(--_group-fill);
+	stroke-width: 8px;
+	stroke-linejoin: round;
+}

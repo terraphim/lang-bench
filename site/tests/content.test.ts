@@ -100,6 +100,7 @@ describe('pages', () => {
 			'/the-bench/',
 			'/compared/rattle/',
 			'/method/',
+			'/architecture/',
 			'/environment/',
 			'/corrections/',
 			'/posts/',
@@ -328,6 +329,19 @@ describe('posts', () => {
 			}
 		}
 		expect(checked).toBe(2);
+	});
+});
+
+describe('architecture page', () => {
+	test('shows every diagram of its source, and the Markdown copy keeps the source', () => {
+		const source = readFileSync(join(SITE, 'src/content/docs/architecture.md'), 'utf8');
+		const blocks = [...source.matchAll(/```mermaid\n[\s\S]*?```/g)].map((match) => match[0]);
+		const html = main(page('/architecture/'));
+		expect(blocks.length).toBeGreaterThan(8);
+		expect([...html.matchAll(/<figure class="lb-diagram"/g)].length).toBe(blocks.length);
+		expect([...html.matchAll(/<svg [^>]*role="img" aria-label="[^"]+"/g)].length).toBe(blocks.length);
+		const markdown = read('architecture/index.md');
+		expect(blocks.filter((block) => !markdown.includes(block))).toEqual([]);
 	});
 });
 
