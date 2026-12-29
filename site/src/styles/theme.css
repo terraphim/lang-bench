@@ -1088,6 +1088,14 @@ table,
 	}
 }
 
+.sl-markdown-content .lb-banner {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-top: 1.5rem;
+	border-radius: var(--lb-radius);
+}
+
 /* The bench card of the home page. */
 .lb-bench-card {
 	display: flex;

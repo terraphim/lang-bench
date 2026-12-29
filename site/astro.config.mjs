@@ -5,7 +5,9 @@ import markdownPages from './src/integrations/markdown-pages';
 import markdownTables from './src/integrations/scroll-tables';
 import substrateData from './src/integrations/substrate-data';
 import { sidebar } from './src/data/pages';
-import { REPO_URL, SITE_URL } from './src/data/repo';
+import { BANNER_ALT, REPO_URL, SITE_URL } from './src/data/repo';
+
+const previewImage = `${SITE_URL}/img/bench-press-social.jpg`;
 
 // https://astro.build/config
 export default defineConfig({
@@ -60,13 +62,22 @@ export default defineConfig({
 					},
 				},
 				...Object.entries({
-					'og:image': `${SITE_URL}/og.png`,
+					'og:image': previewImage,
+					'og:image:type': 'image/jpeg',
 					'og:image:width': '1200',
 					'og:image:height': '630',
-					'og:image:alt': 'lang-bench: Same bits, or no score.',
+					'og:image:alt': BANNER_ALT,
 				}).map(([property, content]) => ({
 					tag: /** @type {const} */ ('meta'),
 					attrs: { property, content },
+				})),
+				...Object.entries({
+					'twitter:card': 'summary_large_image',
+					'twitter:image': previewImage,
+					'twitter:image:alt': BANNER_ALT,
+				}).map(([name, content]) => ({
+					tag: /** @type {const} */ ('meta'),
+					attrs: { name, content },
 				})),
 			],
 			pagination: false,

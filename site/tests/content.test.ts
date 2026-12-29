@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { CORRECTIONS, correctionsForPost } from '../src/data/corrections';
 import { LANGUAGES } from '../src/data/languages';
 import { SIDEBAR_PAGES } from '../src/data/pages';
@@ -14,8 +15,18 @@ const ORIGIN = 'https://lang-bench.dev';
 const dist = join(SITE, 'dist');
 const read = (name: string) => readFileSync(join(dist, name), 'utf8');
 const page = (path: string) => read(join(path, 'index.html'));
-const data = () =>
-	JSON.parse(readFileSync(join(SITE, 'src/generated/substrate.json'), 'utf8')) as SiteData;
+function parseJson(input: string, source: string) {
+	try {
+		return JSON.parse(input);
+	} catch (cause) {
+		throw new Error(`Invalid JSON in ${source}`, { cause });
+	}
+}
+
+const data = () => {
+	const file = join(SITE, 'src/generated/substrate.json');
+	return parseJson(readFileSync(file, 'utf8'), file) as SiteData;
+};
 
 /** Path of every built page except the 404 page, for example "/languages/v/". */
 const builtPaths = () =>
@@ -68,15 +79,29 @@ describe('pages', () => {
 		}
 	});
 
-	test('every page names the share image, and the image has the stated size', () => {
-		const image = readFileSync(join(dist, 'og.png'));
-		// A PNG file keeps its width and height in bytes 16 to 23.
-		expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630]);
+	test('the homepage shows the full crab banner with a description', async () => {
+		const { width, height, format } = await sharp(join(dist, 'img/bench-press.webp')).metadata();
+		expect([width, height, format]).toEqual([1774, 887, 'webp']);
+		const banner = main(page('/')).match(/<img[^>]*src="\/img\/bench-press.webp"[^>]*>/)?.[0];
+		expect(banner).toContain('alt="Bench press or be benched. An orange crab');
+		expect(banner).toContain('width="1774"');
+		expect(banner).toContain('height="887"');
+	});
+
+	test('every page names the crab preview for Open Graph and X', async () => {
+		const preview = 'img/bench-press-social.jpg';
+		const { width, height, format } = await sharp(join(dist, preview)).metadata();
+		expect([width, height, format]).toEqual([1200, 630, 'jpeg']);
 		for (const path of builtPaths()) {
 			const html = page(path);
-			expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/og.png"`);
+			expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/${preview}"`);
+			expect(html).toContain('<meta property="og:image:type" content="image/jpeg"');
 			expect(html).toContain('<meta property="og:image:width" content="1200"');
 			expect(html).toContain('<meta property="og:image:height" content="630"');
+			expect(html).toContain('<meta property="og:image:alt" content="Bench press or be benched. An orange crab');
+			expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
+			expect(html).toContain(`<meta name="twitter:image" content="${ORIGIN}/${preview}"`);
+			expect(html).toContain('<meta name="twitter:image:alt" content="Bench press or be benched. An orange crab');
 		}
 	});
 
@@ -265,15 +290,15 @@ describe('posts', () => {
 		expect(builtPaths().filter((path) => /^\/posts\/./.test(path))).toEqual(
 			POSTS.map((post) => post.url as string).sort(),
 		);
-		for (const post of POSTS) {
-			const html = main(page(post.url));
-			const file = `src/content/docs${post.url.slice(0, -1)}.md`;
+		for (const article of POSTS) {
+			const html = main(page(article.url));
+			const file = `src/content/docs${article.url.slice(0, -1)}.md`;
 			const source = readFileSync(join(SITE, file), 'utf8');
 			expect(text(html).split(' ').length).toBeGreaterThan(1000);
 			expect(count(/<h2\b/g, html)).toBe(count(/^## /gm, source));
 			expect(count(/<table\b/g, html)).toBe(count(/^\|(?:[ :]*-+[ :]*\|)+$/gm, source));
-			expect(html).toContain(`<time datetime="${post.date}"`);
-			expect(text(html)).toContain(post.subtitle);
+			expect(html).toContain(`<time datetime="${article.date}"`);
+			expect(text(html)).toContain(article.subtitle);
 		}
 	});
 
@@ -298,14 +323,14 @@ describe('posts', () => {
 		const affected = POSTS.filter((post) => correctionsForPost(post.id).length > 0);
 		expect(affected.map((post) => post.id as string)).toEqual(['blood', 'rattle', 'six', 'goose']);
 		for (const post of POSTS) {
-			const head = main(page(post.url)).split('<h2')[0]!;
-			const linked = [...head.matchAll(/href="\/corrections\/#([^"]+)"/g)].map((match) => match[1]!);
+			const introduction = main(page(post.url)).split('<h2')[0]!;
+			const linked = [...introduction.matchAll(/href="\/corrections\/#([^"]+)"/g)].map((match) => match[1]!);
 			const expected = correctionsForPost(post.id);
 			expect({ post: post.id, linked }).toEqual({
 				post: post.id,
 				linked: expected.map((item) => item.id),
 			});
-			for (const item of expected) expect(text(head)).toContain(item.notice);
+			for (const item of expected) expect(text(introduction)).toContain(item.notice);
 		}
 	});
 
@@ -318,16 +343,16 @@ describe('posts', () => {
 	});
 
 	test('every image of a page is in the build and has a text alternative', () => {
-		let checked = 0;
+		const checked: string[] = [];
 		for (const path of builtPaths()) {
 			for (const [tag] of main(page(path)).matchAll(/<img\b[^>]*>/g)) {
 				const source = tag.match(/\bsrc="(\/[^"]+)"/)?.[1];
 				expect(`${path} ${source && existsSync(join(dist, source))}`).toBe(`${path} true`);
 				expect(tag).toMatch(/\balt="[^"]{20,}"/);
-				checked += 1;
+				checked.push(source!);
 			}
 		}
-		expect(checked).toBe(2);
+		expect(checked.sort()).toEqual(['/img/bench-press.webp', '/img/goose-arc.svg', '/img/goose-verify.svg']);
 	});
 });
 
@@ -355,7 +380,7 @@ describe('environment page', () => {
 
 describe('data endpoint', () => {
 	test('serves the generated data, without a timing for a benched cell', () => {
-		const served = JSON.parse(read('data/substrate.json')) as SiteData;
+		const served = parseJson(read('data/substrate.json'), 'data/substrate.json') as SiteData;
 		expect(served).toEqual(data());
 		const cells = served.sessions.flatMap((session) => session.rows.flatMap((row) => row.cells));
 		const benched = cells.filter((cell) => cell.benched);
@@ -404,7 +429,7 @@ describe('rss.xml', () => {
 		].join('\n');
 		const { code, out, err } = await run(['python3', '-c', script, join(dist, 'rss.xml')], REPO);
 		if (code !== 0) throw new Error(err);
-		const items = JSON.parse(out) as Record<string, string>[];
+		const items = parseJson(out, 'rss.xml items') as Record<string, string>[];
 		const days = items.map((item) => new Date(item.pubDate!).toISOString().slice(0, 10));
 		expect(days).toEqual([...days].sort().reverse());
 		const expected = [
@@ -497,7 +522,8 @@ describe('links to the repository', () => {
 	test('every raw session has a run log, except the Mac and the files that hold their own order and load', () => {
 		const without = data().sessions.filter((session) => rawFiles(session.id).length !== 2);
 		const selfContained = without.filter((session) => {
-			const raw = JSON.parse(readFileSync(join(REPO, RAW, `${session.id}.json`), 'utf8'));
+			const file = join(REPO, RAW, `${session.id}.json`);
+			const raw = parseJson(readFileSync(file, 'utf8'), file);
 			if (raw.schema_version !== 1 || !(raw.config.shuffle_seed > 0)) return false;
 			const rows: { round: number; lang: string; load1: unknown; load1_after: unknown }[] = raw.rows;
 			const rounds = Array.from({ length: raw.config.rounds }, (_, round) =>

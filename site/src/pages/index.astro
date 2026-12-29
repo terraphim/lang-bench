@@ -7,6 +7,7 @@ import SessionSource from '../components/SessionSource.astro';
 import VerdictTree from '../components/VerdictTree.astro';
 import { sessionById, verdictsForLanguage } from '../data/site';
 import { POSTS, displayDate } from '../data/posts';
+import { BANNER_ALT } from '../data/repo';
 
 const session = sessionById('interleave-linux-session1');
 const newSession = sessionById('interleave-rattle-session1');
@@ -31,6 +32,13 @@ const gooseBenched = verdictsForLanguage('goose').filter((verdict) => verdict.ve
 			the port sits on the bench and its timing stays out of the table.
 		</p>
 		<BenchCard />
+		<img
+			class="lb-banner"
+			src="/img/bench-press.webp"
+			alt={BANNER_ALT}
+			width="1774"
+			height="887"
+		/>
 
 		<section class="lb-section lb-prose">
 			<h2 id="findings">What we found</h2>
