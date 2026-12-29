@@ -25,6 +25,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run build
+      - run: bun run check:llms-md
       - run: bun run test
 
   scripts:

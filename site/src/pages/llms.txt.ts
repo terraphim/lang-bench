@@ -27,7 +27,9 @@ ${verdicts.join('\n')}
 
 ## Pages
 
-${ALL_PAGES.map((page) => `- [${page.label}](${SITE_URL}${page.path}): ${page.description}`).join('\n')}
+Each link is the Markdown version of a page. Without index.md, the same address is the HTML page.
+
+${ALL_PAGES.map((page) => `- [${page.label}](${SITE_URL}${page.path}index.md): ${page.description}`).join('\n')}
 
 ## Data
 
