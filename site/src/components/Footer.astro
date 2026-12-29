@@ -1,0 +1,32 @@
+---
+/** The end of every page: the newest result, the Markdown version, and the switch of the main views. */
+import { POSTS, displayDate } from '../data/posts';
+
+const VIEWS = [
+	{ label: 'Home', path: '/' },
+	{ label: 'Results', path: '/results/substrate/' },
+];
+const { pathname } = Astro.url;
+const isView = VIEWS.some((view) => view.path === pathname);
+const isMissingPage = pathname.startsWith('/404');
+const newest = POSTS.map((post) => post.date).sort().at(-1)!;
+---
+
+<footer class="lb-footer" data-pagefind-ignore>
+	<p>Newest result: <time datetime={newest}>{displayDate(newest)}</time></p>
+	<span>
+		<a href="/rss.xml">RSS</a>
+		{!isMissingPage && <a href={`${pathname}index.md`}>index.md</a>}
+	</span>
+</footer>
+{
+	isView && (
+		<nav class="lb-views" aria-label="Main views" data-pagefind-ignore>
+			{VIEWS.map((view) => (
+				<a href={view.path} aria-current={view.path === pathname ? 'page' : undefined}>
+					{view.label}
+				</a>
+			))}
+		</nav>
+	)
+}

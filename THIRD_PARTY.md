@@ -89,7 +89,7 @@ The search reference in `benchmarks/search-ports/reference/` uses these crates d
 | @astrojs/starlight | 0.43.4 | MIT | components, scripts and styles |
 | @astrojs/rss | 4.0.20 | MIT | no |
 | sharp | 0.35.6 | Apache-2.0 | no |
-| Onest, Space Grotesk and JetBrains Mono, from Fontsource | 6.0.1 | OFL-1.1 | font files |
+| Inter and Geist Mono, from Fontsource | 6.0.1 | OFL-1.1 | font files |
 
 The three verdict icons in `site/src/components/VerdictBadge.astro` are from Font Awesome Free 6.7.2 by Fonticons, Inc. Their licence is CC BY 4.0.
 

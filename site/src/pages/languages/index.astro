@@ -21,7 +21,7 @@ const languages = Object.values(LANGUAGES).sort((a, b) => a.name.localeCompare(b
 				>what each verdict means</a
 			>.
 		</p>
-		<ul class="lb-language-list">
+		<ul class="lb-language-list lb-marked">
 			{
 				languages.map((language) => {
 					const verdicts = verdictsForLanguage(language.slug);

@@ -35,7 +35,9 @@ const decode = (html: string) =>
 		.replaceAll('&amp;', '&');
 /** Visible text of a piece of HTML, with one space between words. */
 const text = (html: string) => decode(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
-const main = (html: string) => html.match(/<main\b[\s\S]*<\/main>/)![0];
+/** The main part of a page. Its footer repeats a date and links, so it cannot stand in for the content. */
+const main = (html: string) =>
+	html.match(/<main\b[\s\S]*<\/main>/)![0].replace(/<footer class="lb-footer"[\s\S]*?<\/footer>/, '');
 
 /** Rows of the version table in ENVIRONMENT.md, without the Markdown code marks. */
 const documentVersions = () => {
@@ -162,10 +164,73 @@ describe('pages', () => {
 			const html = main(page(path));
 			const shown = [...html.matchAll(/<time datetime="([^"]+)"/g)].map((match) => match[1]!);
 			expect(shown).toEqual(dates);
+			const list = html.match(/<ul class="lb-entry-list[\s\S]*?<\/ul>/)![0];
 			for (const post of POSTS) {
-				expect(html).toContain(`href="${post.url}"`);
-				expect(text(html)).toContain(post.finding);
+				expect(list).toContain(`href="${post.url}"`);
+				expect(text(list)).toContain(post.finding);
 			}
+		}
+	});
+
+	test('the home page lists every language below each verdict that it has', () => {
+		const { verdicts } = data();
+		const tree = page('/').match(/<ul class="lb-tree">[\s\S]*?<\/section>/)![0];
+		const shown = tree
+			.split(/<summary\b[^>]*>/)
+			.slice(1)
+			.flatMap((branch) => {
+				const label = text(branch.split('</summary>')[0]!);
+				const rows = branch.matchAll(
+					/<a href="\/languages\/([^/]+)\/">[^<]*<\/a>\s*<span>([^<]*)</g,
+				);
+				return [...rows].map(([, slug, workloads]) => `${label}: ${slug}: ${workloads}`);
+			});
+		const slugs = [...new Set(verdicts.map((item) => item.language))];
+		const expected = Object.entries(VERDICT_LABELS).flatMap(([state, label]) =>
+			slugs.flatMap((slug) => {
+				const all = verdicts.filter((item) => item.language === slug);
+				const own = all.filter((item) => item.verdict === state);
+				if (own.length === 0) return [];
+				const names = own.map((item) => WORKLOAD_LABELS[item.workload]).join(', ');
+				return [`${label}: ${slug}: ${own.length === all.length ? 'Every workload' : names}`];
+			}),
+		);
+		expect(expected.length).toBeGreaterThan(0);
+		expect(shown.sort()).toEqual(expected.sort());
+	});
+
+	test('the bench card on the home page names every benched port', () => {
+		const card = text(page('/').match(/<a class="lb-bench-card"[\s\S]*?<\/a>/)![0]);
+		const benched = data().verdicts.filter((item) => item.verdict === 'benched');
+		for (const item of benched) {
+			expect(card).toContain(LANGUAGES[item.language as keyof typeof LANGUAGES].name);
+			expect(card).toContain(WORKLOAD_LABELS[item.workload].toLowerCase());
+		}
+		expect(card.startsWith('On the bench')).toBe(benched.length > 0);
+	});
+
+	test('every page ends with the newest result and a link to its own Markdown version', () => {
+		const newest = POSTS.map((post) => post.date as string).sort().at(-1)!;
+		const footer = (html: string) => html.match(/<footer class="lb-footer"[\s\S]*?<\/footer>/)![0];
+		for (const path of builtPaths()) {
+			const html = footer(page(path));
+			expect(html).toContain(`<time datetime="${newest}"`);
+			expect(html).toContain('href="/rss.xml"');
+			expect(html).toContain(`href="${path}index.md"`);
+			expect(existsSync(join(dist, path, 'index.md'))).toBe(true);
+		}
+		expect(footer(read('404.html'))).not.toContain('index.md');
+	});
+
+	test('only the two main views have the switch, and each marks itself', () => {
+		for (const path of builtPaths()) {
+			const nav = page(path).match(/<nav class="lb-views"[\s\S]*?<\/nav>/)?.[0] ?? '';
+			const marked = [...nav.matchAll(/<a href="([^"]+)" aria-current="page"/g)].map(
+				(match) => match[1]!,
+			);
+			const isView = ['/', '/results/substrate/'].includes(path);
+			expect(`${path}: ${marked.join()}`).toBe(`${path}: ${isView ? path : ''}`);
+			expect(nav.length > 0).toBe(isView);
 		}
 	});
 
@@ -210,6 +275,23 @@ describe('posts', () => {
 			expect(html).toContain(`<time datetime="${post.date}"`);
 			expect(text(html)).toContain(post.subtitle);
 		}
+	});
+
+	test('a column of a post table is marked as figures only when every cell is one', () => {
+		const cells = POSTS.flatMap((post) =>
+			[...main(page(post.url)).matchAll(/<td(?: class="([^"]*)")?>([\s\S]*?)<\/td>/g)].map(
+				(cell) => ({ kind: cell[1] ?? '', shown: text(cell[2]!).replace(/\s+/g, ' ').trim() }),
+			),
+		);
+		const kinds = (shown: string) => [
+			...new Set(cells.filter((cell) => cell.shown === shown).map((cell) => cell.kind)),
+		];
+		expect(kinds('1.36 / 1.36')).toEqual(['lb-figures']);
+		expect(kinds('13.18 s')).toEqual(['lb-figures']);
+		expect(kinds('1.83 / 1.82 (packed 0.94 / 0.93)')).toEqual(['lb-figures lb-note']);
+		const figures = cells.filter((cell) => cell.kind.includes('lb-figures'));
+		expect(figures.length).toBeGreaterThan(100);
+		expect(figures.filter((cell) => cell.shown && !/^[~<>+-]?\d/.test(cell.shown))).toEqual([]);
 	});
 
 	test('a notice above the text names every correction that affects the post', () => {

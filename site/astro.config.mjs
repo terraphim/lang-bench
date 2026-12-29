@@ -26,17 +26,27 @@ export default defineConfig({
 				},
 			},
 			components: {
+				Footer: './src/components/Footer.astro',
 				PageTitle: './src/components/PageTitle.astro',
 				SiteTitle: './src/components/SiteTitle.astro',
 			},
 			customCss: [
-				'@fontsource-variable/onest',
-				'@fontsource-variable/space-grotesk',
-				'@fontsource-variable/jetbrains-mono',
+				'@fontsource-variable/inter',
+				'@fontsource-variable/geist-mono',
 				'./src/styles/theme.css',
 			],
 			expressiveCode: {
 				themes: ['github-dark-high-contrast', 'github-light-high-contrast'],
+				styleOverrides: {
+					borderWidth: '0',
+					borderRadius: '0.625rem',
+					codeBackground: 'var(--lb-card)',
+					codeFontSize: '0.8125rem',
+					codeLineHeight: '1.4375rem',
+					codePaddingBlock: '0.875rem',
+					codePaddingInline: '1rem',
+					frames: { frameBoxShadowCssValue: 'none' },
+				},
 			},
 			social: [{ icon: 'github', label: 'GitHub', href: REPO_URL }],
 			head: [
