@@ -47,9 +47,11 @@ flowchart TB
   reference --> round["Round"]
   port --> round
   round -->|many| session["Session"]
-  session --> verdict["Verdict on the output"]
-  session --> ratio["Ratio of the times"]
+  session -->|evidence| verdict["Verdict on the output"]
+  session -->|calculated| ratio["Ratio of the times"]
 ```
+
+The build calculates each ratio from a session file. It does not calculate a verdict: we record each verdict in `site/src/data/verdicts.ts`, and the build checks the evidence that it names. A new session does not change a verdict.
 
 A port that is benched gets no ratio on the site. [Method](/method/) defines each term in full.
 
@@ -66,7 +68,7 @@ There are four independent experiments. They share the site, but no code and no 
 
 ### Search building blocks
 
-One program for each language does three jobs. Each job prints its times and one sink. The sinks are counts, sums and combined hashes, so they do not show each single result.
+Each port runs three workloads. In most languages one program runs all three. Goose and Osprey have a separate program for each. Each workload prints its times and one sink. The sinks are counts, sums and combined hashes, so they do not show each single result.
 
 - **Matcher:** builds an Aho-Corasick automaton from 500 words, then finds every match in 1 MiB of text, ten times.
 - **Hashes:** hashes one million keys with aHash and with FxHash.
@@ -74,9 +76,9 @@ One program for each language does three jobs. Each job prints its times and one
 
 ```mermaid
 flowchart TB
-  %% title: Components of one benchmark program
+  %% title: Components of the benchmark programs of one port
   seeds["Seeds"] --> lcg["Number generator"]
-  subgraph program["Benchmark program"]
+  subgraph program["One program, or one for each workload"]
     lcg --> matcher["Matcher<br/>build, scan"]
     lcg --> hashes["Hashes<br/>aHash, FxHash"]
     lcg --> map["Ordered map<br/>insert, get, remove, walk"]
@@ -110,12 +112,12 @@ The harness starts each program as a separate process, with a clean environment 
 ```mermaid
 flowchart TB
   %% title: What the timing harness does in one session
-  subgraph round["Each round"]
+  subgraph round["Repeated for every round"]
     load{"Load too high?"} -->|no| run["Run every language once"]
     run --> ok{"All rows?"}
   end
   order["Shuffle the order for each round"] --> load
-  ok -->|yes, at the end| sinks{"Same sinks?"}
+  ok -->|yes, after the last round| sinks{"Same sinks?"}
   sinks -->|yes| write["Write the session file"]
   load -->|yes| stop["Stop. Write no file"]
   ok -->|no| stop
