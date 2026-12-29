@@ -216,6 +216,51 @@ describe('built site', () => {
 		expect(external).toEqual([]);
 	});
 
+	test('every parent address has a page or a redirect to one', () => {
+		const rules = new Map(
+			readFileSync(join(dist, '_redirects'), 'utf8')
+				.split('\n')
+				.filter((line) => line.startsWith('/'))
+				.map((line) => line.split(' ') as [string, string, string])
+				.map(([from, to, status]) => {
+					// A browser keeps a 301, so a page that we add here later would stay hidden.
+					expect({ from, status }).toEqual({ from, status: '302' });
+					return [from, to];
+				}),
+		);
+		const hasPage = (path: string) => existsSync(join(dist, path, 'index.html'));
+		for (const [from, to] of rules) {
+			expect({ from, page: hasPage(from) }).toEqual({ from, page: false });
+			expect({ to, page: hasPage(to) }).toEqual({ to, page: true });
+		}
+		const parents = htmlFiles(dist)
+			.filter((file) => file.endsWith('/index.html'))
+			.map((file) => file.slice(dist.length, -'/index.html'.length).replace(/[^/]+$/, ''))
+			.filter((path) => path !== '' && !hasPage(path));
+		expect(new Set(parents)).toEqual(new Set(['/results/', '/compared/']));
+		for (const path of parents) {
+			expect(rules.has(path)).toBe(true);
+			expect(rules.has(path.slice(0, -1))).toBe(true);
+		}
+	});
+
+	test('every table that can scroll is a named region with keyboard focus', () => {
+		let tables = 0;
+		for (const file of htmlFiles(dist)) {
+			const html = readFileSync(file, 'utf8');
+			for (const match of html.matchAll(/<table\b/g)) {
+				const before = html.slice(0, match.index).trimEnd();
+				const region = before.slice(before.lastIndexOf('<'));
+				expect(`${file} ${region}`).toMatch(/ class="lb-table-wrap[ "]/);
+				expect(`${file} ${region}`).toMatch(/ tabindex="0"/);
+				expect(`${file} ${region}`).toMatch(/ role="region"/);
+				expect(`${file} ${region}`).toMatch(/ aria-label="[^"]{4,}"/);
+				tables += 1;
+			}
+		}
+		expect(tables).toBeGreaterThan(40);
+	});
+
 	test('internal links reach a page that exists', () => {
 		const missing: string[] = [];
 		for (const file of htmlFiles(dist)) {

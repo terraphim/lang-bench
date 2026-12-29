@@ -12,11 +12,13 @@ interface Props extends HTMLAttributes<'table'> {
 }
 
 const { label, caption, columns, rows, ...attrs } = Astro.props;
+/** Two columns with short row names fit on a phone, so this table keeps its columns there. */
+const short = columns.length === 2 && rows.every(([name]) => name!.length <= 12);
 ---
 
 {/* On phones the CSS stacks the cells. That drops the table roles in some browsers, so they are explicit. */}
 <div class="lb-table-wrap" tabindex="0" role="region" aria-label={label}>
-	<table class="lb-text-table" role="table" {...attrs}>
+	<table class:list={['lb-text-table', short ? 'lb-short' : 'lb-stacks']} role="table" {...attrs}>
 		{caption && <caption>{caption}</caption>}
 		<thead role="rowgroup">
 			<tr role="row">
@@ -31,7 +33,7 @@ const { label, caption, columns, rows, ...attrs } = Astro.props;
 							<InlineText text={name!} />
 						</th>
 						{cells.map((cell, index) => (
-							<td role="cell" data-label={columns[index + 1]}>
+							<td role="cell" data-label={columns.length > 2 ? columns[index + 1] : undefined}>
 								<InlineText text={cell} />
 							</td>
 						))}
