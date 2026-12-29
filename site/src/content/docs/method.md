@@ -1,6 +1,6 @@
 ---
 title: Method
-description: How the substrate benchmark defines workloads, checks output and calculates ratios.
+description: How the benchmark of search building blocks defines workloads, checks output and calculates ratios.
 ---
 
 Every port runs the same three bench programs. Each program prints CSV lines with the same keys.
@@ -27,11 +27,11 @@ Each port has one verdict for each workload.
 - **Warming up**: the output matches Rust on the default seeds. The raw files do not record other seeds yet.
 - **Benched**: the output was wrong, or the port crashed, on a seed that we tried. The results tables, the charts and the data file show no timing for that workload. A post is a dated record. It can keep an older timing, below a notice.
 
-A verdict says nothing about speed. [The bench](/the-bench/) lists the benched ports and says how a port leaves it.
+[Reproduce](/reproduce/) has the code and the commands. A verdict says nothing about speed. [The bench](/the-bench/) lists the benched ports and says how a port leaves it.
 
 ## Seeds
 
-The Rust reference and the Blood port read the four seed environment variables. Goose, V, Osprey and Cleverlang use fixed default seeds.
+The Rust reference, the Blood port and the Rattle port read the four seed environment variables. Goose, V, Osprey and Cleverlang use fixed default seeds.
 
 Strata accepts seed values as command-line options. The harness does not forward the seed environment variables to those options.
 

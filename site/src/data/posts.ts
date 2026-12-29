@@ -18,6 +18,28 @@ const post = (slug: string) => `/posts/${slug}/`;
 /** Every post of the series, newest first. No other file repeats a short title, URL or date. */
 export const POSTS = [
 	{
+		id: 'timed',
+		title: 'Rattle, timed',
+		subtitle:
+			'We left Rattle out of our December benchmark, because its compiler takes hours to build. That was a poor reason. We built it, ported the four workloads and timed them beside Rust, Blood and Goose.',
+		url: post('rattle-timed'),
+		date: '2026-12-29',
+		finding:
+			'Rattle takes 0.37 to 1.36 times as long as our Rust reference. Its memory safety proofs add about ten seconds to a build. With and without them, the ratios differ by at most 0.03.',
+		summary: 'The four workloads in Rattle, with and without proofs, on three seed sets.',
+	},
+	{
+		id: 'ports',
+		title: 'Three ports of a search engine',
+		subtitle:
+			'Coding agents ported the file walker of ripgrep and the fff-search engine from Rust to Goose, Rattle and Blood. Every port passed its checks. Then new inputs found one mistake that all three share.',
+		url: post('three-ports-one-shared-mistake'),
+		date: '2026-12-29',
+		finding:
+			'No port fails any of the 664 shared rows. New inputs then showed one wrong condition in all three ports. It changes a few file name scores by 1 to 4 points.',
+		summary: 'What the checks caught, what they missed, and what the coding agents did.',
+	},
+	{
 		id: 'subrosa',
 		title: 'Subrosa against mbx and Cargo',
 		subtitle:
@@ -44,7 +66,7 @@ export const POSTS = [
 		id: 'rattle',
 		title: 'Rattle against Goose',
 		subtitle:
-			'Anthropic released Rattle, a Rust-like language whose proofs reach the x86 executable. We compared it with Goose, the language we ported our substrates to, and probed its proof checker for the holes we have met in other tools.',
+			'Anthropic released Rattle, a Rust-like language whose proofs reach the x86 executable. We compared it with Goose, the language we ported our search building blocks to, and probed its proof checker for the holes we have met in other tools.',
 		url: post('rattle-vs-goose-proofs-that-reach-the-bytes'),
 		date: '2026-12-18',
 		finding:
@@ -56,7 +78,7 @@ export const POSTS = [
 		id: 'six',
 		title: 'Six languages, one bit-exact benchmark',
 		subtitle:
-			"We re-ran our Goose substrate benchmark with two new verified languages. On the benchmark's default seeds, every port matches the Rust crates bit for bit. Cleverlang, with its checks left on, runs below our Rust baseline on seven of the eight Linux workloads.",
+			"We re-ran our Goose benchmark with two new verified languages. On the benchmark's default seeds, every port matches the Rust crates bit for bit. Cleverlang, with its checks left on, runs below our Rust baseline on seven of the eight Linux workloads.",
 		url: post('six-languages-one-bit-exact-benchmark'),
 		date: '2026-12-04',
 		finding:
@@ -68,11 +90,11 @@ export const POSTS = [
 		id: 'goose',
 		title: 'Bit-exact Rust-to-Goose ports',
 		subtitle:
-			"Three reusable packages for Terraphim's search substrate in Goose, verified against the test corpora of the crates: 340 matcher cases, 5,900 map operations and 124 hash vectors.",
+			"Three reusable Goose packages for Terraphim's search tools, checked against the real crates: 315 matcher cases, 5,900 map operations and 124 hash vectors.",
 		url: post('goose-substrate-packages-bitexact-rust-port'),
 		date: '2026-10-29',
 		finding:
-			'The Goose matcher passes all 340 corpus cases and the hashes match all 124 vectors. The B+ tree passed its corpus too, then failed on another seed, so it is benched.',
+			'The Goose matcher passes all 315 unanchored cases of the crate, and the hashes match all 124 vectors. The B+ tree passed its 5,900 operations too, then failed on other seeds, so it is benched.',
 		summary:
 			'Three Rust libraries ported to Goose and checked against the real crates. One of the three has a later correction.',
 	},

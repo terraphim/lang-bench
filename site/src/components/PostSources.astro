@@ -1,0 +1,34 @@
+---
+/** The code and the raw data of one post, as two lists of links. */
+import { POST_SOURCES, sourceUrl } from '../data/reproduce';
+import type { PostId } from '../data/posts';
+
+interface Props {
+	id: PostId;
+}
+
+const { code, data } = POST_SOURCES[Astro.props.id];
+const groups = [
+	{ name: 'Code', sources: code },
+	{ name: 'Raw data', sources: data },
+];
+---
+
+<dl class="lb-facts lb-sources">
+	{
+		groups.map((group) => (
+			<div>
+				<dt>{group.name}</dt>
+				<dd>
+					<ul>
+						{group.sources.map((source) => (
+							<li>
+								<a href={sourceUrl(source)}>{source.label}</a>
+							</li>
+						))}
+					</ul>
+				</dd>
+			</div>
+		))
+	}
+</dl>

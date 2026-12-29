@@ -1,0 +1,7 @@
+file	rows	assert	adapted	observed	goose_pass	goose_skip	rattle_pass	rattle_skip	blood_pass	blood_skip
+ignore_gitignore_twin.tsv and ignore_override_twin.tsv	306	297	5	4	306	0	306	0	306	0
+ignore_walk_twin.tsv	65	29	29	7	65	0	65	0	65	0
+fff_grep_twin.tsv	131	97	15	19	131	0	131	0	131	0
+fff_score_twin.tsv	74	9	18	47	74	0	74	0	74	0
+fff_path_twin.tsv	88	49	36	3	85	3	85	3	82	6
+total	664	481	103	80	661	3	661	3	658	6

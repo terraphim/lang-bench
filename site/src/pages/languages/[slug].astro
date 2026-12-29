@@ -4,9 +4,10 @@ import InlineText from '../../components/InlineText.astro';
 import LanguageProof from '../../components/LanguageProof.astro';
 import RatioChart from '../../components/RatioChart.astro';
 import ResultsTable from '../../components/ResultsTable.astro';
+import SessionSource from '../../components/SessionSource.astro';
 import VerdictBadge from '../../components/VerdictBadge.astro';
 import { LANGUAGES, LANGUAGE_ORDER } from '../../data/languages';
-import { repoTree } from '../../data/repo';
+import { repoFile, repoTree } from '../../data/repo';
 import {
 	filterSessionForLanguage,
 	sessionsForLanguage,
@@ -70,7 +71,10 @@ const headings = [
 					))}
 			</ul>
 			<p>
-				<a href={repoTree(language.source)}>Source on GitHub</a>
+				<a href={repoTree(language.source)}>Source on GitHub</a> and <a
+					href={`${repoFile('benchmarks/substrate/ENVIRONMENT.md')}#${language.slug}`}
+					>its build commands</a
+				>
 			</p>
 		</section>
 
@@ -130,6 +134,7 @@ const headings = [
 						)}
 						<RatioChart session={session} showRule={false} />
 						<ResultsTable session={session} showRule={false} />
+						<SessionSource id={session.id} />
 						</section>
 					))}
 				</section>

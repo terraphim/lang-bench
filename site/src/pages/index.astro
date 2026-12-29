@@ -2,13 +2,14 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import RatioChart from '../components/RatioChart.astro';
 import ResultsTable from '../components/ResultsTable.astro';
+import SessionSource from '../components/SessionSource.astro';
 import VerdictBadge from '../components/VerdictBadge.astro';
 import { sessionById, verdictsForLanguage } from '../data/site';
 import { LANGUAGES, LANGUAGE_ORDER } from '../data/languages';
 import { POSTS, displayDate } from '../data/posts';
 
 const session = sessionById('interleave-linux-session1');
-const bloodSession = sessionById('interleave-blood-session1');
+const newSession = sessionById('interleave-rattle-session1');
 const homePorts = ['Cleverlang', 'Goose', 'Osprey', 'V'];
 const otherBuilds = session.ports.filter((port) => !homePorts.includes(port.id));
 const humanList = (items: string[]) =>
@@ -22,7 +23,14 @@ const gooseWarming = verdictsForLanguage('goose').filter(
 	(verdict) => verdict.verdict === 'warming-up',
 );
 const gooseBenched = verdictsForLanguage('goose').filter((verdict) => verdict.verdict === 'benched');
+const clearedLanguages = LANGUAGE_ORDER.filter((slug) => {
+	const verdicts = verdictsForLanguage(slug);
+	return verdicts.length === 3 && verdicts.every((verdict) => verdict.verdict === 'cleared');
+}).map((slug) => LANGUAGES[slug].name);
 const verdictRows = [
+	...(clearedLanguages.length > 0
+		? [{ text: clearedLanguages.join(', '), verdict: 'cleared' as const }]
+		: []),
 	...(nonGooseWarming.length > 0
 		? [{ text: nonGooseWarming.join(', '), verdict: 'warming-up' as const }]
 		: []),
@@ -82,16 +90,18 @@ const verdictRows = [
 			</p>
 			<RatioChart session={session} ports={homePorts} showRule={false} />
 			<ResultsTable session={session} ports={homePorts} />
+			<SessionSource id={session.id} />
 		</section>
 
 		<section class="lb-section">
-			<h2 id="blood">{bloodSession.title}</h2>
+			<h2 id="rattle">{newSession.title}</h2>
 			<p class="lb-prose">
-				Blood came later, so it ran in its own session, on the same host. <a href="/languages/blood/"
-					>The Blood page</a
-				> has both sessions.
+				Blood and Rattle came later, so they ran in their own sessions, on the same host. The pages of <a
+					href="/languages/blood/">Blood</a
+				> and <a href="/languages/rattle/">Rattle</a> have all of them.
 			</p>
-			<RatioChart session={bloodSession} ports={['Blood', 'Goose']} showRule={false} />
+			<RatioChart session={newSession} ports={['Blood', 'Goose', 'Rattle']} showRule={false} />
+			<SessionSource id={newSession.id} />
 		</section>
 
 		<section class="lb-section lb-prose">

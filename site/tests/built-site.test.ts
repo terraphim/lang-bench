@@ -120,8 +120,8 @@ describe('built site', () => {
 	}, BUILD_TIMEOUT);
 
 	test('the results page shows every cell of summarize.py, and benched cells show no number', () => {
-		// Five sessions, eight metrics: Rust plus 3, 3, 6, 6 and 7 ports.
-		expect(expected.size).toBe(8 * (4 + 4 + 7 + 7 + 8));
+		// Nine sessions, eight metrics: Rust plus 3, 3, 6, 6, 7, 5, 5, 3 and 3 ports.
+		expect(expected.size).toBe(8 * (4 + 4 + 7 + 7 + 8 + 6 + 6 + 4 + 4));
 		const cells = tableCells(readFileSync(join(dist, 'results/substrate/index.html'), 'utf8'));
 		const shown = new Map(cells.map((c) => [`${c.session}/${c.metric}/${c.port}`, c.text]));
 		expect(cells.length).toBe(expected.size);
@@ -188,8 +188,8 @@ describe('built site', () => {
 				}
 			}
 		}
-		// Eight metrics for the 3, 3, 6, 6 and 7 ports of the five sessions.
-		expect(onResults).toBe(8 * 25);
+		// Eight metrics for the 3, 3, 6, 6, 7, 5, 5, 3 and 3 ports of the nine sessions.
+		expect(onResults).toBe(8 * 41);
 	});
 
 	test('pages load nothing from another host', () => {

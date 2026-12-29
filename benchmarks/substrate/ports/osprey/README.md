@@ -22,7 +22,7 @@ for b in ac hash btree; do
 done
 ```
 
-Binaries are run with the `bench` subcommand (`osprey-ac bench`, and so on). `verify` mode expects `testdata/*.tsv` fixtures not included in this repository.
+Binaries are run with the `bench` subcommand (`osprey-ac bench`, and so on). `verify` mode replays the files in `benchmarks/substrate/testdata/`. Run it from `benchmarks/substrate`, after you write the random vectors with the commands in [the testdata README](../../testdata/README.md). We have not run it again since we published those files.
 
 ## Seeds and caveats
 

@@ -1,0 +1,5 @@
+from std.Nat use suc, zero, ℕ, ◌+◌, add_comm
+from std.Path use refl, ◌≡◌
+
+thm : (n m : ℕ) → n + m ≡ m + n
+thm n m = ?

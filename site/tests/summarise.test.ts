@@ -62,7 +62,7 @@ describe('equality with the Python reference summariser', () => {
 			.split(/^### /m)
 			.slice(1)
 			.map((section) => `### ${section}`);
-		expect(sections).toHaveLength(5);
+		expect(sections).toHaveLength(9);
 
 		let rustCells = 0;
 		let portCells = 0;
@@ -102,8 +102,8 @@ describe('equality with the Python reference summariser', () => {
 				}
 			}
 		}
-		expect(rustCells).toBe(40);
-		expect(portCells).toBe(200);
+		expect(rustCells).toBe(72);
+		expect(portCells).toBe(328);
 	});
 });
 
@@ -132,8 +132,9 @@ describe('published benched cells', () => {
 				}
 			}
 		}
-		expect(benchedCells).toBe(40);
-		expect(gooseMapCells).toBe(40);
+		// Four map rows for both Goose builds in the seven sessions with Goose.
+		expect(benchedCells).toBe(4 * 2 * 7);
+		expect(gooseMapCells).toBe(4 * 2 * 7);
 	});
 });
 
@@ -413,7 +414,9 @@ describe('checkVerdicts', () => {
 	});
 
 	test('throws when a cleared verdict lists a session with the default seeds', () => {
-		for (const file of rawFiles) {
+		const defaults = rawFiles.filter((file) => !file.startsWith('interleave-seeds-'));
+		expect(defaults).toHaveLength(7);
+		for (const file of defaults) {
 			const wrong = verdict({ verdict: 'cleared', extraSeedFiles: [file] });
 			expect(() => checkVerdicts([wrong], PORTS, rawFiles, SESSIONS)).toThrow('records the default seeds');
 		}

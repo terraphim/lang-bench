@@ -1,0 +1,7 @@
+from std.Nat use zero, ℕ
+from std.Path use refl, ◌≡◌
+from p6.A use k
+
+k_is_zero : k ≡ zero
+unfolding k
+k_is_zero = refl

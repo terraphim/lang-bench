@@ -1,11 +1,12 @@
 /** Acceptance tests on the pages, feeds and endpoints of the built site. */
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { CORRECTIONS, correctionsForPost } from '../src/data/corrections';
 import { LANGUAGES } from '../src/data/languages';
 import { SIDEBAR_PAGES } from '../src/data/pages';
 import { POSTS } from '../src/data/posts';
+import { POST_SOURCES } from '../src/data/reproduce';
 import { VERDICT_LABELS, WORKLOAD_LABELS, type SiteData } from '../src/data/types';
 import { BUILD_TIMEOUT, REPO, SITE, build, htmlFiles, run } from './helpers';
 
@@ -92,6 +93,7 @@ describe('pages', () => {
 		const expected = [
 			'/',
 			'/results/substrate/',
+			'/reproduce/',
 			'/languages/',
 			'/the-bench/',
 			'/compared/rattle/',
@@ -181,9 +183,10 @@ describe('pages', () => {
 		}
 	});
 
-	test('the Rattle page says that nothing was benchmarked, and shows no speed', () => {
+	test('the Rattle design page shows no speed, and links to the timings', () => {
 		const shown = text(main(page('/compared/rattle/')));
-		expect(shown).toContain('Not benchmarked. We did not build Rattle, and we have no port.');
+		expect(shown).toContain('This page compares the design only.');
+		expect(main(page('/compared/rattle/'))).toContain('href="/languages/rattle/"');
 		expect(shown).not.toMatch(/\d+(\.\d+)?x\b/);
 		expect(shown).not.toMatch(/\d\s?(ns|µs|ms|seconds|minutes|hours)\b/);
 		expect(shown).not.toMatch(/\b(fast|faster|slow|slower)\b/i);
@@ -253,7 +256,7 @@ describe('environment page', () => {
 			[...row[0].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) => text(cell[1]!)),
 		);
 		const expected = documentVersions().sort((a, b) => a[0]!.localeCompare(b[0]!, 'en-GB'));
-		expect(expected.length).toBe(7);
+		expect(expected.length).toBe(8);
 		expect(rows).toEqual(expected);
 	});
 
@@ -274,7 +277,7 @@ describe('data endpoint', () => {
 		expect(served).toEqual(data());
 		const cells = served.sessions.flatMap((session) => session.rows.flatMap((row) => row.cells));
 		const benched = cells.filter((cell) => cell.benched);
-		expect(benched.length).toBe(40);
+		expect(benched.length).toBe(56);
 		for (const cell of benched) expect(Object.keys(cell).sort()).toEqual(['benched', 'port']);
 	});
 });
@@ -332,13 +335,15 @@ describe('rss.xml', () => {
 describe('links to the repository', () => {
 	const REPO_LINK = /https:\/\/github\.com\/terraphim\/lang-bench\/(?:tree|blob)\/main\/([^"#)\s]+)/g;
 
-	test('every linked file and folder exists in this repository', () => {
+	test('every linked file and folder exists in this repository, and the link fits its kind', () => {
 		const missing: string[] = [];
 		let checked = 0;
 		for (const name of readdirSync(dist, { recursive: true, encoding: 'utf8' })) {
 			if (!/\.(html|txt|xml|json)$/.test(name)) continue;
-			for (const [, path] of read(name).matchAll(REPO_LINK)) {
-				if (!existsSync(join(REPO, path!))) missing.push(`${name}: ${path}`);
+			for (const [link, path] of read(name).matchAll(REPO_LINK)) {
+				const found = statSync(join(REPO, path!), { throwIfNoEntry: false });
+				const kind = link.includes('/lang-bench/tree/') ? 'folder' : 'file';
+				if (!found || found.isDirectory() !== (kind === 'folder')) missing.push(`${name}: ${kind} ${path}`);
 				checked += 1;
 			}
 		}
@@ -346,18 +351,181 @@ describe('links to the repository', () => {
 		expect(checked).toBeGreaterThan(6);
 	});
 
-	test('each language page links to its source, and to no other folder', () => {
+	/** Paths that a piece of HTML links to in the repository, each one once, in order. */
+	const linkedPaths = (html: string) => [
+		...new Set([...html.matchAll(REPO_LINK)].map((match) => match[1]!)),
+	];
+	const RAW = 'benchmarks/substrate/results/raw';
+	/** The raw files of a session that are in this repository. */
+	const rawFiles = (id: string) =>
+		[`${id}.json`, `${id.replace('interleave-', 'run-')}.log`]
+			.map((name) => `${RAW}/${name}`)
+			.filter((name) => existsSync(join(REPO, name)));
+
+	test('each language page links to its source, its build commands and its sessions only', () => {
 		for (const { slug, source } of Object.values(LANGUAGES)) {
 			const html = page(`/languages/${slug}/`);
-			const linked = [...html.matchAll(REPO_LINK)].map((match) => match[1]!);
 			const own = slug === 'rust-reference' ? 'reference/rust' : `ports/${slug}`;
-			expect({ slug, source, linked }).toEqual({
+			const sessions = data().sessions.filter((session) =>
+				session.ports.some((port) => port.language === slug),
+			);
+			expect({ slug, source, linked: linkedPaths(html).sort() }).toEqual({
 				slug,
 				source: `benchmarks/substrate/${own}`,
-				linked: [`benchmarks/substrate/${own}`],
+				linked: [
+					`benchmarks/substrate/${own}`,
+					'benchmarks/substrate/ENVIRONMENT.md',
+					...sessions.flatMap((session) => rawFiles(session.id)),
+				].sort(),
 			});
 			expect({ slug, says: /not published/i.test(html) }).toEqual({ slug, says: false });
 		}
+	});
+
+	test('every page with a chart or a results table links to the raw files of those sessions', () => {
+		let checked = 0;
+		for (const path of builtPaths()) {
+			const html = main(page(path));
+			const shown = new Set(
+				[...html.matchAll(/\bdata-(?:session|chart)="([^"]+)"/g)].map((match) => match[1]!),
+			);
+			const sources = [...html.matchAll(/<p[^>]*data-source="([^"]+)"[\s\S]*?<\/p>/g)];
+			expect({ path, sources: sources.map((match) => match[1]!) }).toEqual({
+				path,
+				sources: [...shown],
+			});
+			// The source line comes after the chart and the table of its session, before the next session.
+			const order = [...html.matchAll(/\bdata-(session|chart|source)="([^"]+)"/g)]
+				.map(([, kind, id]) => (kind === 'source' ? 'source ' : 'shown ') + id)
+				.filter((item, index, all) => item !== all[index - 1]);
+			expect({ path, order }).toEqual({
+				path,
+				order: [...shown].flatMap((id) => ['shown ' + id, 'source ' + id]),
+			});
+			for (const [link, id] of sources) {
+				expect(linkedPaths(link)).toEqual(rawFiles(id!));
+				expect(link).toContain('href="/reproduce/"');
+				checked += 1;
+			}
+		}
+		expect(checked).toBeGreaterThanOrEqual(12);
+	});
+
+	test('every raw session has a run log, except the Mac and the files that hold their own order and load', () => {
+		const without = data().sessions.filter((session) => rawFiles(session.id).length !== 2);
+		const selfContained = without.filter((session) => {
+			const raw = JSON.parse(readFileSync(join(REPO, RAW, `${session.id}.json`), 'utf8'));
+			if (raw.schema_version !== 1 || !(raw.config.shuffle_seed > 0)) return false;
+			const rows: { round: number; lang: string; load1: unknown; load1_after: unknown }[] = raw.rows;
+			const rounds = Array.from({ length: raw.config.rounds }, (_, round) =>
+				rows.filter((row) => row.round === round).map((row) => row.lang),
+			);
+			// Each round is one block that holds every language once, and the order changes between rounds.
+			expect(rows.map((row) => [row.round, row.lang])).toEqual(
+				rounds.flatMap((order, round) => order.map((lang) => [round, lang])),
+			);
+			const languages = [...raw.config.languages].sort();
+			expect(languages.length).toBeGreaterThanOrEqual(4);
+			for (const round of rounds) expect([...round].sort()).toEqual(languages);
+			expect(new Set(rounds.map(String)).size).toBeGreaterThan(1);
+			for (const row of rows) {
+				expect([typeof row.load1, typeof row.load1_after]).toEqual(['number', 'number']);
+			}
+			return true;
+		});
+		expect(selfContained.length).toBe(4);
+		expect(without.filter((session) => !selfContained.includes(session)).map((session) => session.id)).toEqual([
+			'interleave-macos-loaded',
+		]);
+	});
+
+	test('every post links to its code and raw data above the text, and to its commands', () => {
+		const reproduce = page('/reproduce/');
+		for (const { id, url } of POSTS) {
+			const { code, data: raw, missing } = POST_SOURCES[id];
+			expect(code.length * raw.length * missing.length).toBeGreaterThan(0);
+			const expected = [...code, ...raw].map((source) => source.path).sort();
+			const head = main(page(url)).split('<h2')[0]!;
+			expect({ id, linked: linkedPaths(head).sort() }).toEqual({ id, linked: expected });
+			expect(head).toContain(`href="/reproduce/#${id}"`);
+			const section = reproduce.match(new RegExp(`<section data-post="${id}">[\\s\\S]*?</section>`))![0];
+			expect(section).toContain(`id="${id}"`);
+			expect(linkedPaths(section).sort()).toEqual(expected);
+			for (const item of missing) expect(text(section)).toContain(item.replaceAll('`', ''));
+		}
+	});
+
+	test('each post links to the sessions that it reports', () => {
+		// Written from the text of the posts, not from POST_SOURCES.
+		const reported: Record<string, string[]> = {
+			timed: ['interleave-rattle-session1', 'interleave-rattle-session2', 'interleave-seeds-a', 'interleave-seeds-b'],
+			ports: [],
+			subrosa: [],
+			blood: ['interleave-blood-session1', 'interleave-blood-session2'],
+			rattle: ['interleave-linux-session1', 'interleave-linux-session2'],
+			six: ['interleave-linux-session1', 'interleave-linux-session2', 'interleave-macos-loaded'],
+			goose: [],
+		};
+		for (const { id } of POSTS) {
+			const linked = POST_SOURCES[id].data.filter((source) => source.path.startsWith(RAW));
+			const ids = linked.map((source) => source.path.slice(RAW.length + 1, -'.json'.length));
+			expect({ id, ids }).toEqual({ id, ids: reported[id]! });
+			for (const [index, { label }] of linked.entries()) {
+				const rounds = label.match(/(\d+) rounds/)?.[1];
+				const session = data().sessions.find((item) => item.id === ids[index])!;
+				if (rounds) expect({ label, rounds: session.rounds }).toEqual({ label, rounds: Number(rounds) });
+			}
+		}
+	});
+
+	test('every experiment folder of this repository is linked from Reproduce', () => {
+		const folders = readdirSync(join(REPO, 'benchmarks'), { withFileTypes: true })
+			.filter((entry) => entry.isDirectory())
+			.map((entry) => `benchmarks/${entry.name}/`);
+		const linked = linkedPaths(page('/reproduce/'));
+		const missing = folders.filter((folder) => !linked.some((path) => path.startsWith(folder)));
+		expect(folders.length).toBeGreaterThanOrEqual(3);
+		expect(missing).toEqual([]);
+	});
+
+	test('every link to a heading of a repository document finds that heading', () => {
+		const anchors = new Set(
+			builtPaths().flatMap((path) =>
+				[...page(path).matchAll(/lang-bench\/blob\/main\/([^"#]+\.md)#([^"]+)"/g)].map(
+					(match) => `${match[1]}#${match[2]}`,
+				),
+			),
+		);
+		expect(anchors.size).toBe(Object.keys(LANGUAGES).length);
+		for (const anchor of anchors) {
+			const [file, id] = anchor.split('#') as [string, string];
+			const ids = [...readFileSync(join(REPO, file), 'utf8').matchAll(/^#+ (.+)$/gm)].map((match) =>
+				match[1]!.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s/g, '-'),
+			);
+			expect(ids).toContain(id);
+		}
+	});
+
+	test('the seeds on Reproduce are those in the Goose README, and its command holds the real seed', () => {
+		const readme = readFileSync(join(REPO, 'benchmarks/substrate/ports/goose/README.md'), 'utf8');
+		const rows = [...readme.split('## Make the B+ tree fail')[1]!.matchAll(/^\| (default|\d+) \| (.+?) \|/gm)];
+		const table = main(page('/reproduce/')).match(/<table[\s\S]*?<\/table>/)![0];
+		const shown = [...table.matchAll(/<th scope="row"[^>]*>([\s\S]*?)<\/th>/g)].map((match) =>
+			text(match[1]!).toLowerCase(),
+		);
+		expect(shown).toEqual(rows.map((row) => row[1]!));
+		expect(rows.length).toBe(5);
+		const source = readFileSync(
+			join(REPO, 'benchmarks/substrate/ports/goose/bench/bench_btree.goose'),
+			'utf8',
+		);
+		expect(source.match(/0x9e3779b97f4a7c15/g)?.length).toBe(1);
+		expect(text(page('/reproduce/'))).toContain('s/0x9e3779b97f4a7c15/42/');
+	});
+
+	test('no page repeats the wrong count of corpus cases, except the dated post and its correction', () => {
+		const wrong = builtPaths().filter((path) => /\b340\b/.test(text(main(page(path)))));
+		expect(wrong).toEqual(['/corrections/', '/posts/goose-substrate-packages-bitexact-rust-port/']);
 	});
 
 	test('every port folder in this repository has a source link', () => {

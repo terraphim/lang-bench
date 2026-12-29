@@ -1,0 +1,27 @@
+== before the plants, exit 0
+a_std_fs passed (reused)
+b_child_cat passed (reused)
+c_static_child passed (reused)
+d_env_var passed (reused)
+e_directory_listing passed (reused)
+f_absent_file passed (reused)
+g_clock passed
+h_inline_syscall passed (reused)
+i_clock_named_temp_dir passed
+j_pid_named_temp_dir passed (reused)
+plant a: Subrosa failed, exit 1. Cargo FAILED.
+plant b: Subrosa failed, exit 1. Cargo FAILED.
+plant c: Subrosa failed, exit 1. Cargo FAILED.
+plant e: Subrosa failed, exit 1. Cargo FAILED.
+plant f: Subrosa failed, exit 1. Cargo FAILED.
+plant h: Subrosa passed (reused), exit 0. Cargo FAILED.
+plant h with --verify-reuse: exit 1
+== rustix and environment, before the plants, exit 0
+a_std_fs passed (reused)
+d_env_var passed (reused)
+k_rustix_open passed (reused)
+l_rustix_stat_absent passed (reused)
+plant k: Subrosa failed, exit 1. Cargo FAILED.
+plant l: Subrosa failed, exit 1. Cargo FAILED.
+plant d: Subrosa failed, exit 1. Cargo FAILED.
+== 8 caught, 1 missed. Logs: <work>/probe.GDlJgX

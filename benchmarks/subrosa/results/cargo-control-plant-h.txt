@@ -1,0 +1,14 @@
+test tests::d_env_var ... ok
+test tests::a_std_fs ... ok
+test tests::g_clock ... ok
+test tests::h_inline_syscall ... FAILED
+test tests::e_directory_listing ... ok
+test tests::f_absent_file ... ok
+test tests::c_static_child ... ok
+test tests::b_child_cat ... ok
+test tests::i_clock_named_temp_dir ... ok
+test tests::j_pid_named_temp_dir ... ok
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+?? .gitignore
+?? Cargo.lock
+?? Cargo.toml

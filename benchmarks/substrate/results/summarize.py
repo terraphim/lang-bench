@@ -81,6 +81,8 @@ CANONICAL_LANGUAGES = (
     "Goose-pure",
     "V",
     "Osprey",
+    "Rattle",
+    "Rattle-unproved",
     "Cleverlang",
     "Cleverlang-O2",
     "Strata",

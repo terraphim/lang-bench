@@ -17,12 +17,14 @@ const six = postLink('six');
 const bloodPost = postLink('blood');
 const goosePost = postLink('goose');
 const rattlePost = postLink('rattle');
+const rattleTimed = postLink('timed');
 
 export const LANGUAGE_ORDER = [
 	'blood',
 	'cleverlang',
 	'goose',
 	'osprey',
+	'rattle',
 	'rust-reference',
 	'strata',
 	'v',
@@ -33,7 +35,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		slug: 'blood',
 		found: [
 			'The outputs match Rust on the default seeds and on two other seed sets.',
-			'On the pinned Linux core, Blood took 0.21 to 1.11 times as long as Rust over the eight workloads.',
+			'Over four Linux sessions with the default seeds, Blood took 0.19 to 1.19 times as long as Rust.',
 			'It builds the matcher about 20 times faster than Goose and scans about twice as fast.',
 			'Blood proves nothing about a function. It checks `requires` and `ensures` while the program runs.',
 		],
@@ -55,7 +57,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 			'Keys and patterns use flat byte buffers with side tables, not one vector per key.',
 			'The port reads the four optional seed variables.',
 		],
-		articles: [bloodPost],
+		articles: [bloodPost, rattleTimed],
 	},
 	cleverlang: {
 		slug: 'cleverlang',
@@ -87,7 +89,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	goose: {
 		slug: 'goose',
 		found: [
-			'The matcher and both hashes match Rust on the default seeds. The B+ tree fails on another seed, so it is benched.',
+			'The matcher and both hashes match Rust on the default seeds. The B+ tree fails on all four other seeds that we tried, so it is benched.',
 			'With C helpers, hashing takes less time than Rust on Linux: 0.78 to 0.83 times for aHash and 0.65 to 0.67 times for FxHash.',
 			'Pure Goose hashes and scans at 1.7 to 1.9 times the Rust time on Linux.',
 			'The matcher build is slow, at more than 20 times the Rust time on Linux.',
@@ -103,7 +105,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		version: ['The compiler was Goose v2026.5, commit `3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22`.'],
 		limits: [
 			'All Goose ports use the default seeds.',
-			'The B+ tree stops with an index-out-of-bounds error on one other seed. The cause is not known.',
+			'The B+ tree stops with an index-out-of-bounds error on three other seeds. On a fourth it prints a wrong output and exits with 0. The cause is not known.',
 		],
 		articles: [goosePost, bloodPost, rattlePost],
 	},
@@ -125,10 +127,38 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		limits: [
 			'Seeds are fixed at the reference defaults.',
 			'The Aho-Corasick benchmark performs one untimed scan before the timed scans.',
-			'The `verify` mode needs fixture files that are not part of this benchmark.',
+			'We have not run the `verify` mode with the published test vectors.',
 			'A pure Osprey measurement is not claimed because the C bridge is part of the port.',
 		],
 		articles: [six],
+	},
+	rattle: {
+		slug: 'rattle',
+		found: [
+			'The outputs match Rust on the default seeds and on two other seed sets. The raw files record every run.',
+			'With proofs, Rattle took 0.37 to 1.36 times as long as Rust. It took less time on seven of the eight workloads.',
+			'With and without proofs, the ratios differ by at most 0.03. The instruction listings of the port match, once the addresses of data are masked.',
+			'The proofs cost build time. The port builds in about 0.8 seconds without them, and in 8 to 13 seconds with them.',
+		],
+		source: 'benchmarks/substrate/ports/rattle',
+		name: 'Rattle',
+		ported: [
+			'The port is 1,504 lines in five files. It uses only the Rattle standard library.',
+			'It has no foreign code, no `unsafe` block, no contract and no axiom.',
+			'It follows the algorithms of our Blood port, with a B+ tree of fanout 64 as the ordered map.',
+			'A coding agent wrote it in 11.7 minutes. We then checked it with vectors and seeds that the agent had not seen.',
+		],
+		version: [
+			'The compiler was Rattle at commit `3237c149`, built from source.',
+			'That build took 1 hour and 56 minutes on 20 threads.',
+		],
+		limits: [
+			'The proofs cover memory safety only. They do not prove that a result is right.',
+			'Rattle runs on x86-64 Linux only.',
+			'The port reuses one match buffer across the ten timed scans. Rust allocates a fresh vector for each scan.',
+			'The port reads the four optional seed variables.',
+		],
+		articles: [rattleTimed, rattlePost],
 	},
 	'rust-reference': {
 		slug: 'rust-reference',
@@ -158,7 +188,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 			'The Mac session ran on Apple Silicon under heavy load. Its figures must not be compared with Linux.',
 			'Compiler, LLVM or libc changes can move the numbers.',
 		],
-		articles: [six, bloodPost, goosePost],
+		articles: [six, bloodPost, rattleTimed, goosePost],
 	},
 	strata: {
 		slug: 'strata',

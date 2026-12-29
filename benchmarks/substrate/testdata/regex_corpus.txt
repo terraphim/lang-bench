@@ -1,0 +1,149 @@
+zzz
+aaa
+zzabcabczzabc
+abc
+zzabcazzaabc
+|b
+b|
+samwise
+A
+AaAaA
+a
+ab
+nobar bar foo bar
+faoa x
+bar x
+foobar
+foo
+X
+XY
+bar
+ffoo bbar N x
+fo
+x
+y x
+$$abc$$
+a b c
+zzz foo zzz
+n foo xfoox that
+foox
+xXy
+XYZ
+abara
+xfoo_
+foo bar vNX
+xfoo
+xfooo
+foo 123 bar 456 quux 789
+foo 123 bar a456 quux 789
+foo 123 bar 456a quux 789
+z%
+zzzabccc
+aba
+(?i)abc
+ABC
+(?i)a(?-i)bc
+Abc
+(?is)a.
+(?is)a.(?-is)a.
+(?is)a.(?-is:a.)?
+(?U)a+
+aa
+(?U)a+?
+(?U)(?-U)a+
+A_
+a_
+_
+abx
+az
+azb
+int
+Should this (work?)
+ba
+yyyyya
+ayyyyy
+CDAX
+CIMG2341
+abcbX
+aaz
+a0.0c
+test
+foo Foo bar Bar
+I have 12, he has 2!
+az,,b
+153.230000
+xyzfoobarZ
+ zabb
+a 
+foo boo a
+r-f
+h
+oB
+dodo
+0
+ababcd
+B
+path1/foo
+a-b
+|z
+z|
+|
+||
+||b
+b||
+||z
+(?:)|b
+b|(?:)
+(?:|)
+(?:|)|z
+a(?:)|b
+abcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyZZ
+b
+abcd
+foo bar
+01234 foo
+foo 01234
+zzza
+hello a bye
+hello a bye e
+bar foo
+notrooted
+Bruce Springsteen
+&ruce $pringsteen
+&ruce $pringsteen Foo Bar
+wat
+num: 255
+num: 256
+0.1
+0.1.2
+a1.2
+1.a
+mine is jam.slam@gmail.com 
+mine is jam.slam@gmail 
+1900-01-01
+1900-00-01
+1900-13-01
+acx
+a,x
+a x
+,,x
+ a
+, a
+ ,a
+A1
+a=b
+ a 
+z
+zabc
+xxxxxab
+abcdabcd
+abcdxabcd
+^a
+aaba
+abczzz
+abcz
+abczabc
+abczzabc
+[a-z]+
+[^a]
+abcabcabc

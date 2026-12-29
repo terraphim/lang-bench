@@ -975,3 +975,52 @@ main {
 .lb-findings p {
 	margin: 0.3rem 0 0;
 }
+
+/* Links to the code and the raw data. */
+.lb-source {
+	margin-top: 0.75rem;
+}
+
+.lb-post-sources {
+	margin-top: 1.5rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--lb-line);
+	font-size: 0.9375rem;
+}
+
+.lb-post-sources a {
+	color: var(--lb-title);
+	text-decoration-color: var(--sl-color-gray-4);
+	text-underline-offset: 4px;
+}
+
+.lb-post-sources .lb-facts {
+	margin: 0;
+}
+
+.sl-markdown-content .lb-sources dd {
+	padding: 0;
+}
+
+.lb-sources ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lb-sources li {
+	margin: 0;
+	padding-block: 0.125rem;
+}
+
+@media (min-width: 40rem) {
+	.lb-sources {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		column-gap: 2rem;
+	}
+
+	.sl-markdown-content .lb-sources > div {
+		margin-top: 0;
+	}
+}

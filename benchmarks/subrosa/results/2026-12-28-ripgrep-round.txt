@@ -1,0 +1,12 @@
+r2-mbx mbx cold 13.773 43.467 10.444 x0  load=5.52 
+r2-mbx mbx repeat 2.999 6.161 1.962 x0  load=5.63 
+r2-mbx mbx second 3.557 7.359 2.939 x0  load=5.42 
+r2-mbx mbx edit 3.917 8.801 3.941 x0  load=5.42 
+r2-sr sr cold 16.186 44.135 15.116 x0  load=6.18 test passed 16.17s 102 units compiled · 1 unit reused · 1388 tests passed, 3 ignored
+r2-sr sr repeat 0.157 0.114 0.086 x0  load=6.94 test passed 152ms 103 units reused · 1388 tests passed (1384 reused from this machine), 3 ignored
+r2-sr sr second 6.178 8.039 7.205 x0  load=6.63 test passed 6.17s 1 unit compiled · 102 units reused · 1388 tests passed, 3 ignored
+r2-sr sr edit 4.092 8.238 5.644 x0  load=6.34 test passed 4.08s 18 units compiled · 85 units reused · 1388 tests passed (811 reused from this machine), 3 ignored
+r2-cargo cargo cold 13.471 43.440 9.362 x0  load=6.23 
+r2-cargo cargo repeat 3.028 6.320 1.975 x0  load=6.19 
+r2-cargo cargo second 13.095 42.208 9.064 x0  load=5.94 
+r2-cargo cargo edit 3.797 8.851 3.818 x0  load=5.95 

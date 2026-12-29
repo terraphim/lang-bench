@@ -1,0 +1,2 @@
+// Native hashers for this package's tests.
+c_sources = ["ahashmap_c.c"];

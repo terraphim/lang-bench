@@ -4,18 +4,22 @@ Same bits, or no score.
 
 We port real Rust library code to other languages. A port gets a timing only when its output matches the Rust reference, bit for bit. This repository holds the site [lang-bench.dev](https://lang-bench.dev), the benchmark code and the raw measurements behind it.
 
-The first suite is the **substrate benchmark**: Aho-Corasick, aHash, FxHash and an ordered map.
+The first suite measures four **building blocks of a search tool**: Aho-Corasick, aHash, FxHash and an ordered map. Its folder is called `substrate`, which was our working name for them.
 
 ## What is here
 
 | Path | Content |
 |---|---|
 | `benchmarks/substrate/reference/rust/` | The Rust reference that defines the expected output |
-| `benchmarks/substrate/ports/` | Source of the Blood, Cleverlang, Goose, Osprey, Strata and V ports, each with a build note |
+| `benchmarks/substrate/ports/` | Source of the Blood, Cleverlang, Goose, Osprey, Rattle, Strata and V ports, each with a build note |
 | `benchmarks/substrate/harness/` | The timing harness, its schema and its tests. Python standard library only |
-| `benchmarks/substrate/results/` | Five recorded sessions, their run logs and the script that makes the tables |
+| `benchmarks/substrate/results/` | Nine recorded sessions, their run logs and the script that makes the tables |
 | `benchmarks/substrate/METHOD.md` | Workloads, output checks, ratio definition and port differences |
 | `benchmarks/substrate/ENVIRONMENT.md` | Tool versions and build commands |
+| `benchmarks/substrate/testdata/`, `benchmarks/substrate/corpus/` | Test vectors from the real Rust crates, and the program that writes them |
+| `benchmarks/search-ports/` | Shared rows, new inputs, timings and results for the ports of the search libraries |
+| `benchmarks/subrosa/` | Scripts and raw results of the Subrosa, mbx and Cargo post |
+| `benchmarks/antt-probe/` | The probes of the Rattle proof checker, and their logs |
 | `site/` | The Astro site. It builds its tables from the raw files |
 | `redirect/` | The redirect from language-benchmarks.dev to the same path on lang-bench.dev |
 | `LICENSE`, `LICENSE-CC-BY-4.0.txt`, `NOTICE` | The licences, and what each one covers |
@@ -23,14 +27,19 @@ The first suite is the **substrate benchmark**: Aho-Corasick, aHash, FxHash and 
 
 ## What is not here
 
-- **Rattle.** We compared its design only. We did not build it, and we have no port.
-- **Compilers, binaries and test fixtures.** Install the compilers from their own projects.
+- **The source of the search ports.** `benchmarks/search-ports/` has the rows and the results. It can run the original crates, not the ports.
+- **Compilers and binaries.** Install the compilers from their own projects.
+- **The private workspace** behind three figures of the Subrosa post: 156 tests, 66 reused and 112 reused.
 
 ## How to read a ratio
 
 The ratio is the median time of the port divided by the median time of the Rust reference, in the same session. Below 1.00 the port ran faster than our Rust reference code. That does not mean that the language beat Rust. The reference calls its crates the way an application does, and each port is one tuned program.
 
 The results tables, the charts and the data file give no timing for a **benched** port, because its output was wrong or it crashed on a seed that we tested. The Goose B+ tree is benched. Its default-seed timings stay in the raw files and in `RESULTS.md`, because those are the record of what we ran. The posts in `site/src/content/docs/posts/` are dated records too, so they keep the timings that we published, below a correction notice.
+
+## Reproduce a post
+
+[lang-bench.dev/reproduce](https://lang-bench.dev/reproduce/) lists the code, the raw files and the commands for each post, and what you cannot reproduce.
 
 ## Run it
 

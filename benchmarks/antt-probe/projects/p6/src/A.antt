@@ -1,0 +1,4 @@
+from std.Nat use zero, ℕ
+
+unfoldable pub k : ℕ
+k = zero

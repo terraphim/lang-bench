@@ -1,7 +1,8 @@
 ---
-/** The page title. A post also gets its subtitle, date, author and corrections. */
+/** The page title. A post also gets its subtitle, date, author, corrections, code and data. */
 import { correctionsForPost } from '../data/corrections';
 import { displayDate, postByPath } from '../data/posts';
+import PostSources from './PostSources.astro';
 
 const { entry } = Astro.locals.starlightRoute;
 const post = postByPath(Astro.url.pathname);
@@ -31,6 +32,12 @@ const corrections = post ? correctionsForPost(post.id) : [];
 					</ul>
 				</aside>
 			)}
+			<aside class="lb-post-sources" aria-label="Code and raw data of this post">
+				<PostSources id={post.id} />
+				<p>
+					<a href={`/reproduce/#${post.id}`}>How to reproduce this post</a>
+				</p>
+			</aside>
 		</div>
 	)
 }

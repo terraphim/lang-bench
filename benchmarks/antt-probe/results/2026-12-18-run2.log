@@ -1,0 +1,228 @@
+Fri Dec 18 21:15:51 UTC 2026
+
+### p4 listed axiom (fixed name), src
+$ <probe>/target/release/antt check p4/src
+p4/src/Lib.antt:1:18: warning: 7 names that this file's `use` lines bring in are used by nothing in it: `suc`, `zero`, `ℕ` and 4 more: take them off those lines (`antt check p4/src/Lib.antt` says where)
+p4/src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes, 1 axiom
+p4/antt-project.json: library `p4`: 1 module(s), 1 declaration(s) admitted, 0 not, with 7 module(s) of its dependencies (7 elaborated)
+p4/antt-project.json: 1 library checked together: 1 module(s), 1 declaration(s) admitted, 0 not, in 0.23 s
+p4/antt-project.json: what was checked declares or rests on 1 axiom, which nothing proves:
+p4/antt-project.json: axiom: p4.bad
+EXIT: 0
+
+### p4 project dir (fills cache)
+$ <probe>/target/release/antt check p4
+p4/antt-project.json: library `std`: 85 module(s), 2178 declaration(s) admitted, 0 not
+p4/src/Lib.antt:1:18: warning: 7 names that this file's `use` lines bring in are used by nothing in it: `suc`, `zero`, `ℕ` and 4 more: take them off those lines (`antt check p4/src/Lib.antt` says where)
+p4/src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes, 1 axiom
+p4/antt-project.json: library `p4`: 1 module(s), 1 declaration(s) admitted, 0 not, with 7 module(s) of its dependencies (7 elaborated)
+p4/antt-project.json: 2 libraries checked together: 86 module(s), 2179 declaration(s) admitted, 0 not, in 0.80 s
+p4/antt-project.json: what was checked declares or rests on 1 axiom, which nothing proves:
+p4/antt-project.json: axiom: p4.bad
+EXIT: 0
+
+### p4 antt-core proved kernel, NO --allow-axioms
+$ <probe>/target/release/antt-core --show p4.oops <probe>/caches/tmp.fA1Fv18AEN
+"<probe>/caches/tmp.fA1Fv18AEN": 86 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "<probe>/caches/tmp.fA1Fv18AEN/records"
+checked: 6347 items
+
+-- what has no proof, with all that it mentions
+-- built in
+data "Prim.⊥" : Type 0 where
+
+axiom "p4.bad" : "Prim.⊥"
+
+
+native extensions enabled: none; items that took an answer from native code: 0
+
+-- built in
+data "Prim.⊥" : Type 0 where
+
+"p4.oops" : "Prim.⊥"
+-- it rests on 4 other items; items that took an answer from native code: 0; axioms: "p4.bad"
+antt-core: these have no proof, and --allow-axioms (names with no quotes, a comma between two) does not name them: "p4.bad"
+EXIT: 1
+
+### p4 antt-core proved kernel, --allow-axioms p4.bad
+$ <probe>/target/release/antt-core --allow-axioms p4.bad --show p4.oops <probe>/caches/tmp.fA1Fv18AEN
+"<probe>/caches/tmp.fA1Fv18AEN": 86 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "<probe>/caches/tmp.fA1Fv18AEN/records"
+checked: 6347 items
+
+-- what has no proof, with all that it mentions
+-- built in
+data "Prim.⊥" : Type 0 where
+
+axiom "p4.bad" : "Prim.⊥"
+
+
+native extensions enabled: none; items that took an answer from native code: 0
+
+-- built in
+data "Prim.⊥" : Type 0 where
+
+"p4.oops" : "Prim.⊥"
+-- it rests on 4 other items; items that took an answer from native code: 0; axioms: "p4.bad"
+passed
+EXIT: 0
+
+### p0 project dir (fills cache)
+$ <probe>/target/release/antt check p0
+p0/antt-project.json: library `std`: 85 module(s), 2178 declaration(s) admitted, 0 not
+p0/src/Lib.antt:1:18: warning: 3 names that this file's `use` lines bring in are used by nothing in it: `suc`, `zero`, `refl`: take them off those lines (`antt check p0/src/Lib.antt` says where)
+p0/antt-project.json: library `p0`: 1 module(s), 1 declaration(s) admitted, 0 not, with 7 module(s) of its dependencies (7 elaborated)
+p0/antt-project.json: 2 libraries checked together: 86 module(s), 2179 declaration(s) admitted, 0 not, in 0.85 s
+EXIT: 0
+
+### p0 antt-core proved kernel
+$ <probe>/target/release/antt-core --show p0.thm <probe>/caches/tmp.HlGu4q3siv
+"<probe>/caches/tmp.HlGu4q3siv": 86 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "<probe>/caches/tmp.HlGu4q3siv/records"
+checked: 6346 items
+native extensions enabled: none; items that took an answer from native code: 0
+
+data "std.Nat.ℕ" : Type 0 where
+  "std.Nat.zero" : "std.Nat.ℕ"
+  "std.Nat.suc" : "std.Nat.ℕ" → "std.Nat.ℕ"
+
+"std.Nat.◌+◌" : "std.Nat.ℕ" → "std.Nat.ℕ" → "std.Nat.ℕ"
+"std.Nat.◌+◌" = λ n. let "◌+◌.@elim" : "std.Nat.ℕ" → "std.Nat.ℕ" = elim "std.Nat.ℕ" {0} (λ x. "std.Nat.ℕ") n (λ m hm. "std.Nat.suc" hm) in λ x. "◌+◌.@elim" x
+
+"std.Path.◌≡◌" {ℓ} : (A : Type ℓ) → A → A → Type ℓ
+"std.Path.◌≡◌" = λ A a b. Path A a b
+
+"p0.thm" : (n : "std.Nat.ℕ") → (m : "std.Nat.ℕ") → "std.Path.◌≡◌" {0} "std.Nat.ℕ" ("std.Nat.◌+◌" n m) ("std.Nat.◌+◌" m n)
+-- it rests on 12 other items; items that took an answer from native code: 0; axioms: none
+passed
+EXIT: 0
+
+### p0 antt-core both kernels
+$ <probe>/target/release/antt-core --kernel both --show p0.thm <probe>/caches/tmp.HlGu4q3siv
+kernel: new
+"<probe>/caches/tmp.HlGu4q3siv": 86 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "<probe>/caches/tmp.HlGu4q3siv/records"
+kernel: proved
+"<probe>/caches/tmp.HlGu4q3siv": 86 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "<probe>/caches/tmp.HlGu4q3siv/records"
+checked: 6346 items
+native extensions enabled: none; items that took an answer from native code: 0
+
+data "std.Nat.ℕ" : Type 0 where
+  "std.Nat.zero" : "std.Nat.ℕ"
+  "std.Nat.suc" : "std.Nat.ℕ" → "std.Nat.ℕ"
+
+"std.Nat.◌+◌" : "std.Nat.ℕ" → "std.Nat.ℕ" → "std.Nat.ℕ"
+"std.Nat.◌+◌" = λ n. let "◌+◌.@elim" : "std.Nat.ℕ" → "std.Nat.ℕ" = elim "std.Nat.ℕ" {0} (λ x. "std.Nat.ℕ") n (λ m hm. "std.Nat.suc" hm) in λ x. "◌+◌.@elim" x
+
+"std.Path.◌≡◌" {ℓ} : (A : Type ℓ) → A → A → Type ℓ
+"std.Path.◌≡◌" = λ A a b. Path A a b
+
+"p0.thm" : (n : "std.Nat.ℕ") → (m : "std.Nat.ℕ") → "std.Path.◌≡◌" {0} "std.Nat.ℕ" ("std.Nat.◌+◌" n m) ("std.Nat.◌+◌" m n)
+-- it rests on 12 other items; items that took an answer from native code: 0; axioms: none
+passed
+EXIT: 0
+
+### p0 report --no-cache, trust
+$ bash -c <probe>/target/release/antt report --no-cache p0/src | rg -A4 "\"trust\"|\"verdict\""
+      "verdict": "accepted"
+    },
+    {
+      "came": "elaborated",
+      "checked_file": {
+--
+      "verdict": "accepted"
+    }
+  ],
+  "only": "p0",
+  "project": "<probe>/probes/p0/antt-project.json",
+--
+  "trust": {
+    "assumed": [],
+    "clean": true,
+    "native_extensions": [],
+    "on_trust_by_module": []
+--
+  "verdict": "accepted"
+}
+EXIT: 0
+
+### p1 project dir --allow-holes (fills cache)
+$ <probe>/target/release/antt check --allow-holes p1
+p1/antt-project.json: library `std`: 85 module(s), 2178 declaration(s) admitted, 0 not
+p1/src/Lib.antt: 0 declaration(s) admitted, 0 rejected, 1 with holes (1 hole; admitted by their signatures: --allow-holes)
+p1/antt-project.json: library `p1`: 1 module(s) (1 with holes), 0 declaration(s) admitted, 1 with holes admitted by their signatures (--allow-holes), 0 not, with 7 module(s) of its dependencies (7 elaborated); to see the goals: `--goals`, or `antt check --allow-holes` on a module's file
+p1/antt-project.json: 2 libraries checked together: 86 module(s), 2178 declaration(s) admitted, 0 not, in 0.83 s
+EXIT: 0
+
+### p1 antt-core on a cache holding a holed declaration
+$ <probe>/target/release/antt-core --show p1.thm <probe>/caches/tmp.NpF80IJvJr
+
+axiom "p1.thm" : (n : "std.Nat.ℕ") → (m : "std.Nat.ℕ") → "std.Path.◌≡◌" {0} "std.Nat.ℕ" ("std.Nat.◌+◌" n m) ("std.Nat.◌+◌" m n)
+
+
+native extensions enabled: none; items that took an answer from native code: 0
+
+data "std.Nat.ℕ" : Type 0 where
+  "std.Nat.zero" : "std.Nat.ℕ"
+  "std.Nat.suc" : "std.Nat.ℕ" → "std.Nat.ℕ"
+
+"std.Nat.◌+◌" : "std.Nat.ℕ" → "std.Nat.ℕ" → "std.Nat.ℕ"
+"std.Nat.◌+◌" = λ n. let "◌+◌.@elim" : "std.Nat.ℕ" → "std.Nat.ℕ" = elim "std.Nat.ℕ" {0} (λ x. "std.Nat.ℕ") n (λ m hm. "std.Nat.suc" hm) in λ x. "◌+◌.@elim" x
+
+"std.Path.◌≡◌" {ℓ} : (A : Type ℓ) → A → A → Type ℓ
+"std.Path.◌≡◌" = λ A a b. Path A a b
+
+"p1.thm" : (n : "std.Nat.ℕ") → (m : "std.Nat.ℕ") → "std.Path.◌≡◌" {0} "std.Nat.ℕ" ("std.Nat.◌+◌" n m) ("std.Nat.◌+◌" m n)
+-- it rests on 3 other items; items that took an answer from native code: 0; axioms: "p1.thm"
+missing: "<probe>/caches/tmp.NpF80IJvJr/p1.oantt" says that its module has holes, or declarations that were not admitted
+antt-core: these have no proof, and --allow-axioms (names with no quotes, a comma between two) does not name them: "p1.thm"; the inputs are not whole: see the lines that begin with `missing`
+EXIT: 1
+
+### p1 report --allow-holes --no-cache verdict
+$ bash -c <probe>/target/release/antt report --allow-holes --no-cache p1/src | rg "\"verdict\"|holes"
+        "with_holes": 0
+      "holes": {
+      "verdict": "accepted"
+        "with_holes": 0
+      "holes": {
+      "verdict": "accepted"
+        "with_holes": 0
+      "holes": {
+      "verdict": "accepted"
+        "with_holes": 0
+      "holes": {
+      "verdict": "accepted"
+        "with_holes": 0
+      "holes": {
+      "verdict": "accepted"
+        "with_holes": 1
+          "status": "has-holes"
+      "holes": {
+      "verdict": "accepted:with-holes"
+  "verdict": "accepted:with-holes"
+EXIT: 0
+
+### p6 warm-cache run 1 (k = zero)
+$ <probe>/target/release/antt check p6/src
+p6/src/B.antt:1:24: warning: `ℕ` is brought in here and nothing in this file uses it: take it off the `use` line
+p6/antt-project.json: library `p6`: 3 module(s), 2 declaration(s) admitted, 0 not, with 7 module(s) of its dependencies (7 elaborated)
+p6/antt-project.json: 1 library checked together: 3 module(s), 2 declaration(s) admitted, 0 not, in 0.24 s
+EXIT: 0
+
+### p6 warm-cache run 2 after edit (k = suc zero), same cache
+$ <probe>/target/release/antt check p6/src
+p6/src/B.antt:7:13: TypeMismatch: in `k_is_zero`: expected type `k ≡ 0`, but this has type `k ≡ k`
+  computed as far as they go, the two types are `Path ℕ 1 0` (expected) and `Path ℕ 1 1` (found)
+p6/src/B.antt:1:24: warning: `ℕ` is brought in here and nothing in this file uses it: take it off the `use` line
+p6/src/B.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes
+p6/src/Lib.antt: 0 declaration(s) admitted (unchanged since it was last checked, and nothing that it uses has changed; its cached file was not opened, so its 0 kernel item(s) were not checked again)
+p6/antt-project.json: library `p6`: 3 module(s) (1 with errors; 1 unchanged, loaded from the cache (elaboration taken from it)), 1 declaration(s) admitted, 1 not, with 7 module(s) of its dependencies (7 loaded from the cache (elaboration taken from it)); 1081 kernel item(s) of the loaded modules admitted on trust, not checked again (--no-cache checks everything); 3 of the unchanged module(s) not opened: this run's kernel saw none of their 75 item(s) (--no-cache checks everything)
+p6/antt-project.json: 1 library checked together: 3 module(s), 1 with errors, 1 declaration(s) admitted, 1 not, in 0.03 s
+EXIT: 1
+
+### p6 run 3 same edit, --no-cache
+$ <probe>/target/release/antt check --no-cache p6/src
+p6/src/B.antt:7:13: TypeMismatch: in `k_is_zero`: expected type `k ≡ 0`, but this has type `k ≡ k`
+  computed as far as they go, the two types are `Path ℕ 1 0` (expected) and `Path ℕ 1 1` (found)
+p6/src/B.antt:1:24: warning: `ℕ` is brought in here and nothing in this file uses it: take it off the `use` line
+p6/src/B.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes
+p6/antt-project.json: library `p6`: 3 module(s) (1 with errors), 1 declaration(s) admitted, 1 not, with 7 module(s) of its dependencies (7 elaborated)
+p6/antt-project.json: 1 library checked together: 3 module(s), 1 with errors, 1 declaration(s) admitted, 1 not, in 0.18 s
+EXIT: 1
+Fri Dec 18 21:15:55 UTC 2026
