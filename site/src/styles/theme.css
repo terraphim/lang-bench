@@ -283,6 +283,11 @@ body {
 	border-radius: 8px;
 }
 
+/* The block around the code has the border already. */
+.sl-markdown-content .expressive-code pre {
+	border: 0;
+}
+
 main {
 	padding-bottom: 4.5rem;
 }
@@ -382,7 +387,6 @@ main {
 
 .lb-rows time {
 	color: var(--lb-dim);
-	font-variant-numeric: tabular-nums;
 	flex: none;
 }
 
@@ -594,7 +598,6 @@ main {
 
 .lb-entry-head time {
 	color: var(--lb-dim);
-	font-variant-numeric: tabular-nums;
 	flex: none;
 }
 
@@ -614,10 +617,13 @@ main {
 .lb-text-table {
 	display: table;
 	width: 100%;
-	min-width: 38rem;
 	border-collapse: collapse;
 	font-size: 0.9375rem;
 	line-height: 1.5;
+}
+
+.lb-stacks {
+	min-width: 38rem;
 }
 
 .lb-text-table caption {
@@ -661,17 +667,17 @@ main {
 	}
 
 	/* Text does not fit in columns here, so each row becomes a short list. */
-	.lb-text-table,
-	.lb-text-table caption,
-	.lb-text-table tbody,
-	.lb-text-table tr,
-	.lb-text-table th,
-	.lb-text-table td {
+	.lb-stacks,
+	.lb-stacks caption,
+	.lb-stacks tbody,
+	.lb-stacks tr,
+	.lb-stacks th,
+	.lb-stacks td {
 		display: block;
 		min-width: 0;
 	}
 
-	.lb-text-table thead {
+	.lb-stacks thead {
 		position: absolute;
 		width: 1px;
 		height: 1px;
@@ -679,22 +685,22 @@ main {
 		clip-path: inset(50%);
 	}
 
-	.lb-text-table tr {
+	.lb-stacks tr {
 		padding-block: 0.875rem;
 		border-bottom: 1px solid var(--lb-line);
 	}
 
-	.lb-text-table tbody th,
-	.lb-text-table tbody td {
+	.lb-stacks tbody th,
+	.lb-stacks tbody td {
 		padding: 0;
 		border: 0;
 	}
 
-	.lb-text-table tbody td {
+	.lb-stacks tbody td {
 		margin-top: 0.375rem;
 	}
 
-	.lb-text-table tbody td::before {
+	.lb-stacks tbody td[data-label]::before {
 		content: attr(data-label);
 		display: block;
 		font-size: 0.8125rem;
@@ -762,6 +768,58 @@ main {
 		min-width: 2.75rem;
 		min-height: 2.75rem;
 	}
+
+	/* A larger target around the small icon, without a change to the line. */
+	.sl-markdown-content .sl-anchor-link {
+		position: relative;
+	}
+
+	.sl-markdown-content .sl-anchor-link::after {
+		content: '';
+		position: absolute;
+		inset: 50% auto auto 50%;
+		width: 2.75rem;
+		height: 2.75rem;
+		translate: -50% -50%;
+	}
+}
+
+/* Touch screens show the copy button all the time, so it gets a row below the code. */
+@media (hover: none) {
+	.expressive-code .frame .copy {
+		position: static;
+		justify-content: flex-end;
+		padding: 0;
+		background: var(--code-background);
+	}
+
+	.expressive-code .frame .copy button {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+
+	.expressive-code .frame .copy button::before {
+		border: 0;
+	}
+
+	.expressive-code .frame .copy button::after {
+		margin: 0.75rem;
+	}
+}
+
+/* The page keeps the place of its scrollbar. The search overlay does not cover that strip, and
+   browsers paint it with the background colour only. So it gets the colour that the page has under
+   the overlay. */
+:root:has([data-search-modal-open]) {
+	background-color: #0f1218;
+}
+
+:root[data-theme='light']:has([data-search-modal-open]) {
+	background-color: #8d9098;
+}
+
+.mobile-preferences {
+	align-items: center;
 }
 
 /* Charts. One colour for every mark, apart from the three verdict colours. */
@@ -937,13 +995,32 @@ main {
 	text-underline-offset: 4px;
 }
 
-.sl-markdown-content > table {
+/* The region around the table scrolls, so the table itself does not. */
+.sl-markdown-content .lb-post-table > table {
+	display: table;
+	overflow: visible;
 	font-size: 0.9375rem;
 	font-variant-numeric: tabular-nums;
 }
 
-.sl-markdown-content > table td:empty {
+.lb-post-table td:empty {
 	padding: 0;
+}
+
+/* Phones: a column of text keeps a readable width, and the row name stays in view. */
+@media (max-width: 760px) {
+	.lb-post-table .lb-long {
+		min-width: 11rem;
+	}
+
+	.lb-post-table :is(th, td):first-child {
+		position: sticky;
+		inset-inline-start: 0;
+		min-width: 5.5rem;
+		max-width: 9rem;
+		overflow-wrap: anywhere;
+		background: var(--lb-bg);
+	}
 }
 
 /* A wide figure scrolls on a phone, because its text is too small when it shrinks. */
@@ -1011,6 +1088,15 @@ main {
 .lb-sources li {
 	margin: 0;
 	padding-block: 0.125rem;
+}
+
+/* Phones: the links run on, so that the text of a post starts sooner. */
+@media (max-width: 39.99rem) {
+	.lb-post-sources .lb-sources ul {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 1.125rem;
+	}
 }
 
 @media (min-width: 40rem) {
