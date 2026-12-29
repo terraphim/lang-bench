@@ -31,8 +31,8 @@ export default defineConfig({
 				SiteTitle: './src/components/SiteTitle.astro',
 			},
 			customCss: [
-				'@fontsource-variable/onest',
-				'@fontsource-variable/jetbrains-mono',
+				'@fontsource-variable/inter',
+				'@fontsource-variable/geist-mono',
 				'./src/styles/theme.css',
 			],
 			expressiveCode: {

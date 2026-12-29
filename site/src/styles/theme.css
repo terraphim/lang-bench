@@ -1,8 +1,8 @@
 /* A quiet index: one text size, one weight, grey levels and space.
    Colour appears only in data, in code and in the three verdicts. */
 :root {
-	--lb-font-body: 'Onest Variable', 'Onest', system-ui, sans-serif;
-	--lb-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+	--lb-font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+	--lb-font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
 	--lb-text: 0.875rem;
 	--lb-line-height: 1.4375rem;
 	--lb-small: 0.8125rem;
