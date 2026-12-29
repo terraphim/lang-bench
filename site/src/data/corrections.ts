@@ -18,6 +18,17 @@ export interface Correction {
 /** Every correction, newest first. */
 export const CORRECTIONS: readonly Correction[] = [
 	{
+		id: 'subrosa-open-workspace',
+		date: '2026-12-29',
+		post: 'subrosa',
+		notice: 'The first version gave figures from a private workspace. Figures from an open one replace them.',
+		said: 'We use this pattern in a private Rust workspace with 156 tests. Subrosa could reuse only 66 of them. In a scratch copy we replaced the clock with a process ID and a counter, and that number rose to 112.',
+		actual:
+			'We have no reason to think that these figures are wrong. But no reader could check them, and most of our Rust code is open. We measured terraphim-core instead: 692 test cases, 588 reused, and 647 reused in a copy where one crate has a fixed time.',
+		changed:
+			'The post now has the figures of terraphim-core. We removed two sentences about the private workspace. The scripts and the runs are in the repository. The timings do not change.',
+	},
+	{
 		id: 'rattle-compiler-built',
 		date: '2026-12-28',
 		post: 'blood',

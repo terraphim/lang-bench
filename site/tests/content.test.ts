@@ -322,7 +322,7 @@ describe('posts', () => {
 
 	test('a notice above the text names every correction that affects the post', () => {
 		const affected = POSTS.filter((post) => correctionsForPost(post.id).length > 0);
-		expect(affected.map((post) => post.id as string)).toEqual(['blood', 'rattle', 'six', 'goose']);
+		expect(affected.map((post) => post.id as string)).toEqual(['subrosa', 'blood', 'rattle', 'six', 'goose']);
 		for (const post of POSTS) {
 			const introduction = main(page(post.url)).split('<h2')[0]!;
 			const linked = [...introduction.matchAll(/href="\/corrections\/#([^"]+)"/g)].map((match) => match[1]!);
@@ -599,6 +599,31 @@ describe('links to the repository', () => {
 				if (rounds) expect({ label, rounds: session.rounds }).toEqual({ label, rounds: Number(rounds) });
 			}
 		}
+	});
+
+	test('the counts of terraphim-core in the Subrosa post are those of the raw files', () => {
+		const runs = (file: string) =>
+			[
+				...readFileSync(join(REPO, 'benchmarks/subrosa/results', file), 'utf8').matchAll(
+					/^run \d: exit \d, (\d+) cases, (\d+) reused, (\d+) failed$/gm,
+				),
+			].map((match) => match.slice(1).map(Number));
+		const plain = runs('2026-12-29-terraphim-core.txt');
+		const fixed = runs('2026-12-29-terraphim-core-fixed-clock.txt');
+		expect(plain).toEqual([
+			[692, 0, 0],
+			[692, 588, 0],
+			[692, 588, 0],
+		]);
+		expect(fixed).toEqual([
+			[692, 0, 1],
+			[692, 647, 1],
+			[692, 647, 1],
+		]);
+		const post = text(main(page(POSTS.find(({ id }) => id === 'subrosa')!.url)));
+		expect(post).toContain('has 692 test cases');
+		expect(post).toContain('Subrosa reused 588 of them');
+		expect(post).toContain('The number rose to 647.');
 	});
 
 	test('every experiment folder of this repository is linked from Reproduce', () => {

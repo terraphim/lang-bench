@@ -164,7 +164,7 @@ let nanos = SystemTime::now()
 let dir = std::env::temp_dir().join(format!("test-{nanos}"));
 ```
 
-We use this pattern in a private Rust workspace with 156 tests. Subrosa could reuse only 66 of them. In a scratch copy we replaced the clock with a process ID and a counter, and that number rose to 112.
+A folder name is not the only way to depend on the clock. Our open Rust workspace [terraphim-core](https://github.com/terraphim/terraphim-core/tree/53f23cd290d4dc544e2b6aaea4b593e2f2b4dea3) has 692 test cases. On a repeat run with no change, Subrosa reused 588 of them. Then we took a scratch copy and gave one crate a fixed time instead of the clock. The number rose to 647. That is not a fix for the crate: one of its tests checks that the time moves on, and it fails in the copy.
 
 The simple fix is the `tempfile` crate. It also removes the directory for you, even when the test panics:
 
@@ -177,7 +177,7 @@ std::fs::write(dir.path().join("input.txt"), "hello").unwrap();
 
 - **You use many worktrees or many agents:** start with mbx. It keeps Cargo, and it gave the best result for a new worktree.
 - **You run the same slow tests again and again in one checkout:** try Subrosa. This is the case that nothing else here improves.
-- **Your tests finish in a second or two:** neither tool can save you much test time. In our private workspace the whole suite runs in about one second, so skipping tests gained nothing.
+- **Your tests finish in a second or two:** neither tool can save you much test time.
 - **You need evidence before a merge or a release:** run the tests for real, or use `--verify-reuse`.
 
 You can try both without changing your project files. Like Cargo, both run the build scripts and tests of the project, so use a workspace that you trust.
@@ -198,7 +198,7 @@ Subrosa keeps its build output under `target/.subrosa/`.
 
 ## What we did not check
 
-- **Only two workspaces, on one Linux machine.** We did not time macOS or Windows.
+- **Times from one workspace, ripgrep, on one Linux machine.** For terraphim-core we counted reused passes and measured no time. We did not test macOS or Windows.
 - **Only release 0.3.0.** Subrosa changes daily, and the recorder has changed a lot on its main branch since that release.
 - **Team features.** Both tools can share results between machines. We tested neither.
 - **The projects' own benchmarks.** We did not reproduce them.

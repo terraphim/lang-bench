@@ -148,9 +148,11 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `antt-probe/results/2026-12-18-run2.log` | `c2b5dea829f55bddefc38eedfa0066822c94fc3b5a3c074a83f927babecd71f9` |
 | `antt-probe/run.sh` | `6366bff02cb5a3877a0dad6fdc16fc5e8ed064f7e9abf5a92251bbe93c8b659c` |
 | `subrosa/common.sh` | `25d7c030de628d5e299ecf0c5cad7ed95d88e1e3851359529d900da8796168d4` |
+| `subrosa/fixed-clock.sh` | `832bc96f1b443c0411f64251d7fd05d2cc8a1e4cb3161116435b414d2ca6402d` |
 | `subrosa/habits.sh` | `89c4386b62e5f8b1ac172b1b102c9aacb729d7844a5507314d89b6b5ff722423` |
 | `subrosa/habits/Cargo.toml` | `50c8f95d28e27609d5583585ac5eb4339ea59fe7a4fde8822d23852746beb167` |
 | `subrosa/habits/src/lib.rs` | `3565088b32d4a2fc15d8125c4fa20ce405f0eac10055f5c0ee092257a7d2a485` |
+| `subrosa/open-workspace.sh` | `fb112fbc24228fdc8478c4de908ff573fc085dbd3389fbac69b1ac53534f398d` |
 | `subrosa/probe-rustix/Cargo.toml` | `bdc0c190e9edcb620dd83d178129eb7845356a10921eaa1810f1f0245379fe80` |
 | `subrosa/probe-rustix/src/lib.rs` | `09d95412ab62f710aa1c7132ffbbac21e3ecc1ade3498811498ad169632fb1fd` |
 | `subrosa/probe.sh` | `532f2dc8f4e6fe2f3348d4d370f90b3a850e22f457c242d473fa30512d570c86` |
@@ -158,6 +160,8 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `subrosa/probe/src/lib.rs` | `3b1f40111af74c9be15b1886505611995cf4c08bbc7e562d63eb71f401c8cece` |
 | `subrosa/results/2026-12-28-probe.txt` | `b7d7553d033431c96d0beea6afc767adf904977eed6bbac42857c575acf8ec93` |
 | `subrosa/results/2026-12-28-ripgrep-round.txt` | `8d962986b4594b0e15ef14c528e5f7fd7e4f4c50b5024301046193fd73633698` |
+| `subrosa/results/2026-12-29-terraphim-core-fixed-clock.txt` | `82720d0317dc8ae2e9271cd614f18f6ebf2370159ae49111e8e09140813c48d6` |
+| `subrosa/results/2026-12-29-terraphim-core.txt` | `d2bcfceb4ca2302930804a3caff1335e174afe776bac641a91ef26b8dcadabc6` |
 | `subrosa/results/cargo-control-plant-h.txt` | `36ea2e5e5cb3f3d386d8742a76f00366b9bf02ba656f3312c15a17ebcc5851e3` |
 | `subrosa/results/habits-runs.txt` | `47c31cce804a402e1917609a919fb8d47455f26c41756cf5f11534a12eafc56b` |
 | `subrosa/results/probe-plant-h.jsonl` | `7d9d16c248e4ee4fa2aead10cb914880bb5be281c2a1a43736441fe49d96b642` |

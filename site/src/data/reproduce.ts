@@ -101,6 +101,8 @@ export const POST_SOURCES: Record<PostId, PostSources> = {
 			{ label: 'Timings on ripgrep', path: `${SUBROSA}/ripgrep.sh` },
 			{ label: 'The nine attempts to fool it', path: `${SUBROSA}/probe.sh` },
 			{ label: 'The eleven test habits', path: `${SUBROSA}/habits.sh` },
+			{ label: 'Reused passes in an open workspace', path: `${SUBROSA}/open-workspace.sh` },
+			{ label: 'The same workspace with a fixed time', path: `${SUBROSA}/fixed-clock.sh` },
 			{ label: 'Script that makes both tables', path: `${SUBROSA}/summarize.py` },
 		],
 		data: [
@@ -108,12 +110,19 @@ export const POST_SOURCES: Record<PostId, PostSources> = {
 			{ label: 'The false pass', path: `${SUBROSA}/results/probe-plant-h.jsonl` },
 			{ label: 'The habit runs', path: `${SUBROSA}/results/habits-runs.txt` },
 			{
+				label: 'The runs of terraphim-core, 29 December 2026',
+				path: `${SUBROSA}/results/2026-12-29-terraphim-core.txt`,
+			},
+			{
+				label: 'The runs with a fixed time, 29 December 2026',
+				path: `${SUBROSA}/results/2026-12-29-terraphim-core-fixed-clock.txt`,
+			},
+			{
 				label: 'A new run of the nine attempts, 28 December 2026',
 				path: `${SUBROSA}/results/2026-12-28-probe.txt`,
 			},
 		],
 		missing: [
-			'The figures from our private Rust workspace: 156 tests, 66 reused and 112 reused.',
 			'The first output of eight of the nine attempts. We did not keep it. The new run holds all nine.',
 		],
 	},

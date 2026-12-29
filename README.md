@@ -31,7 +31,6 @@ The first suite measures four **building blocks of a search tool**: Aho-Corasick
 
 - **The source of the search ports.** `benchmarks/search-ports/` has the rows and the results. It can run the original crates, not the ports.
 - **Compilers and binaries.** Install the compilers from their own projects.
-- **The private workspace** behind three figures of the Subrosa post: 156 tests, 66 reused and 112 reused.
 
 ## How to read a ratio
 
