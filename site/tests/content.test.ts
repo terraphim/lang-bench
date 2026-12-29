@@ -35,7 +35,9 @@ const decode = (html: string) =>
 		.replaceAll('&amp;', '&');
 /** Visible text of a piece of HTML, with one space between words. */
 const text = (html: string) => decode(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
-const main = (html: string) => html.match(/<main\b[\s\S]*<\/main>/)![0];
+/** The main part of a page. Its footer repeats a date and links, so it cannot stand in for the content. */
+const main = (html: string) =>
+	html.match(/<main\b[\s\S]*<\/main>/)![0].replace(/<footer class="lb-footer"[\s\S]*?<\/footer>/, '');
 
 /** Rows of the version table in ENVIRONMENT.md, without the Markdown code marks. */
 const documentVersions = () => {
@@ -160,9 +162,7 @@ describe('pages', () => {
 		expect(dates as string[]).toEqual([...dates].sort().reverse());
 		for (const path of ['/', '/posts/']) {
 			const html = main(page(path));
-			// The footer has a date of its own. No other date stands outside the list.
-			const body = html.replace(/<footer class="lb-footer"[\s\S]*?<\/footer>/, '');
-			const shown = [...body.matchAll(/<time datetime="([^"]+)"/g)].map((match) => match[1]!);
+			const shown = [...html.matchAll(/<time datetime="([^"]+)"/g)].map((match) => match[1]!);
 			expect(shown).toEqual(dates);
 			const list = html.match(/<ul class="lb-entry-list[\s\S]*?<\/ul>/)![0];
 			for (const post of POSTS) {
