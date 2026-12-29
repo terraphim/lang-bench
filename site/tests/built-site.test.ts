@@ -215,7 +215,11 @@ describe('built site', () => {
 				.split('\n')
 				.filter((line) => line.startsWith('/'))
 				.map((line) => line.split(' ') as [string, string, string])
-				.map(([from, to]) => [from, to]),
+				.map(([from, to, status]) => {
+					// A browser keeps a 301, so a page that we add here later would stay hidden.
+					expect({ from, status }).toEqual({ from, status: '302' });
+					return [from, to];
+				}),
 		);
 		const hasPage = (path: string) => existsSync(join(dist, path, 'index.html'));
 		for (const [from, to] of rules) {
