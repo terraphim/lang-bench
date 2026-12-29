@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import markdownTables from './src/integrations/scroll-tables';
 import substrateData from './src/integrations/substrate-data';
 import { sidebar } from './src/data/pages';
 import { REPO_URL, SITE_URL } from './src/data/repo';
@@ -12,6 +13,7 @@ export default defineConfig({
 	compressHTML: true,
 	integrations: [
 		substrateData(),
+		markdownTables(),
 		starlight({
 			title: 'lang-bench',
 			description:
