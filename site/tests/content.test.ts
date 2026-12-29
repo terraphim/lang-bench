@@ -415,11 +415,21 @@ describe('links to the repository', () => {
 		const without = data().sessions.filter((session) => rawFiles(session.id).length !== 2);
 		const selfContained = without.filter((session) => {
 			const raw = JSON.parse(readFileSync(join(REPO, RAW, `${session.id}.json`), 'utf8'));
-			return (
-				raw.schema_version === 1 &&
-				raw.config.shuffle_seed > 0 &&
-				raw.rows.every((row: { load1: unknown }) => typeof row.load1 === 'number')
+			if (raw.schema_version !== 1 || !(raw.config.shuffle_seed > 0)) return false;
+			const rows: { round: number; lang: string; load1: unknown; load1_after: unknown }[] = raw.rows;
+			const rounds = Array.from({ length: raw.config.rounds }, (_, round) =>
+				rows.filter((row) => row.round === round).map((row) => row.lang),
 			);
+			// Each round is one block that holds every language once, and the order changes between rounds.
+			expect(rows.map((row) => row.lang)).toEqual(rounds.flat());
+			const languages = [...rounds[0]!].sort();
+			expect(languages.length).toBeGreaterThanOrEqual(4);
+			for (const round of rounds) expect([...round].sort()).toEqual(languages);
+			expect(new Set(rounds.map(String)).size).toBeGreaterThan(1);
+			for (const row of rows) {
+				expect([typeof row.load1, typeof row.load1_after]).toEqual(['number', 'number']);
+			}
+			return true;
 		});
 		expect(selfContained.length).toBe(4);
 		expect(without.filter((session) => !selfContained.includes(session)).map((session) => session.id)).toEqual([

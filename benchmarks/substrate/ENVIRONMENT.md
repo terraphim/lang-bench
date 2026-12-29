@@ -4,7 +4,7 @@
 
 - Intel i9-12900K, Ubuntu 24.04, Linux kernel 6.8, CPU governor `performance`.
 - Every benchmark process pinned to one core with `taskset`: CPU 10 in the four sessions of the first posts, and CPU 12 in the Rattle sessions and the sessions with other seeds. CPU 12 is one of two cores that the host keeps free for benchmarks.
-- One-minute load average stayed between 1.0 and 1.4 in the Blood session 1, 1.4 and 1.6 in the Blood session 2, 3.16 and 3.30 in the six-language session 1, and 3.67 and 4.00 in the six-language session 2 (gate 4). It was between 3.91 and 4.55 in the Rattle sessions and between 4.07 and 4.18 in the sessions with other seeds, from work on other cores (no gate).
+- One-minute load average stayed between 1.0 and 1.4 in the Blood session 1, 1.4 and 1.6 in the Blood session 2, 3.16 and 3.30 in the six-language session 1, and 3.67 and 4.00 in the six-language session 2 (gate 4). It was between 3.91 and 4.55 in the Rattle sessions and between 4.08 and 4.17 in the sessions with other seeds, from work on other cores (no gate).
 - The macOS session (`results/raw/interleave-macos-loaded.json`) ran on an Apple Silicon Mac with load averages 32 to 45; it is kept because Strata 0.5.8 ships for macOS arm64 only.
 
 ## Toolchain versions

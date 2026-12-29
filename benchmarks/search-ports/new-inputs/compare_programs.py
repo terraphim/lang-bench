@@ -3,7 +3,9 @@
 A case passes when the exit code and the whole standard output are equal, after the line or key that
 holds the search time is removed. Every generated case counts. Nothing is retried or left out.
 
-Usage: heldout.py --reference PROGRAM --port PROGRAM --work EMPTY_DIR --seed N --cases N --out FILE
+The work folder must be new or empty.
+
+Usage: compare_programs.py --reference PROGRAM --port PROGRAM --work EMPTY_DIR --seed N --cases N --out FILE
 """
 import argparse
 import json
@@ -161,7 +163,9 @@ def main():
         if (parent / ".git").exists():
             raise SystemExit(f"{parent} is a git repository. That changes the ignore rules. Choose another folder.")
     rng = random.Random(a.seed)
-    a.work.mkdir(parents=True)
+    a.work.mkdir(parents=True, exist_ok=True)
+    if any(a.work.iterdir()):
+        raise SystemExit(f"{a.work} is not empty. Choose another folder.")
     trees = []
     for i in range(a.trees):
         words = words_for(rng, 40)

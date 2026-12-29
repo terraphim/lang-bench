@@ -23,7 +23,7 @@ The first version of this repository was made on 28 December 2026 from a private
 | AnTT probes, `benchmarks/antt-probe/` | Written for this project | One script replaces two. In the logs we replaced the work folder with `<probe>` |
 | Shared search rows, `benchmarks/search-ports/rows/` | Written for this project from the tests of `ignore` 0.4.26 and `fff-search` 0.11.0 | None in the rows. We changed paths in `FORMAT.md` |
 | Search reference, `benchmarks/search-ports/reference/` | Written for this project | Moved to its own package. We added the option `--file` |
-| Search results | Recorded on 28 December 2026 | Written as tables from our private logs. The two `speed-*.json` files are as recorded |
+| Search results | Recorded on 28 and 29 December 2026 | Written as tables from our private logs. The two `speed-*.json` files are as recorded |
 | Harness | Written for this repository | It replaces the two scripts that recorded the first five sessions |
 | Raw session files of Rattle and of the other seeds | Recorded by the harness on 28 December 2026 | Renamed. The content is as recorded |
 | The other raw session files | Recorded by those two scripts in December 2026 | Renamed. The content is byte for byte the recorded content |
@@ -203,9 +203,9 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `results/raw/interleave-rattle-session2.json` | `1d7ef83e2885161c9ea3097860efa5e0c958f0f8a0c4d613885b6c5c2ff64b3b` |
 | `results/raw/interleave-seeds-a.json` | `edff21eda1646be3b83b305f4c9d308f4708cc7441fe2be675b1bc4eef5e13ae` |
 | `results/raw/interleave-seeds-b.json` | `f9c69a1bead0d6a4ab59469b9b4412c7b6a32e97ae9a79305ded4fa2b633ee31` |
-| `search-ports/new-inputs/compare_programs.py` | `2c03060f7f47152c936a4dc953f5d2eb610cdf6ec5c7e0844f5b9c3e6117d5c9` |
+| `search-ports/new-inputs/compare_programs.py` | `e0e34d893e7dd4e364292b4a3768939ac8dd379d5348a5d3a6a9050747d54d73` |
 | `search-ports/new-inputs/fff_score_twin.tsv` | `ed51530809426a712882690675130d342b5f45d2649e6ab6be9ac638ead50e5f` |
-| `search-ports/new-inputs/score-pairs.tsv` | `2b6712b36b300d0b2a5088e23ecf956f03f41ae69edc0a1aff2a7b946ae7b0a1` |
+| `search-ports/new-inputs/score-pairs.tsv` | `bcf19d808b2c698781f0be541716c1ae2b584c34eb2d6064d7d560bd282ff17f` |
 | `search-ports/reference/Cargo.lock` | `1e584b066d24b9c3513ce7772e4fb591e6f3e962ba54db3eebeb6f0736292a6d` |
 | `search-ports/reference/Cargo.toml` | `34c8d58b01a1c17101a113290bcfd78c5229fbc015748a1435b6ef015ccbaf4e` |
 | `search-ports/reference/src/main.rs` | `c1f8406cd4df40248d7a89c623e1282af0b941a1b96f408d163c6ee5919e90e5` |
@@ -213,8 +213,8 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `search-ports/results/new-inputs-goose.tsv` | `be3b7972075b837fc16f8d859a22539b0ec7d46fda53a102bf458b46eb143d07` |
 | `search-ports/results/planted-faults.tsv` | `03b59806682dc56334b72521fbf591d2821e4173f15e9b8351379d606f0aadd1` |
 | `search-ports/results/shared-rows.tsv` | `d5c31df5b9ebb0079f723b9c3a12a9158447b4c25eb97b7bc3a5a1779e3f0de5` |
-| `search-ports/results/speed-one-core.json` | `2f4b4d277519121fa5087bf606675d0fe1d9c1d1baf28cf58ff8a0bc3bdabd6b` |
-| `search-ports/results/speed-two-cores.json` | `42e9eec47d33e93bf4233613241d212d819cdbf9cfae5b897571891f1abffe04` |
+| `search-ports/results/speed-one-core.json` | `e73711bdae1a1c3c94f9951df39c19ca2cd7febcd296654760cc677ebfef49d5` |
+| `search-ports/results/speed-two-cores.json` | `de6151d0a2ce6b552c8a9b6782dda914966e29d6726dc7b5d6921330fe7a7d79` |
 | `search-ports/rows/fff_grep_twin.tsv` | `69f6d79c90dc995302dbe7b325b233a6ee467e92aad267b6af7d39c2d4003dd9` |
 | `search-ports/rows/fff_path_twin.tsv` | `f4624473c8bbeefe6bf0e0c5877eb1703388834177930b83e5c7a34b60cb31f4` |
 | `search-ports/rows/fff_score_twin.tsv` | `49fc07154a595600c44ecd372e9a7e7c6ba7910daa66b5b50b1297573fd716fa` |
@@ -224,4 +224,5 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `search-ports/rows/ignore_override_twin.tsv` | `471d319b0d6bf54515f00ebcfe774b3e43e0dec02fbc589d601c0367d5ff5cfe` |
 | `search-ports/rows/ignore_walk_twin.tsv` | `06963a28d192e37409bbdf53a35df2aa8abffdf88d91c9cad30aee01fea23c2b` |
 | `search-ports/speed/make_small.py` | `f7662433b81f72f6207ca80719999264f01b5b1032ada19ba64369732ab086a2` |
-| `search-ports/speed/speed.py` | `44c15ad853dbbf336cbf68326bbaade3b04cf7467c8b92032cd9bc3026362691` |
+| `search-ports/speed/speed.py` | `637dcfc1b285357df568f02d99ecda04e2b5a94f5284fd265601a67f88cc8aa4` |
+| `ports/rattle/compare_builds.py` | `e2a69faf36ee6576b2eba73cebfaceec28017bfc418456ae8ed1c68fb7f20d93` |

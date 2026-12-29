@@ -10,7 +10,7 @@ So we did the work. We built the compiler, got a Rattle port of the same four wo
 ## The short version
 
 - **Rattle takes 0.37 to 1.36 times as long as our Rust reference.** It takes less time on seven of the eight workloads. The matcher build is the exception.
-- **The proofs add no run time that we can measure.** The builds with and without proofs differ by at most 0.03 in that ratio.
+- **The proofs change no instruction of the port.** All 31 functions are the same in the builds with and without proofs. The measured ratios differ by at most 0.03.
 - **The proofs cost build time.** The port builds in about 0.8 seconds without them and in 8 to 13 seconds with them.
 - **The outputs match Rust on three seed sets,** and the raw files record every run. Rattle and Blood are the first two languages here with a **cleared** verdict.
 - **The proofs cover memory safety only.** They do not say that a hash is the right hash.
@@ -36,14 +36,14 @@ We timed all ports again in the same rounds, in a new shuffled order for each ro
 
 | Workload | Rust, ms | Rattle | Rattle without proofs | Blood |
 |---|---|---|---|---|
-| Matcher build | 0.42 | 1.36 / 1.36 | 1.33 / 1.39 | 1.12 / 1.19 |
-| Matcher scan | 47.24 | 0.87 / 0.87 | 0.87 / 0.87 | 0.81 / 0.81 |
-| aHash | 2.51 | 0.89 / 0.88 | 0.89 / 0.86 | 0.79 / 0.78 |
-| FxHash | 2.34 | 0.95 / 0.95 | 0.94 / 0.92 | 0.92 / 0.90 |
-| Map insert | 22.76 | 0.71 / 0.70 | 0.71 / 0.70 | 0.79 / 0.78 |
-| Map read | 16.36 | 0.85 / 0.82 | 0.85 / 0.83 | 0.90 / 0.88 |
-| Map remove | 8.69 | 0.87 / 0.86 | 0.87 / 0.86 | 0.95 / 0.93 |
-| Ordered walk | 0.43 | 0.37 / 0.37 | 0.38 / 0.36 | 0.21 / 0.19 |
+| Matcher build | 0.42 | 1.36 / 1.36 | 1.33 / 1.39 | 1.12 / 1.19 |
+| Matcher scan | 47.24 | 0.87 / 0.87 | 0.87 / 0.87 | 0.81 / 0.81 |
+| aHash | 2.51 | 0.89 / 0.88 | 0.89 / 0.86 | 0.79 / 0.78 |
+| FxHash | 2.34 | 0.95 / 0.95 | 0.94 / 0.92 | 0.92 / 0.90 |
+| Map insert | 22.76 | 0.71 / 0.70 | 0.71 / 0.70 | 0.79 / 0.78 |
+| Map read | 16.36 | 0.85 / 0.82 | 0.85 / 0.83 | 0.90 / 0.88 |
+| Map remove | 8.69 | 0.87 / 0.86 | 0.87 / 0.86 | 0.95 / 0.93 |
+| Ordered walk | 0.43 | 0.37 / 0.37 | 0.38 / 0.36 | 0.21 / 0.19 |
 
 Read the table by group:
 
@@ -62,6 +62,14 @@ So we recorded two more sessions of 11 rounds, with seed sets A and B. Rust, Blo
 This closes a gap in our own rules. A verdict of **cleared** needs matches on other seeds that are in the raw files. Until now no language had that. Blood had matched on other seeds, but we had not kept those runs. Now Blood and Rattle are both cleared for all three workload groups.
 
 ## What the proofs cost
+
+### Run time
+
+We compared the machine code of the two timed programs, function by function. The 31 functions of the port have 19,003 instructions, and all of them are equal once the addresses are masked. As a test, we changed one bit of a hash constant in a copy, and the comparison found it.
+
+The timings still show small gaps. FxHash took longer in the build with proofs in 42 of 64 rounds. The median gap in the four sessions was between 0.4 per cent less and 2.4 per cent more. The instructions of the port are the same, so the proved code is not the cause. The place of the code in memory can have such an effect, but we did not test that.
+
+### Build time
 
 We built the port three times with proofs and three times without. Before each build we changed code in every file, so that the build tool could not reuse a result. The compiler was already built.
 

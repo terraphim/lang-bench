@@ -11,7 +11,7 @@ Coding agents ported `ignore` 0.4.26 and `fff-search` 0.11.0 from Rust to Goose,
 | `rows/` | The 664 shared rows, with the format in `FORMAT.md` |
 | `reference/` | A Rust program that replays rows against the two original crates |
 | `new-inputs/fff_score_twin.tsv` | 500 score rows that no port had seen, with the values of the original on an Apple processor |
-| `new-inputs/score-pairs.tsv` | 15,480 pairs of query and path: original score, Blood score, and Blood score with the wrong condition removed |
+| `new-inputs/score-pairs.tsv` | 15,480 pairs of query and path: original score, Blood score, Blood score with the wrong condition removed, and Rattle score |
 | `new-inputs/compare_programs.py` | Generates folders and queries, and compares two builds of the search program |
 | `results/shared-rows.tsv` | Rows that each port passes and skips |
 | `results/planted-faults.tsv` | What happens when an old mistake is put back |
@@ -45,7 +45,7 @@ Count the pairs that differ:
 awk -F '\t' 'NR > 1 && $3 != $4 { n++; q[$1] } END { print n, length(q) }' ../new-inputs/score-pairs.tsv
 ```
 
-It prints `20 5`: 20 pairs from 5 queries.
+It prints `20 5`: 20 pairs from 5 queries. That is Blood. For Rattle, use `$6` in place of `$4`. The result is the same.
 
 ## Compare two programs
 
@@ -56,16 +56,24 @@ python3 new-inputs/compare_programs.py --reference ORIGINAL --port PORT \
   --work EMPTY_FOLDER --seed 1 --cases 2000 --out result.json
 ```
 
-The work folder must not be inside a Git repository.
+The work folder must be new or empty, and it must not be inside a Git repository.
 
 ## The timing
 
-`speed/speed.py` runs every program once in each round, in a shuffled order. It stops when the output of a port differs from the output of the original. It reads the commands from a JSON file with the keys `scratch`, `programs`, `trees` and `queries`.
+`speed/speed.py` runs every program once in each round, in a shuffled order. It stops when the output or the exit code of a port differs from the original. It reads the commands from a JSON file with the keys `scratch`, `programs`, `trees` and `queries`.
 
 - **small:** 400 files, 0.8 MB, written by `speed/make_small.py`.
 - **large:** the 4,961 files of the Goose repository at commit `3fcfb2f`, 25 MB.
 - **ripgrep 14.1.0:** it prints every matching line and does not rank files, so the script does not compare its output.
-- **Host:** the machine of the other Linux sessions, on the cores that it keeps free for benchmarks.
+- **Host:** the machine of the other Linux sessions, on CPU 12 for one core and CPU 12 and 14 for two. The machine keeps these cores free for benchmarks. The result files name the cores in `cores`.
+- **Date and load:** 29 December 2026. The other cores were busy, and the one-minute load average rose from 2.8 to 15.7.
+
+The programs run on the cores that the script may use, so choose them when you start it:
+
+```sh
+taskset -c 12 python3 speed/speed.py CONFIG.json one-core.json --rounds 31
+taskset -c 12,14 python3 speed/speed.py CONFIG.json two-cores.json --rounds 31
+```
 
 ## How we made the results
 

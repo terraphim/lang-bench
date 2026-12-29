@@ -54,7 +54,14 @@ export interface PostSources {
 /** The code and the raw data of every post. */
 export const POST_SOURCES: Record<PostId, PostSources> = {
 	timed: {
-		code: [port('rattle', 'Rattle'), port('blood', 'Blood'), REFERENCE, HARNESS, BUILD],
+		code: [
+			port('rattle', 'Rattle'),
+			{ label: 'Comparison of the two builds', path: 'benchmarks/substrate/ports/rattle/compare_builds.py' },
+			port('blood', 'Blood'),
+			REFERENCE,
+			HARNESS,
+			BUILD,
+		],
 		data: [
 			session('interleave-rattle-session1', 'Session 1, 31 rounds'),
 			session('interleave-rattle-session2', 'Session 2, 11 rounds'),

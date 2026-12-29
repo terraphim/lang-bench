@@ -130,28 +130,30 @@ Agents wrote all three ports between 25 and 28 December 2026. Every token record
 
 ## Speed of the one complete program
 
-Only Goose has a program that we can time beside the original. We ran 31 rounds in a shuffled order. In every run, the Goose program gave the same output as the Rust program. Times are medians in milliseconds, on one core / on two cores.
+Only Goose has a program that we can time beside the original. We ran 31 rounds in a shuffled order. In every run, the Goose program gave the same output and exit code as the Rust program. Times are medians in milliseconds, on one core / on two cores. The raw files name the cores.
 
 | Folder and query | Rust | Goose | ripgrep |
 |---|---|---|---|
-| small, content: `needle` | 5.2 / 5.1 | 4.4 / 4.1 | 2.7 / 3.6 |
-| small, content: `error` | 6.9 / 6.4 | 5.3 / 5.0 | 4.0 / 4.8 |
-| small, content: `fn` | 10.2 / 9.1 | 5.1 / 4.9 | 6.3 / 6.4 |
-| small, file names: `needle` | 3.2 / 3.4 | 2.8 / 2.6 | 1.8 / 2.3 |
-| small, file names: `error` | 3.2 / 3.4 | 3.2 / 2.9 | 1.7 / 2.4 |
-| large, content: `error` | 21.8 / 16.0 | 73.1 / 73.2 | 25.6 / 19.7 |
-| large, content: `allocator` | 19.9 / 14.8 | 62.0 / 61.8 | 18.5 / 12.7 |
-| large, content: `fn` | 20.8 / 16.0 | 73.2 / 73.1 | 29.5 / 24.2 |
-| large, file names: `parser` | 21.6 / 18.6 | 29.4 / 29.2 | 5.0 / 4.9 |
+| small, content: `needle` | 5.5 / 5.4 | 4.4 / 4.5 | 2.8 / 3.8 |
+| small, content: `error` | 7.0 / 6.7 | 5.4 / 5.3 | 4.2 / 5.3 |
+| small, content: `fn` | 10.6 / 9.4 | 5.1 / 5.1 | 7.2 / 7.1 |
+| small, file names: `needle` | 3.4 / 3.6 | 2.8 / 2.8 | 1.7 / 2.6 |
+| small, file names: `error` | 3.4 / 3.7 | 3.1 / 3.1 | 1.7 / 2.7 |
+| large, content: `error` | 22.6 / 16.7 | 74.3 / 74.6 | 27.2 / 20.4 |
+| large, content: `allocator` | 20.8 / 15.7 | 63.1 / 63.7 | 19.1 / 13.3 |
+| large, content: `fn` | 21.6 / 16.8 | 74.5 / 74.4 | 31.3 / 28.0 |
+| large, file names: `parser` | 22.2 / 19.2 | 29.9 / 29.8 | 5.2 / 5.2 |
 
 The small folder has 400 files. The large one is the source of the Goose compiler, with 4,961 files.
 
-- **Small folder:** the Goose program takes 0.5 to 1.0 times as long as Rust on one core, and 0.5 to 0.9 times on two. Much of such a short run is the start of the program.
-- **Large folder, content search:** the Goose program takes 3.1 to 3.5 times as long as Rust on one core, and 4.2 to 4.6 times on two. Rust gains from the second core. The Goose program does not.
-- **Large folder, file names:** the Goose program takes 1.4 times as long as Rust on one core, and 1.6 times on two.
+- **Small folder:** the Goose program takes 0.5 to 0.9 times as long as Rust, on one core and on two. Much of such a short run is the start of the program.
+- **Large folder, content search:** the Goose program takes 3.0 to 3.4 times as long as Rust on one core, and 4.1 to 4.5 times on two. Rust gains from the second core. The Goose program does not.
+- **Large folder, file names:** the Goose program takes 1.3 times as long as Rust on one core, and 1.6 times on two.
 - **ripgrep does other work.** It prints every matching line and does not rank files. We show it as a familiar reference, not as an opponent.
 
 These are times of the compiled Goose program. If Goose compiles the program at each start, a search takes 0.7 to 0.9 seconds.
+
+The other cores of the machine were busy during these runs. An earlier pair of sessions on a quieter machine gave ratios within 0.2 of these.
 
 ## What we take from this
 
