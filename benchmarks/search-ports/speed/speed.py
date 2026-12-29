@@ -55,7 +55,7 @@ def main():
                 rows.append({"round": r, "program": name, "tree": tree, "query": query, "ns": elapsed})
         for case, seen in outputs.items():
             if len(set(seen.values())) != 1:
-                raise SystemExit(f"output differs for {case}: { {k: (code, text[:200]) for k, (code, text) in seen.items()} }")
+                raise SystemExit(f"output or exit code differs for {case}: { {k: (code, text[:200]) for k, (code, text) in seen.items()} }")
     summary = {}
     for name in config["programs"]:
         for tree, query in cases:

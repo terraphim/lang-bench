@@ -159,7 +159,10 @@ def main():
     p.add_argument("--jobs", default=6, type=int)
     p.add_argument("--out", required=True, type=Path)
     a = p.parse_args()
-    for parent in [a.work.resolve(), *a.work.resolve().parents]:
+    # Every run starts in another folder, so a relative path would point to nothing there.
+    a.work = a.work.resolve()
+    a.reference, a.port = (str(Path(x).resolve()) if "/" in x else x for x in (a.reference, a.port))
+    for parent in [a.work, *a.work.parents]:
         if (parent / ".git").exists():
             raise SystemExit(f"{parent} is a git repository. That changes the ignore rules. Choose another folder.")
     rng = random.Random(a.seed)

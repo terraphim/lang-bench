@@ -203,7 +203,7 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `results/raw/interleave-rattle-session2.json` | `1d7ef83e2885161c9ea3097860efa5e0c958f0f8a0c4d613885b6c5c2ff64b3b` |
 | `results/raw/interleave-seeds-a.json` | `edff21eda1646be3b83b305f4c9d308f4708cc7441fe2be675b1bc4eef5e13ae` |
 | `results/raw/interleave-seeds-b.json` | `f9c69a1bead0d6a4ab59469b9b4412c7b6a32e97ae9a79305ded4fa2b633ee31` |
-| `search-ports/new-inputs/compare_programs.py` | `e0e34d893e7dd4e364292b4a3768939ac8dd379d5348a5d3a6a9050747d54d73` |
+| `search-ports/new-inputs/compare_programs.py` | `8f09a84a0b259d9bb9d835d35320b45abb6c5dc1ac1f1da6d0f70aaf1ec56baf` |
 | `search-ports/new-inputs/fff_score_twin.tsv` | `ed51530809426a712882690675130d342b5f45d2649e6ab6be9ac638ead50e5f` |
 | `search-ports/new-inputs/score-pairs.tsv` | `bcf19d808b2c698781f0be541716c1ae2b584c34eb2d6064d7d560bd282ff17f` |
 | `search-ports/reference/Cargo.lock` | `1e584b066d24b9c3513ce7772e4fb591e6f3e962ba54db3eebeb6f0736292a6d` |
@@ -224,5 +224,6 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `search-ports/rows/ignore_override_twin.tsv` | `471d319b0d6bf54515f00ebcfe774b3e43e0dec02fbc589d601c0367d5ff5cfe` |
 | `search-ports/rows/ignore_walk_twin.tsv` | `06963a28d192e37409bbdf53a35df2aa8abffdf88d91c9cad30aee01fea23c2b` |
 | `search-ports/speed/make_small.py` | `f7662433b81f72f6207ca80719999264f01b5b1032ada19ba64369732ab086a2` |
-| `search-ports/speed/speed.py` | `637dcfc1b285357df568f02d99ecda04e2b5a94f5284fd265601a67f88cc8aa4` |
-| `ports/rattle/compare_builds.py` | `e2a69faf36ee6576b2eba73cebfaceec28017bfc418456ae8ed1c68fb7f20d93` |
+| `search-ports/speed/speed.py` | `07f8ff695594dd5f6587c68944d4e99ed10e26f1d6d8c0df25b4f470f72e6e23` |
+| `ports/rattle/compare_builds.py` | `bcbb7cc0e3e540d93966c9f3a3e4e918fec26a1a1c4a2c573309c4d321b9f9a5` |
+| `search-ports/tests/test_scripts.py` | `5268e496f7d1270196476e12c7db4f3c8aa2cb55a2c9042d261403b3d84cfbcb` |

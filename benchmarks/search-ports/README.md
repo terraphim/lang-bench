@@ -18,6 +18,7 @@ Coding agents ported `ignore` 0.4.26 and `fff-search` 0.11.0 from Rust to Goose,
 | `results/new-inputs-goose.tsv` | All 10,000 cases of the Goose program against the original |
 | `results/speed-one-core.json`, `results/speed-two-cores.json` | 31 timed rounds of the search programs, on one core and on two |
 | `speed/` | The timing script, and the script that writes the small folder |
+| `tests/` | Tests of the two Python scripts: `python3 tests/test_scripts.py` |
 | `results/agent-work.tsv` | Changes, lines, review findings and tokens for each port |
 
 ## Repeat the original side

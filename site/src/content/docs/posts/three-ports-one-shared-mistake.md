@@ -147,13 +147,13 @@ Only Goose has a program that we can time beside the original. We ran 31 rounds 
 The small folder has 400 files. The large one is the source of the Goose compiler, with 4,961 files.
 
 - **Small folder:** the Goose program takes 0.5 to 0.9 times as long as Rust, on one core and on two. Much of such a short run is the start of the program.
-- **Large folder, content search:** the Goose program takes 3.0 to 3.4 times as long as Rust on one core, and 4.1 to 4.5 times on two. Rust gains from the second core. The Goose program does not.
+- **Large folder, content search:** the Goose program takes 3.0 to 3.4 times as long as Rust on one core, and 4.1 to 4.5 times on two. Rust was faster in the session on two cores, and the Goose times hardly changed. The other cores were also busier in that session.
 - **Large folder, file names:** the Goose program takes 1.3 times as long as Rust on one core, and 1.6 times on two.
 - **ripgrep does other work.** It prints every matching line and does not rank files. We show it as a familiar reference, not as an opponent.
 
 These are times of the compiled Goose program. If Goose compiles the program at each start, a search takes 0.7 to 0.9 seconds.
 
-The other cores of the machine were busy during these runs. An earlier pair of sessions on a quieter machine gave ratios within 0.2 of these.
+The two sessions ran one after the other. An earlier pair gave ratios within 0.2 of these. It did not record its cores, so we did not publish it.
 
 ## What we take from this
 
