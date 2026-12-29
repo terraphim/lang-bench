@@ -14,6 +14,7 @@ import {
 	writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { checkLlmsMarkdown } from '../scripts/check-llms-md';
 import { BUILD_TIMEOUT, REPO, SITE, build, htmlFiles, run } from './helpers';
 
 const RESULTS = 'benchmarks/substrate/results';
@@ -190,6 +191,12 @@ describe('built site', () => {
 		}
 		// Eight metrics for the 3, 3, 6, 6, 7, 5, 5, 3 and 3 ports of the nine sessions.
 		expect(onResults).toBe(8 * 41);
+	});
+
+	test('every page has a Markdown version that llms.txt links', async () => {
+		expect(await checkLlmsMarkdown(dist)).toEqual([]);
+		const linked = readFileSync(join(dist, 'llms.txt'), 'utf8').match(/index\.md\)/g) ?? [];
+		expect(linked.length).toBe(htmlFiles(dist).length - 1);
 	});
 
 	test('pages load nothing from another host', () => {

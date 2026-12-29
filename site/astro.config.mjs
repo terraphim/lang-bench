@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import markdownPages from './src/integrations/markdown-pages';
 import markdownTables from './src/integrations/scroll-tables';
 import substrateData from './src/integrations/substrate-data';
 import { sidebar } from './src/data/pages';
@@ -63,5 +64,6 @@ export default defineConfig({
 			disable404Route: true,
 			sidebar: sidebar(),
 		}),
+		markdownPages(),
 	],
 });

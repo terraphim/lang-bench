@@ -283,12 +283,13 @@ describe('data endpoint', () => {
 });
 
 describe('llms.txt', () => {
-	test('lists every built page, and every link on this host exists', () => {
+	test('links the Markdown of every built page, and every link on this host exists', () => {
 		const links = [...read('llms.txt').matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]!);
 		const paths = links
 			.filter((link) => link.startsWith(`${ORIGIN}/`))
 			.map((link) => link.slice(ORIGIN.length));
-		expect(paths.filter((path) => path.endsWith('/')).sort()).toEqual(builtPaths());
+		const pages = paths.filter((path) => path.endsWith('/index.md'));
+		expect(pages.map((path) => path.slice(0, -'index.md'.length)).sort()).toEqual(builtPaths());
 		const missing = paths.filter(
 			(path) => !existsSync(join(dist, path.endsWith('/') ? `${path}index.html` : path)),
 		);
