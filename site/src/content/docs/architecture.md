@@ -5,14 +5,14 @@ description: The concepts, functions, modules, services and components of the la
 
 This page shows how the benchmarks are built: what they compare, which parts do the work, and where a wrong result stops. Every path is in the [public repository](https://github.com/terraphim/lang-bench).
 
-The main idea is one rule. A port gets a timing only when its output matches the Rust reference, bit for bit.
+The main idea is one rule. A port gets a timing only when the values that it reports equal those of the Rust reference, bit for bit.
 
 ```mermaid
 flowchart TB
   %% title: From Rust code to a published result
   rust["Rust library code"] --> port["Port in another language"]
-  rust --> expected["Expected output"]
-  port --> actual["Output of the port"]
+  rust --> expected["Values from Rust"]
+  port --> actual["Values from the port"]
   expected --> same{"Same bits?"}
   actual --> same
   same -->|no| stop["No timing is published"]
@@ -28,13 +28,14 @@ flowchart TB
 | Reference | The Rust program that defines the right output |
 | Port | The same work, written in another language |
 | Workload | One kind of work, for example the ordered map |
-| Sink | A value that a program calculates from all its results. Two equal sinks show equal results |
+| Sink | A value that a program calculates from its results and reports, for example the number of matches. Different sinks prove a mistake. Equal sinks do not prove that every single result is equal |
+| Test vector | One input for one part, with the exact result of the real crate |
 | Seed | A number from which a program generates its input |
 | Round | One run of every language, in a shuffled order |
 | Session | All rounds of one timing run, in one raw file |
 | Ratio | Median time of the port divided by the median time of Rust, in one session |
 | Verdict | Cleared, warming up or benched. It speaks about output, never about speed |
-| Shared row | One input with its expected output, which every port of the search libraries replays |
+| Shared row | One input with its expected output, for the ports of the search libraries. A port skips the few rows that do not apply to it |
 | Planted fault | A known mistake that we put back, to see whether the checks catch it |
 
 ```mermaid
@@ -65,7 +66,7 @@ There are four independent experiments. They share the site, but no code and no 
 
 ### Search building blocks
 
-One program for each language does three jobs. Each job prints its times and one sink.
+One program for each language does three jobs. Each job prints its times and one sink. The sinks are counts, sums and combined hashes, so they do not show each single result.
 
 - **Matcher:** builds an Aho-Corasick automaton from 500 words, then finds every match in 1 MiB of text, ten times.
 - **Hashes:** hashes one million keys with aHash and with FxHash.
@@ -87,7 +88,7 @@ flowchart TB
 
 The Rust reference takes the matcher from `aho-corasick`, the hashes from `ahash` and `rustc-hash`, and the map from the standard library. A port writes these parts again. Goose has a version that calls C code and a version without it. Osprey uses a C bridge.
 
-A second path checks the parts one by one. A small Rust program writes test vectors with the real crates, and the port tests replay them.
+So a second path checks single results. A small Rust program writes test vectors with the real crates, and the port tests replay them.
 
 ```mermaid
 flowchart TB
@@ -104,19 +105,19 @@ flowchart TB
 
 ### One timing session
 
-The harness starts each program as a separate process, with a clean environment and an empty home folder. It keeps all times in memory until every sink agrees. One wrong bit in one round means that no file exists.
+The harness starts each program as a separate process, with a clean environment and an empty home folder. It keeps all times in memory, and compares the sinks after the last round. One wrong sink in one round means that no file exists. The load limit is an option. Without it, the first question is always answered with "no".
 
 ```mermaid
 flowchart TB
   %% title: What the timing harness does in one session
   subgraph round["Each round"]
-    load{"Load low?"} -->|yes| run["Run every language once"]
+    load{"Load too high?"} -->|no| run["Run every language once"]
     run --> ok{"All rows?"}
   end
   order["Shuffle the order for each round"] --> load
-  ok -->|yes| sinks{"Same bits?"}
+  ok -->|yes, at the end| sinks{"Same sinks?"}
   sinks -->|yes| write["Write the session file"]
-  load -->|no| stop["Stop. Write no file"]
+  load -->|yes| stop["Stop. Write no file"]
   ok -->|no| stop
   sinks -->|no| stop
 ```
@@ -182,7 +183,7 @@ Cargo is the control of the false reuse probe. A planted change counts only when
 
 ### Proof checker
 
-The probe gives small projects to AnTT, the proof checker of Rattle. Some hold a true theorem, others a hole, a hidden assumption or a false theorem. A script in `benchmarks/antt-probe` compares each exit code and one line of output with the recorded result.
+The probe gives small projects to AnTT, the proof checker of Rattle. Some hold a true theorem, others a hole, a hidden assumption or a false theorem. A script in `benchmarks/antt-probe` checks each exit code, and whether the output holds a recorded piece of text.
 
 ```mermaid
 flowchart TB
