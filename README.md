@@ -2,6 +2,8 @@
 
 Same bits, or no score.
 
+[![Bench press or be benched. An orange crab lifts a barbell surrounded by binary digits.](site/public/img/bench-press.webp)](https://lang-bench.dev/)
+
 We port real Rust library code to other languages. A port gets a timing only when its output matches the Rust reference, bit for bit. This repository holds the site [lang-bench.dev](https://lang-bench.dev), the benchmark code and the raw measurements behind it.
 
 The first suite measures four **building blocks of a search tool**: Aho-Corasick, aHash, FxHash and an ordered map. Its folder is called `substrate`, which was our working name for them.
