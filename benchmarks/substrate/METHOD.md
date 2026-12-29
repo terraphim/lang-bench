@@ -44,7 +44,7 @@ These three rows were reproduced from the Rust reference in this repository whil
 - On Linux the harness pins every run to one core with `taskset -c N` (CPU 10 in the published sessions). It refuses `--pin-cpu` on platforms without taskset.
 - The harness records the one-minute load average before and after each run. With `--load-gate` set, a round does not start above the gate; the published Linux sessions used a gate of 4.
 - The harness stops the whole session and writes no file if any sink differs from the Rust reference. When multiple languages are selected, they share the same child environment, so an alternate seed assignment is only valid for ports that honour those seeds.
-- The harness runs no warm-up and adds no repeats beyond the rounds. Individual ports differ: Rust and Blood have no untimed warm-up scan; V and Strata perform one untimed Aho-Corasick scan before the timed scans; Osprey likewise scans once before timing.
+- The harness runs no warm-up and adds no repeats beyond the rounds. Individual ports differ: Rust and Blood have no untimed warm-up scan; Goose, V, Osprey, Cleverlang and Strata each perform one untimed Aho-Corasick scan before the timed scans.
 
 ## Ratio definition
 
@@ -58,7 +58,7 @@ For a session and a metric, the ratio of a language is its **median runtime divi
 ## Port differences and known caveats
 
 - **Blood:** reuses one match buffer across the 10 timed scans and clears it (Rust allocates a fresh `Vec<Match>` per scan); uses a hand-written B+ tree with fanout 64 instead of `BTreeMap`; stores keys in one flat byte buffer with a length table instead of one `Vec` per key; reproduces the folded-multiply path of ahash 0.8.12 that the reference build takes (no AES path on that Rust build); no untimed warm-up. Pure Blood, standard library only, no FFI.
-- **Goose C tier:** Aho-Corasick scanning and hashing call C helpers in `libs/ahocorasick` and `libs/ahashmap`, enabled by the package `.build` files. The pure Goose variants use the Goose implementations for scanning and hashing; the B+ tree binary is shared. All Goose ports use the default seeds. The article's 26 December addendum records that the Goose B+ tree stops with an index-out-of-bounds error under one alternate seed; the published Goose timings are for the default seeds, where its outputs match Rust.
+- **Goose C tier:** Aho-Corasick scanning and hashing call C helpers in `libs/ahocorasick` and `libs/ahashmap`, enabled by the package `.build` files. The pure Goose variants use the Goose implementations for scanning and hashing; the B+ tree binary is shared. The published December 2026 Goose timings were recorded on the default seeds before a B+ tree interior-merge / `IMIN` bug was fixed (`libs/bbtree/bbtree.goose`, which previously failed with an index-out-of-bounds error under alternate seeds); the current source tree fixes that bug and reads all four seed environment variables.
 - **V:** fixed default seeds; one untimed Aho-Corasick scan before the timed scans.
 - **Osprey:** Aho-Corasick states, buffers and the clock live behind a C bridge (`bridge.c`, 171 lines), including the 128-bit multiply; the tree and automaton logic run in Osprey. Fixed default seeds; one untimed scan; `verify` needs test fixtures not in this repository.
 - **Cleverlang:** seed constants are compile time values in `bench.clvr`. `Cleverlang` is the binary built from the compiler's generated C with `clang -O3 -march=native`; `Cleverlang-O2` is the compiler's default C build (`cc -O2`). Overflow and bounds checks stay on in both.

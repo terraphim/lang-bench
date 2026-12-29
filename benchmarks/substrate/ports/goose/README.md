@@ -35,7 +35,7 @@ Binaries used by the harness: `goose-ac`, `goose-hash`, `goose-btree` for `Goose
 
 ## Seeds and caveats
 
-- All Goose ports use the default seeds; they do not read the seed environment variables or accept seed options. The harness compares their sinks with Rust for the same child environment, so select `Goose` only on the default seeds or with Rust at matching defaults.
+- All Goose bench binaries read the optional decimal environment variables `WORD_SEED_MUL`, `AC_HAY_SEED`, `BT_SEED` and `RM_ITERS`, falling back to the reference defaults when unset.
 - The C tier moves only Aho-Corasick scanning and hashing to C. The pure variants keep those in Goose and share `goose-btree`.
-- The Goose B+ tree was timed and checked on the default seeds only. The published article records that with one other seed the B+ tree stops with an index-out-of-bounds error, cause not yet found.
+- The published December 2026 Goose timings were recorded on the default seeds before an interior-merge child-offset and `IMIN` underflow bug in `libs/bbtree/bbtree.goose` was fixed. The current tree fixes that bug and matches the Rust reference sinks on the default, A, B and heavy-delete seed sets.
 - The package tests, the golden fixtures (`testdata/*.tsv`) and the rest of the package tree are not in this repository.

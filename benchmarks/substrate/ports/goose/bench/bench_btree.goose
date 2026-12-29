@@ -9,10 +9,25 @@ fn lcg_next(s: u64&) -> u64 {
     s = s * 6364136223846793005 + 1442695040888963407;
     return s >> 11;
 }
+fn env_u64(name: const u8[:], fallback: u64) -> u64 {
+    var buf: u8[>..] = [];
+    if !env(name, buf) { return fallback; }
+    assert(buf.len > 0);
+    var acc: u64 = 0;
+    for b in buf {
+        assert(b >= '0' && b <= '9');
+        let d = (b - '0') as u64;
+        assert(acc <= (0xffffffffffffffff - d) / 10);
+        acc = acc * 10 + d;
+    }
+    return acc;
+}
 fn ::main() {
     let n: u64 = 200000;
+    let bt_seed = env_u64("BT_SEED", 0x9e3779b97f4a7c15);
+    let rm_iters = env_u64("RM_ITERS", 100000) as i64;
     var m = bbtree::bm_new<i64, u64>();
-    var g: u64 = 0x9e3779b97f4a7c15;
+    var g: u64 = bt_seed;
     let t0 = clock_ns();
     for i in 0..200000 {
         let k = (lcg_next(g) % (n * 4)) as i64;
@@ -28,7 +43,7 @@ fn ::main() {
     let get_ns = clock_ns() - t1;
     var rm = 0;
     let t2 = clock_ns();
-    for i in 0..100000 {
+    for i in 0..rm_iters {
         if bbtree::bm_remove(m, (lcg_next(g) % (n * 4)) as i64) { rm += 1; }
     }
     let rm_ns = clock_ns() - t2;

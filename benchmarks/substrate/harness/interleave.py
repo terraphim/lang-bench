@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import platform
 import random
@@ -23,6 +24,12 @@ import tempfile
 from pathlib import Path
 
 SEED_ENV_VARS = ("WORD_SEED_MUL", "AC_HAY_SEED", "BT_SEED", "RM_ITERS")
+STRATA_LANGUAGES = ("Strata", "Strata-inlined")
+STRATA_SEED_FLAGS = (
+    ("WORD_SEED_MUL", "--word-mul"),
+    ("AC_HAY_SEED", "--hay-seed"),
+    ("BT_SEED", "--bt-seed"),
+)
 
 METRICS = (
     "ac_build_ns",
@@ -101,6 +108,19 @@ def resolve_languages(names: list[str], bin_dir: str, allow_missing: bool) -> tu
             + ". Build them or pass --allow-missing to run only the languages present (Rust is required)."
         )
     return available, missing
+
+
+def commands_for_language(language: str, seed_env: dict[str, str]) -> list[list[str]]:
+    """Return the command list for `language`, forwarding CLI seed flags where needed."""
+    commands = [list(command) for command in LANGUAGES[language]]
+    if language in STRATA_LANGUAGES:
+        extra: list[str] = []
+        for env_name, flag in STRATA_SEED_FLAGS:
+            if env_name in seed_env:
+                extra.extend([flag, seed_env[env_name]])
+        if extra:
+            commands = [command + extra for command in commands]
+    return commands
 
 
 def round_orders(languages: list[str], rounds: int, seed: int) -> list[list[str]]:
@@ -305,11 +325,15 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.rounds < 1:
         raise HarnessError("--rounds must be at least 1")
-    if args.timeout <= 0:
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
         raise HarnessError("--timeout must be positive")
+    if args.load_gate is not None and (not math.isfinite(args.load_gate) or args.load_gate <= 0):
+        raise HarnessError("--load-gate must be positive")
     if os.name != "posix":
         raise HarnessError("this harness supports POSIX systems only")
     if args.pin_cpu is not None:
+        if args.pin_cpu < 0:
+            raise HarnessError("--pin-cpu must be non-negative")
         if not sys.platform.startswith("linux") or shutil.which("taskset") is None:
             raise HarnessError("--pin-cpu needs Linux and taskset")
 
@@ -329,10 +353,15 @@ def main(argv: list[str] | None = None) -> int:
                 raise HarnessError(f"{name} must be a decimal integer, got {value!r}")
             seed_env[name] = value
 
+    commands_by_lang = {
+        name: commands_for_language(name, seed_env) for name in languages
+    }
+
     shuffle_seed = args.seed if args.seed is not None else int.from_bytes(os.urandom(8), "big")
     orders = round_orders(languages, args.rounds, shuffle_seed)
 
     rows: list[dict] = []
+    reference: dict[str, list[int]] | None = None
     with tempfile.TemporaryDirectory(prefix="substrate-harness-") as workspace:
         env = {
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
@@ -352,7 +381,7 @@ def main(argv: list[str] | None = None) -> int:
                 before = round(os.getloadavg()[0], 6)
                 metrics, sinks = run_language(
                     language,
-                    LANGUAGES[language],
+                    commands_by_lang[language],
                     bin_dir,
                     env,
                     args.timeout,
@@ -374,8 +403,10 @@ def main(argv: list[str] | None = None) -> int:
                     f"round {round_index} {language} load {before:.2f} to {after:.2f}",
                     file=sys.stderr,
                 )
+            # Fail fast: verify every sink against Rust at the end of each round.
+            reference = check_sinks(rows)
 
-    reference = check_sinks(rows)
+    assert reference is not None
 
     payload = {
         "schema_version": SCHEMA_VERSION,
@@ -388,7 +419,7 @@ def main(argv: list[str] | None = None) -> int:
             "languages": languages,
             "allow_missing": bool(args.allow_missing),
             "seed_env": seed_env,
-            "commands": {name: LANGUAGES[name] for name in languages},
+            "commands": commands_by_lang,
         },
         "environment": {
             "platform": sys.platform,
@@ -399,9 +430,23 @@ def main(argv: list[str] | None = None) -> int:
     }
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = out_path.with_name(out_path.name + ".tmp")
-    temporary.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
-    os.replace(temporary, out_path)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=out_path.parent,
+            prefix=out_path.name + ".",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            tmp_path = Path(handle.name)
+            handle.write(json.dumps(payload, indent=1) + "\n")
+        os.replace(tmp_path, out_path)
+    except BaseException:
+        if tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink()
+        raise
 
     print_summary(rows, languages, reference)
     print(f"wrote {out_path}")

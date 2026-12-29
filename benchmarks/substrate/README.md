@@ -34,13 +34,13 @@ The harness resolves binaries by name inside the directory given to `--bin-dir`.
 |---|---|---|---|
 | `Rust` | `reference/rust` | `rust` | environment variables `WORD_SEED_MUL`, `AC_HAY_SEED`, `BT_SEED`, `RM_ITERS` |
 | `Blood` | `ports/blood` | `blood` | same four environment variables |
-| `Goose` | `ports/goose` | `goose-ac`, `goose-hash`, `goose-btree` | fixed default seeds |
-| `Goose-pure` | `ports/goose` | `goose-ac_pure`, `goose-hash_pure`, `goose-btree` | fixed default seeds |
+| `Goose` | `ports/goose` | `goose-ac`, `goose-hash`, `goose-btree` | same four environment variables |
+| `Goose-pure` | `ports/goose` | `goose-ac_pure`, `goose-hash_pure`, `goose-btree` | same four environment variables |
 | `V` | `ports/v` | `v` (run with `bench`) | fixed default seeds |
 | `Osprey` | `ports/osprey` | `osprey-ac`, `osprey-hash`, `osprey-btree` (each run with `bench`) | fixed default seeds |
 | `Cleverlang` | `ports/cleverlang` | `clever-o3` | fixed at compile time |
 | `Cleverlang-O2` | `ports/cleverlang` | `clever-o2` | fixed at compile time |
-| `Strata` | `ports/strata` | `strata` | CLI options `--word-mul`, `--hay-seed`, `--bt-seed`; not forwarded by the harness |
+| `Strata` | `ports/strata` | `strata` | CLI options `--word-mul`, `--hay-seed`, `--bt-seed` (forwarded by the harness from `WORD_SEED_MUL`, `AC_HAY_SEED`, `BT_SEED`) |
 | `Strata-inlined` | `ports/strata` | `strata` (run with `--hash-variant inlined`) | same as Strata |
 
 Goose C tier and Goose-pure share the `goose-btree` binary because the B+ tree port is the same code in both; the C tier differs in the Aho-Corasick scan and hashing.
@@ -76,11 +76,11 @@ Behaviour:
 
 - A requested binary that is missing or not executable is an error unless `--allow-missing` is given.
 - Each run gets a minimal environment: `PATH`, a fresh temporary `HOME` and `TMPDIR`, `LANG=C`, and any of the four seed variables that are set on the harness.
-- The sink lines `ac_hits`, `hash_sink` and `bt_sink` are compared with Rust after every session. Any mismatch, any non-zero exit, any timeout and any missing output row aborts the run, prints no timings and writes no output file.
+- The sink lines `ac_hits`, `hash_sink` and `bt_sink` are compared with Rust after every round (fail-fast). Any mismatch, any non-zero exit, any timeout and any missing output row aborts the run, prints no timings and writes no output file.
 - For Goose and Goose-pure, `ac_hits` is printed as `dense:packed`; the harness requires the dense count to equal Rust and the packed count to equal the dense count.
 - The JSON contains the configuration, shuffle seed, seed variables, per-row timings and load averages. It contains no absolute paths or host names. See `harness/schema.json`.
 
-Alternate seeds: set the seed variables in the environment of the harness. Only Rust, Blood and (through CLI options, run directly rather than through the harness) Strata accept alternate seeds. Fixed-seed ports intentionally fail the sink check under alternate seeds; run e.g. `--languages Rust,Blood` for an alternate-seed session.
+Alternate seeds: set the seed variables in the environment of the harness. Rust, Blood and Goose accept all four environment variables; Strata and Strata-inlined receive `WORD_SEED_MUL`, `AC_HAY_SEED` and `BT_SEED` as CLI flags (no `RM_ITERS` option). Fixed-seed ports intentionally fail the sink check under alternate seeds; run e.g. `--languages Rust,Blood,Goose,Goose-pure` for an alternate-seed session.
 
 ## Results
 
@@ -90,4 +90,4 @@ Alternate seeds: set the seed variables in the environment of the harness. Only 
 - `interleave-linux-session1.json` and `interleave-linux-session2.json`: the two Linux sessions behind the six-language article (Rust, Goose, Goose-pure, V, Osprey, Cleverlang, Cleverlang-O2; 11 rounds each).
 - `interleave-macos-loaded.json`: an earlier seven-round session on a loaded Mac, kept for Strata (macOS arm64 only), with load averages between 32 and 45. Treat it as indicative only.
 
-Run `python3 results/summarize.py` to regenerate the median, min to max and ratio tables from the raw files. Do not edit raw files; add new sessions next to them.
+Run `python3 results/summarize.py` to verify sinks and regenerate the median and ratio tables from the raw files (pass `--spread` to include `[min-max]` ranges). Do not edit raw files; add new sessions next to them.
