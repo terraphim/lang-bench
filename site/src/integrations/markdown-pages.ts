@@ -89,6 +89,12 @@ function simplify(node: Element, pageUrl: string): ElementContent[] {
 	if (isNoise(node)) return [];
 	const names = classes(node);
 	if (node.tagName === 'pre') return [codeBlock(node)];
+	// A drawing becomes its Mermaid source again, below its title.
+	if (names.includes('lb-diagram')) {
+		const code = element('code', [text(String(node.properties.dataMermaid))]);
+		code.properties.className = ['language-mermaid'];
+		return [element('pre', [code])];
+	}
 	for (const name of ['href', 'src'] as const) {
 		const value = node.properties[name];
 		if (typeof value === 'string') node.properties[name] = new URL(value, pageUrl).href;
