@@ -12,7 +12,11 @@ interface Visitor {
 }
 
 /** A cell with more characters than this needs several lines on a phone. */
-const LONG = 24;
+const LONG = 18;
+
+/** A cell that holds figures, for example "0.42", "13.18 s", "1.36 / 1.33", "66 of 85" or "1.83 (packed 0.94)". */
+const FIGURES =
+	/^[~<>+-]?\d[\d.,]*(\s?(x|%|ms|s|min|MB|GB|KB))?(\s(\/|to|of)\s\d[\d.,]*(\s?(x|%|ms|s))?)?(\s\([^)]+\))?$/;
 
 const find = (node: HastNode, tag: string): HastNode[] =>
 	(node.children ?? []).flatMap((child) => [
@@ -20,9 +24,9 @@ const find = (node: HastNode, tag: string): HastNode[] =>
 		...find(child, tag),
 	]);
 
-/** Marks the columns that hold text. The first column names the row, so it stays narrow. */
-const markLongColumns = {
-	name: 'lang-bench-long-columns',
+/** Marks the columns of figures and of long text. The first column names the row, so it stays narrow. */
+const markColumns = {
+	name: 'lang-bench-columns',
 	element: {
 		filter: ['table'],
 		visit(node: HastNode, ctx: Visitor) {
@@ -31,9 +35,20 @@ const markLongColumns = {
 			);
 			for (let index = 1; index < rows[0]!.length; index += 1) {
 				const cells = rows.flatMap((row) => row[index] ?? []);
-				if (cells.some((cell) => ctx.textContent(cell).trim().length > LONG)) {
-					for (const cell of cells) ctx.setProperty(cell, 'class', 'lb-long');
-				}
+				const texts = cells.map((cell) => ctx.textContent(cell).trim());
+				const figures = texts.slice(1).filter(Boolean);
+				const kind =
+					figures.length > 0 && figures.every((value) => FIGURES.test(value))
+						? 'lb-figures'
+						: texts.some((value) => value.length > LONG)
+							? 'lb-long'
+							: undefined;
+				if (!kind) continue;
+				cells.forEach((cell, row) => {
+					// A figure with a note in brackets takes more than one line.
+					const note = kind === 'lb-figures' && texts[row]!.includes('(');
+					ctx.setProperty(cell, 'class', note ? 'lb-figures lb-note' : kind);
+				});
 			}
 		},
 	},
@@ -73,7 +88,7 @@ export default function markdownTables(): AstroIntegration {
 					throw new Error('the Markdown processor takes no plugin, so post tables cannot scroll');
 				}
 				// The second plugin replaces the table, so the marks come first.
-				options.hastPlugins.push(markLongColumns, scrollTables);
+				options.hastPlugins.push(markColumns, scrollTables);
 			},
 		},
 	};

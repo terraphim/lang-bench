@@ -1,9 +1,13 @@
 ---
+/** The name of the site beside its mark: two equal bars, because both outputs must be the same. */
 const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
-const [stem, ...rest] = siteTitle.split('-');
-const suffix = rest.length > 0 ? `-${rest.join('-')}` : '';
 ---
 
 <a href={siteTitleHref} class="site-title sl-flex">
-	<span translate="no"><span class="lb-site-stem">{stem}</span><span class="lb-site-suffix">{suffix}</span></span>
+	<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+		<circle cx="14" cy="14" r="14" fill="var(--lb-title)"></circle>
+		<path d="M9 11.5h10M9 16.5h10" stroke="var(--lb-bg)" stroke-width="2.25" stroke-linecap="round"
+		></path>
+	</svg>
+	<span translate="no">{siteTitle}</span>
 </a>

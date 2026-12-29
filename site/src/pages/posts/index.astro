@@ -14,12 +14,14 @@ import { POSTS, displayDate } from '../../data/posts';
 		<p class="lb-prose">
 			These articles tell how we made each port, what we measured and what we did not check.
 		</p>
-		<ul class="lb-entry-list">
+		<ul class="lb-entry-list lb-marked">
 			{
 				POSTS.map((post) => (
 					<li>
 						<div class="lb-entry-head">
-							<a href={post.url}>{post.title}</a>
+							<a href={post.url} style={`view-transition-name: post-${post.id}`}>
+								{post.title}
+							</a>
 							<time datetime={post.date}>{displayDate(post.date)}</time>
 						</div>
 						<p>{post.summary}</p>

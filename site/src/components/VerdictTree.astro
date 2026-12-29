@@ -1,0 +1,46 @@
+---
+/** Every language below its verdict. A language with two verdicts appears twice, with its workloads. */
+import { LANGUAGES, LANGUAGE_ORDER } from '../data/languages';
+import { verdictsForLanguage, workloadLabel } from '../data/site';
+import type { VerdictId } from '../data/types';
+import VerdictBadge from './VerdictBadge.astro';
+
+const STATES: readonly VerdictId[] = ['cleared', 'warming-up', 'benched'];
+
+const branches = STATES.map((state) => ({
+	state,
+	languages: LANGUAGE_ORDER.flatMap((slug) => {
+		const all = verdictsForLanguage(slug);
+		const own = all.filter((verdict) => verdict.verdict === state);
+		if (own.length === 0) return [];
+		const workloads =
+			own.length === all.length
+				? 'Every workload'
+				: own.map((verdict) => workloadLabel(verdict.workload)).join(', ');
+		return [{ slug, name: LANGUAGES[slug].name, workloads }];
+	}).sort((a, b) => a.name.localeCompare(b.name, 'en-GB')),
+})).filter((branch) => branch.languages.length > 0);
+---
+
+<ul class="lb-tree">
+	{
+		branches.map(({ state, languages }) => (
+			<li>
+				<details open>
+					<summary>
+						<VerdictBadge verdict={state} />
+					</summary>
+					<ul class="lb-tree-leaves">
+						{languages.map(({ slug, name, workloads }) => (
+							<li>
+								<span class="lb-tree-row">
+									<a href={`/languages/${slug}/`}>{name}</a> <span>{workloads}</span>
+								</span>
+							</li>
+						))}
+					</ul>
+				</details>
+			</li>
+		))
+	}
+</ul>
