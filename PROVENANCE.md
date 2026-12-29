@@ -152,7 +152,7 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `subrosa/habits.sh` | `89c4386b62e5f8b1ac172b1b102c9aacb729d7844a5507314d89b6b5ff722423` |
 | `subrosa/habits/Cargo.toml` | `50c8f95d28e27609d5583585ac5eb4339ea59fe7a4fde8822d23852746beb167` |
 | `subrosa/habits/src/lib.rs` | `3565088b32d4a2fc15d8125c4fa20ce405f0eac10055f5c0ee092257a7d2a485` |
-| `subrosa/open-workspace.sh` | `19620dcf6e2fbe46086bf4e0acbb282a68217739ea2d01c190be6a648847c5b2` |
+| `subrosa/open-workspace.sh` | `fb112fbc24228fdc8478c4de908ff573fc085dbd3389fbac69b1ac53534f398d` |
 | `subrosa/probe-rustix/Cargo.toml` | `bdc0c190e9edcb620dd83d178129eb7845356a10921eaa1810f1f0245379fe80` |
 | `subrosa/probe-rustix/src/lib.rs` | `09d95412ab62f710aa1c7132ffbbac21e3ecc1ade3498811498ad169632fb1fd` |
 | `subrosa/probe.sh` | `532f2dc8f4e6fe2f3348d4d370f90b3a850e22f457c242d473fa30512d570c86` |

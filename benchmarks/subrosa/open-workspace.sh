@@ -11,6 +11,7 @@ sleep 3 # Subrosa does not reuse a result when an input changed a moment before 
 for i in 1 2 3; do
   tool sr "$DIR" "$RUN/state" --format json test --workspace --locked > "$RUN/run$i.jsonl" 2> "$RUN/run$i.err"
   code=$?
+  jq -es 'any(.[]; .type == "case")' "$RUN/run$i.jsonl" > "$RUN/check.txt" || { echo "run $i: exit $code and no test case. See $RUN/run$i.err" >&2; exit 1; }
   jq -rs --arg run "run $i" --arg code "$code" '[.[] | select(.type == "case")] as $c
     | "\($run): exit \($code), \($c | length) cases, \([$c[] | select(.reused)] | length) reused, \([$c[] | select(.outcome == "failed")] | length) failed"' "$RUN/run$i.jsonl"
 done
