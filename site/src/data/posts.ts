@@ -25,7 +25,7 @@ export const POSTS = [
 		url: post('rattle-timed'),
 		date: '2026-12-29',
 		finding:
-			'Rattle takes 0.37 to 1.36 times as long as our Rust reference. Its memory safety proofs add about ten seconds to a build, and the instructions of the port stay the same.',
+			'Rattle takes 0.37 to 1.36 times as long as our Rust reference. Its memory safety proofs add about ten seconds to a build. With and without them, the ratios differ by at most 0.03.',
 		summary: 'The four workloads in Rattle, with and without proofs, on three seed sets.',
 	},
 	{

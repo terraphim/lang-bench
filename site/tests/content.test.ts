@@ -421,7 +421,9 @@ describe('links to the repository', () => {
 				rows.filter((row) => row.round === round).map((row) => row.lang),
 			);
 			// Each round is one block that holds every language once, and the order changes between rounds.
-			expect(rows.map((row) => row.lang)).toEqual(rounds.flat());
+			expect(rows.map((row) => [row.round, row.lang])).toEqual(
+				rounds.flatMap((order, round) => order.map((lang) => [round, lang])),
+			);
 			const languages = [...raw.config.languages].sort();
 			expect(languages.length).toBeGreaterThanOrEqual(4);
 			for (const round of rounds) expect([...round].sort()).toEqual(languages);

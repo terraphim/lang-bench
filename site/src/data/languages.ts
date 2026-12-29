@@ -137,7 +137,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		found: [
 			'The outputs match Rust on the default seeds and on two other seed sets. The raw files record every run.',
 			'With proofs, Rattle took 0.37 to 1.36 times as long as Rust. It took less time on seven of the eight workloads.',
-			'The port has the same instructions with and without proofs. The ratios of the two builds differ by at most 0.03.',
+			'With and without proofs, the ratios differ by at most 0.03. The instruction listings of the port match, once the addresses of data are masked.',
 			'The proofs cost build time. The port builds in about 0.8 seconds without them, and in 8 to 13 seconds with them.',
 		],
 		source: 'benchmarks/substrate/ports/rattle',

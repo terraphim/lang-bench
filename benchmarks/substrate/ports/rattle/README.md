@@ -46,7 +46,7 @@ The proofs cover memory safety only. They do not say that the matcher, the hashe
 
 ## What the proofs cost
 
-**Run time.** We found no difference in the instructions of the port. After you build both programs, compare them from `benchmarks/substrate`. You need `objdump`:
+**Run time.** The ratios to Rust with and without proofs differ by at most 0.03. The instruction listings of the port match, once the addresses of data are masked. After you build both programs, compare them from `benchmarks/substrate`. You need `objdump`:
 
 ```sh
 python3 ports/rattle/compare_builds.py ports/rattle/bazel-bin/bench_proved ports/rattle/bazel-bin/bench_unproved
@@ -60,11 +60,11 @@ library functions=309 same instructions=293 same data=281
 port instructions=19003
 ```
 
-- **Port, instructions:** every instruction, constant and call target is the same.
-- **Port, data:** ten functions refer to one address with other bytes behind it. It is the address of the allocator object. The object is empty, and `allocate` does not read the address.
+- **Port, instructions:** the listings of all 31 functions match. Constants and direct call targets are compared. A reference to data is compared by section only, so this level does not see a reference that moves inside one section.
+- **Port, data:** 21 functions also have the same first 16 bytes behind each reference to read-only data. Ten functions refer to one address with other bytes behind it. It is the address of the allocator object. The object is empty, and `allocate` does not read the address.
 - **Library:** 16 functions differ. In those that we looked at, `objdump` reads the data after a function as code.
 
-The script does not compare where the code is in memory. That can change the speed too.
+This compares listings. It does not measure speed, and it does not prove that the proofs are free.
 
 **Build time.** We changed code in every file before each build, so that Bazel could not reuse a result of the port. The compiler was already built.
 

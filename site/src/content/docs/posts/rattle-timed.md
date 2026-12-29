@@ -10,7 +10,7 @@ So we did the work. We built the compiler, got a Rattle port of the same four wo
 ## The short version
 
 - **Rattle takes 0.37 to 1.36 times as long as our Rust reference.** It takes less time on seven of the eight workloads. The matcher build is the exception.
-- **We found no run time cost of the proofs in the code.** The 31 functions of the port have the same instructions with and without proofs. The measured ratios differ by at most 0.03.
+- **With and without proofs, the times are close.** The ratios differ by at most 0.03. The instruction listings of the port match in both builds, once the addresses of data are masked.
 - **The proofs cost build time.** The port builds in about 0.8 seconds without them and in 8 to 13 seconds with them.
 - **The outputs match Rust on three seed sets,** and the raw files record every run. Rattle and Blood are the first two languages here with a **cleared** verdict.
 - **The proofs cover memory safety only.** They do not say that a hash is the right hash.
@@ -65,9 +65,15 @@ This closes a gap in our own rules. A verdict of **cleared** needs matches on ot
 
 ### Run time
 
-We compared the machine code of the two timed programs, function by function. The 31 functions of the port have 19,003 instructions. Every instruction, constant and call target is the same in both programs. Only the addresses differ. As a test, we changed one bit of a hash constant in a copy, and the target of one call in another. The comparison found both.
+The timings show small gaps between the two builds. FxHash took longer in the build with proofs in 42 of 64 rounds. The median gap in the four sessions was between 0.4 per cent less and 2.4 per cent more. We do not know the cause. The place of the code in memory can have such an effect, but we did not test that.
 
-The timings still show small gaps. FxHash took longer in the build with proofs in 42 of 64 rounds. The median gap in the four sessions was between 0.4 per cent less and 2.4 per cent more. We do not know the cause. The place of the code in memory can have such an effect, but we did not test that.
+We also compared the machine code of the two timed programs, function by function:
+
+- **Instructions:** the listings of all 31 functions of the port match, 19,003 instructions in total. Constants and direct call targets are part of the comparison. The addresses of data are masked, because they move.
+- **Data:** in 21 functions, the data behind the masked addresses matches too. In the other ten, one address has other bytes behind it. We traced it to the allocator object, which is empty.
+- **Test of the comparison:** we changed one bit of a hash constant in a copy, and the target of one call in another. It found both.
+
+This check compares listings. It does not measure speed, and it does not prove that the proofs are free.
 
 ### Build time
 
