@@ -1,0 +1,109 @@
+terraphim-core: commit 53f23cd290d4dc544e2b6aaea4b593e2f2b4dea3, 0 changed files, rustc 1.99.0 (b940084d7 2026-09-28)
+run 1: exit 0, 692 cases, 0 reused, 0 failed
+run 2: exit 0, 692 cases, 588 reused, 0 failed
+run 3: exit 0, 692 cases, 588 reused, 0 failed
+== not reused in run 3
+ignored terraphim_automata terraphim_automata crates/terraphim_automata/src/matcher.rs - matcher::compute_concepts_matched (line 218)
+ignored terraphim_automata terraphim_automata crates/terraphim_automata/src/matcher.rs - matcher::thesaurus_from_terms (line 249)
+ignored terraphim_automata terraphim_automata tests::test_load_thesaurus_from_url
+ignored terraphim_rolegraph terraphim_rolegraph tests::test_is_all_terms_connected_by_path_true
+passed terraphim_librarian librarian a_gate_report_for_another_base_does_not_count
+passed terraphim_librarian librarian a_lost_head_swap_and_a_changed_file_are_detected
+passed terraphim_librarian librarian an_audit_write_that_fails_after_the_commit_names_the_new_revision
+passed terraphim_librarian librarian apply_by_commits_the_approved_record_chain
+passed terraphim_librarian librarian apply_gates_again_with_the_current_sources
+passed terraphim_librarian librarian apply_reads_records_and_takes_no_states_from_the_caller
+passed terraphim_librarian librarian apply_refuses_an_approved_set_that_raises_new_alarms
+passed terraphim_librarian librarian apply_refuses_while_a_revision_is_off_the_head_chain
+passed terraphim_librarian librarian records_round_trip_and_a_layer_without_them_keeps_its_keys
+passed terraphim_librarian librarian revisions_commit_load_and_refuse_a_stale_parent
+passed terraphim_librarian librarian states_waits_on_needs_and_apply_commits_one_revision
+passed terraphim-markdown-parser limits_lossless mixed_line_endings_accepted
+passed terraphim-markdown-parser limits_lossless recovering_preserves_plain_paragraphs
+passed terraphim-markdown-parser limits_lossless recovering_reports_complete_for_valid_document
+passed terraphim-markdown-parser limits_lossless strict_accepts_input_at_limit_boundary
+passed terraphim-markdown-parser limits_lossless strict_never_returns_partial_output_on_error
+passed terraphim-markdown-parser limits_lossless strict_parses_valid_document
+passed terraphim-markdown-parser limits_lossless strict_rejects_oversized_output
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_composite_ids
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_multiple_chapters
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_nested_headings
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_preserves_block_ulids
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_single_chapter
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_token_count
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_with_section_types
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::build_heading_tree_all_levels
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::build_heading_tree_attaches_blocks
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::build_heading_tree_empty
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::build_heading_tree_simple
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::classify_sections_applies_config
+passed terraphim-markdown-parser terraphim-markdown-parser tests::inserts_list_item_inline_ids
+passed terraphim-markdown-parser terraphim-markdown-parser tests::inserts_paragraph_ids
+passed terraphim-markdown-parser terraphim-markdown-parser tests::iterative_normalization_stabilizes
+passed terraphim-markdown-parser terraphim-markdown-parser tests::normalize_returns_blocks
+passed terraphim_rolegraph perf_golden perf_scenario_outputs_match_golden
+passed terraphim_rolegraph terraphim_rolegraph tests::test_graph_stats_serialization
+passed terraphim_rolegraph terraphim_rolegraph tests::test_rolegraph
+passed terraphim_rolegraph terraphim_rolegraph tests::test_rolegraph_serialization
+passed terraphim_rolegraph terraphim_rolegraph tests::test_rolegraph_sync_serialization
+passed terraphim_rolegraph terraphim_rolegraph tests::test_serialization_edge_cases
+passed terraphim_types decomposition_compat public_paths_preserved
+passed terraphim_types terraphim_types crates/terraphim_types/src/document.rs - document::Document (line 80)
+passed terraphim_types terraphim_types crates/terraphim_types/src/document.rs - document::QualityScore::composite (line 344)
+passed terraphim_types terraphim_types crates/terraphim_types/src/document.rs - document::QualityScore::try_new (line 312)
+passed terraphim_types terraphim_types crates/terraphim_types/src/lib.rs - (line 26)
+passed terraphim_types terraphim_types crates/terraphim_types/src/lib.rs - (line 53)
+passed terraphim_types terraphim_types crates/terraphim_types/src/lib.rs - (line 78)
+passed terraphim_types terraphim_types crates/terraphim_types/src/mcp_tool.rs - mcp_tool::McpToolEntry (line 15)
+passed terraphim_types terraphim_types crates/terraphim_types/src/mcp_tool.rs - mcp_tool::McpToolEntry::new (line 54)
+passed terraphim_types terraphim_types crates/terraphim_types/src/persona.rs - persona::PersonaDefinition::from_file (line 153) - compile
+passed terraphim_types terraphim_types crates/terraphim_types/src/persona.rs - persona::PersonaDefinition::from_toml (line 116)
+passed terraphim_types terraphim_types crates/terraphim_types/src/persona.rs - persona::PersonaDefinition::to_toml (line 172)
+passed terraphim_types terraphim_types crates/terraphim_types/src/procedure.rs - procedure (line 8)
+passed terraphim_types terraphim_types crates/terraphim_types/src/role.rs - role::RoleName (line 23)
+passed terraphim_types terraphim_types crates/terraphim_types/src/role.rs - role::RoleName::new (line 52)
+passed terraphim_types terraphim_types crates/terraphim_types/src/search.rs - search::SearchQuery (line 103)
+passed terraphim_types terraphim_types crates/terraphim_types/src/search.rs - search::SearchQuery (line 85)
+passed terraphim_types terraphim_types crates/terraphim_types/src/validation.rs - validation::truncate_utf8_safe (line 54)
+passed terraphim_types terraphim_types mcp_tool::tests::test_mcp_tool_entry_new
+passed terraphim_types terraphim_types mcp_tool::tests::test_mcp_tool_entry_search_text
+passed terraphim_types terraphim_types mcp_tool::tests::test_mcp_tool_entry_search_text_without_tags
+passed terraphim_types terraphim_types mcp_tool::tests::test_mcp_tool_entry_with_schema
+passed terraphim_types terraphim_types mcp_tool::tests::test_mcp_tool_entry_with_tags
+passed terraphim_types terraphim_types procedure::tests::test_captured_procedure_add_step
+passed terraphim_types terraphim_types procedure::tests::test_captured_procedure_json_roundtrip
+passed terraphim_types terraphim_types procedure::tests::test_captured_procedure_merge_steps
+passed terraphim_types terraphim_types procedure::tests::test_captured_procedure_record_execution
+passed terraphim_types terraphim_types shared_learning::tests::test_in_memory_store_archive_stale
+passed terraphim_types terraphim_types shared_learning::tests::test_in_memory_store_auto_promote_on_effective
+passed terraphim_types terraphim_types shared_learning::tests::test_in_memory_store_insert_and_get
+passed terraphim_types terraphim_types shared_learning::tests::test_in_memory_store_list_by_trust
+passed terraphim_types terraphim_types shared_learning::tests::test_in_memory_store_query_relevant
+passed terraphim_types terraphim_types shared_learning::tests::test_in_memory_store_query_respects_trust
+passed terraphim_types terraphim_types shared_learning::tests::test_in_memory_store_record_applied_and_effective
+passed terraphim_types terraphim_types shared_learning::tests::test_new_defaults_to_l1
+passed terraphim_types terraphim_types shared_learning::tests::test_promote_to_l1_from_l0
+passed terraphim_types terraphim_types shared_learning::tests::test_promote_to_l1_no_op_from_l1
+passed terraphim_types terraphim_types shared_learning::tests::test_promote_to_l2_from_l1
+passed terraphim_types terraphim_types shared_learning::tests::test_quality_metrics_meets_l2_criteria
+passed terraphim_types terraphim_types shared_learning::tests::test_quality_metrics_record_application
+passed terraphim_types terraphim_types shared_learning::tests::test_shared_learning_default_suggestion_status
+passed terraphim_types terraphim_types shared_learning::tests::test_shared_learning_extract_searchable_text
+passed terraphim_types terraphim_types shared_learning::tests::test_shared_learning_generate_wiki_page_name
+passed terraphim_types terraphim_types shared_learning::tests::test_shared_learning_new
+passed terraphim_types terraphim_types shared_learning::tests::test_shared_learning_promotion
+passed terraphim_types terraphim_types shared_learning::tests::test_shared_learning_should_sync_to_wiki
+passed terraphim_types terraphim_types tests::test_context_rot_critical
+passed terraphim_types terraphim_types tests::test_context_rot_fresh
+passed terraphim_types terraphim_types tests::test_context_rot_no_budget_returns_none
+passed terraphim_types terraphim_types tests::test_context_rot_warning
+passed terraphim_types terraphim_types tests::test_context_rot_zero_budget_is_critical
+passed terraphim_types terraphim_types tests::test_conversation_summary_preview_is_utf8_safe
+passed terraphim_types terraphim_types tests::test_routing_rule_creation
+passed terraphim_types terraphim_types tests::test_routing_rule_defaults
+passed terraphim_types terraphim_types tests::test_routing_rule_empty_patterns_fallback
+passed terraphim_types terraphim_types tests::test_routing_rule_multi_pattern_serde_roundtrip
+passed terraphim_types terraphim_types tests::test_routing_rule_new_multi
+passed terraphim_types terraphim_types tests::test_routing_rule_serialization
+passed terraphim_types terraphim_types tests::test_routing_rule_single_pattern_backcompat
+passed terraphim_types terraphim_types tests::test_routing_rule_with_patterns_builder

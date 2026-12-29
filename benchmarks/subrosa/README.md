@@ -32,10 +32,22 @@ python3 summarize.py my-rounds.txt
 
 `bash ripgrep.sh rounds` runs the five rounds of the article in the same rotated order.
 
+Count the reused passes in our open workspace terraphim-core. It needs Rust 1.99.0:
+
+```sh
+git clone https://github.com/terraphim/terraphim-core $WORK/core
+git -C $WORK/core checkout 53f23cd290d4dc544e2b6aaea4b593e2f2b4dea3
+export TOOLCHAIN=$(dirname "$(rustup which --toolchain 1.99.0 cargo)")
+bash open-workspace.sh $WORK/core core                  # every test, three times
+bash fixed-clock.sh $WORK/core $WORK/core-fixed         # a copy with a fixed time in terraphim_types
+bash open-workspace.sh $WORK/core-fixed core-fixed
+```
+
 Your times will differ from ours. These results must not differ:
 
 - All three tools report 1,388 passing tests.
 - The repeat run of Subrosa reuses 1,384 passes, and the run after the edit reuses 811.
+- On terraphim-core, runs 2 and 3 reuse 588 of 692 test cases, and no test fails. With the fixed time they reuse 647, and one test fails: `test_captured_procedure_record_execution` checks that the time moves on.
 - `probe.sh` ends with `8 caught, 1 missed, 0 unclear`. We added the third count after we recorded `results/2026-12-28-probe.txt`, so that file has the first two only. Subrosa misses plant `h`, which reads its file with a `syscall` instruction.
 
 ## Files
@@ -46,6 +58,8 @@ Your times will differ from ours. These results must not differ:
 | `ripgrep.sh` | The timings on ripgrep 16.0.0 |
 | `probe.sh`, `probe/`, `probe-rustix/`, `static-cat.c` | The search for false reuse. The `unsafe` system call in `probe/` is deliberate |
 | `habits.sh`, `habits/` | The eleven test habits |
+| `open-workspace.sh` | The reused passes in an open Cargo workspace |
+| `fixed-clock.sh` | A copy of terraphim-core with a fixed time in one crate |
 | `summarize.py` | The tables |
 | `results/` | The raw results |
 
@@ -62,6 +76,8 @@ Your times will differ from ours. These results must not differ:
 | `cargo-control-plant-h.txt` | Cargo fails on the same change |
 | `2026-12-28-probe.txt` | A new run of `probe.sh` from this folder |
 | `2026-12-28-ripgrep-round.txt` | One new round of `ripgrep.sh` from this folder |
+| `2026-12-29-terraphim-core.txt` | Three runs of terraphim-core, and each test that ran again |
+| `2026-12-29-terraphim-core-fixed-clock.txt` | The same with a fixed time in `terraphim_types` |
 
 In the three `probe-*.jsonl` files we replaced our home folder with `<home>`.
 
@@ -70,4 +86,4 @@ In the three `probe-*.jsonl` files we replaced our home folder with `<home>`.
 - We merged our first scripts into these four, and made the paths into variables.
 - We did not keep the output of the first run for the other eight plants. `2026-12-28-probe.txt` holds them all.
 - For the new run we built both programs from their release tags. The toolchain that Subrosa pins was not available to us, so we built it with `nightly-2026-11-18`.
-- The article also gives three figures from a private workspace: 156 tests, 66 reused and 112 reused. You cannot reproduce those.
+- The first version of the article gave three figures from a private workspace. On 29 December 2026 we replaced them by the counts of terraphim-core, which you can reproduce.
