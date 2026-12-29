@@ -70,7 +70,7 @@ The timings show small gaps between the two builds. FxHash took longer in the bu
 We also compared the machine code of the two timed programs, function by function:
 
 - **Instructions:** the listings of all 31 functions of the port match, 19,003 instructions in total. Constants and direct call targets are part of the comparison. The addresses of data are masked, because they move.
-- **Data:** in 21 functions, the data behind the masked addresses matches too. In the other ten, one address has other bytes behind it. We traced it to the allocator object, which is empty.
+- **Data:** in 21 functions, the first 16 bytes behind each address of read-only data match too. In the other ten, one address has other bytes behind it. We traced it to the allocator object, which is empty.
 - **Test of the comparison:** we changed one bit of a hash constant in a copy, and the target of one call in another. It found both.
 
 This check compares listings. It does not measure speed, and it does not prove that the proofs are free.
