@@ -37,8 +37,9 @@
 	--lb-dim: #717171;
 	--lb-mute: #8d8d8d;
 	--lb-line: #e4e4e4;
+	--lb-rule: #eeeeee;
+	--lb-rule-head: #cfcfcf;
 	--lb-ink-soft: rgb(32 32 32 / 0.045);
-	--lb-head: rgb(32 32 32 / 0.025);
 	--lb-ink-press: rgb(32 32 32 / 0.09);
 	--lb-ring:
 		0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 2px -1px rgb(0 0 0 / 0.08), 0 2px 5px rgb(0 0 0 / 0.04);
@@ -60,8 +61,9 @@
 	--lb-dim: #8f8f8f;
 	--lb-mute: #757575;
 	--lb-line: #2a2a2a;
+	--lb-rule: #242424;
+	--lb-rule-head: #444444;
 	--lb-ink-soft: rgb(255 255 255 / 0.055);
-	--lb-head: rgb(255 255 255 / 0.03);
 	--lb-ink-press: rgb(255 255 255 / 0.12);
 	--lb-ring: 0 0 0 1px rgb(255 255 255 / 0.09), 0 2px 5px rgb(0 0 0 / 0.3);
 	--lb-float: 0 0 0 0.5px rgb(255 255 255 / 0.18), 0 8px 20px rgb(0 0 0 / 0.5);
@@ -126,9 +128,14 @@ body {
 	border-radius: 0.375rem;
 }
 
-table,
+/* Digits of equal width also widen a hyphen, so headings and text keep the normal ones. */
+.lb-table-wrap td,
 .lb-chart {
 	font-variant-numeric: tabular-nums;
+}
+
+.lb-table-wrap :is(td.lb-long, .lb-text-table td:not(.lb-figures)) {
+	font-variant-numeric: normal;
 }
 
 /* The row marker: one soft highlight for each list. It slides to the row under the pointer.
@@ -1203,12 +1210,13 @@ table,
 	padding: 0.75rem var(--lb-cell) 0.5rem;
 	color: var(--lb-dim);
 	text-align: start;
+	text-wrap: pretty;
 }
 
 .sl-markdown-content .lb-table-wrap :is(th, td) {
 	padding: 0.5rem calc(var(--lb-cell) / 2);
 	border: 0;
-	border-top: 1px solid var(--lb-line);
+	border-top: 1px solid var(--lb-rule);
 	color: var(--lb-body);
 	font-weight: 400;
 	vertical-align: top;
@@ -1224,9 +1232,20 @@ table,
 
 .sl-markdown-content .lb-table-wrap thead th {
 	border-top: 0;
-	background: var(--lb-head);
+	border-bottom: 1px solid var(--lb-rule-head);
 	color: var(--lb-dim);
 	vertical-align: bottom;
+}
+
+.sl-markdown-content .lb-table-wrap tbody tr:first-child :is(th, td) {
+	border-top: 0;
+}
+
+/* A box around each code word makes a column of them hard to read. */
+.sl-markdown-content .lb-table-wrap code {
+	padding: 0;
+	background: none;
+	box-shadow: none;
 }
 
 .sl-markdown-content .lb-table-wrap tbody :is(th, td:first-child) {
@@ -1239,6 +1258,10 @@ table,
 	white-space: nowrap;
 }
 
+.sl-markdown-content .lb-table-wrap td.lb-figures {
+	color: var(--lb-title);
+}
+
 .sl-markdown-content .lb-table-wrap .lb-note {
 	white-space: normal;
 }
@@ -1249,6 +1272,7 @@ table,
 	box-sizing: content-box;
 	width: 20ch;
 	overflow-wrap: anywhere;
+	vertical-align: top;
 }
 
 .lb-text-table :is(th, td) {
@@ -1261,9 +1285,34 @@ table,
 }
 
 .sl-markdown-content .lb-table-wrap .lb-results-table :is(th, td) {
-	padding-block: 0.375rem;
+	padding-block: 0.25rem;
+	border-top: 0;
 	text-align: end;
 	white-space: nowrap;
+}
+
+.sl-markdown-content .lb-table-wrap .lb-results-table thead th {
+	padding-bottom: 0.5rem;
+	/* All names stand on the first line, and the builds hang below them. */
+	vertical-align: top;
+}
+
+.sl-markdown-content .lb-table-wrap .lb-results-table tbody tr:first-child :is(th, td) {
+	padding-top: 0.5rem;
+}
+
+.sl-markdown-content .lb-table-wrap .lb-results-table tbody tr:last-child :is(th, td) {
+	padding-bottom: 0.625rem;
+}
+
+/* The rows of one workload stand together. */
+.sl-markdown-content .lb-table-wrap .lb-results-table tbody tr:has(+ .lb-group) :is(th, td) {
+	padding-bottom: 0.5rem;
+}
+
+.sl-markdown-content .lb-table-wrap .lb-results-table .lb-group :is(th, td) {
+	padding-top: 0.5rem;
+	border-top: 1px solid var(--lb-rule);
 }
 
 .sl-markdown-content .lb-table-wrap .lb-results-table :is(th, td):first-child {
@@ -1272,15 +1321,26 @@ table,
 
 /* A long port name takes two lines, so that a table with many ports fits without a scroll. */
 .sl-markdown-content .lb-table-wrap .lb-results-table thead th:nth-child(n + 3) {
+	/* Every port gets the same width, whatever the length of its name. */
+	width: calc(72% / var(--lb-ports));
+	color: var(--lb-title);
 	white-space: normal;
 }
 
 .lb-results-table .lb-build {
+	display: block;
+	color: var(--lb-dim);
 	white-space: nowrap;
 }
 
+/* Grey for a port that took more time than Rust, dark and bold for one that took less. */
 .sl-markdown-content .lb-table-wrap .lb-results-table tbody td {
+	color: var(--lb-body);
+}
+
+.lb-results-table b {
 	color: var(--lb-title);
+	font-weight: 600;
 }
 
 .sl-markdown-content .lb-table-wrap .lb-results-table tbody td.lb-rust {
@@ -1296,6 +1356,14 @@ table,
 	.sl-markdown-content .lb-table-wrap {
 		margin-inline: calc(-1 * var(--lb-cell));
 	}
+}
+
+/* With many ports, less space between the columns keeps the table free of a scroll on tablets. */
+.sl-markdown-content
+	.lb-table-wrap
+	.lb-results-table:has(th:nth-child(8))
+	:is(th, td):not(:first-child, :last-child) {
+	padding-inline: 0.3125rem;
 }
 
 /* A table with many ports takes some of the free space beside the column. */
@@ -1322,10 +1390,7 @@ table,
 		position: sticky;
 		inset-inline-start: 0;
 		background: var(--lb-card);
-	}
-
-	.sl-markdown-content .lb-table-wrap thead th:first-child {
-		background: linear-gradient(var(--lb-head), var(--lb-head)), var(--lb-card);
+		box-shadow: 1px 0 var(--lb-rule);
 	}
 
 	.lb-post-table :is(th, td):first-child {
@@ -1354,9 +1419,18 @@ table,
 		clip-path: inset(50%);
 	}
 
+	/* Starlight puts a margin between blocks, and here the rows are blocks. */
+	.sl-markdown-content .lb-table-wrap .lb-stacks :is(tbody, tr) {
+		margin: 0;
+	}
+
 	.lb-stacks tbody tr {
 		padding: 0.75rem var(--lb-cell);
-		border-top: 1px solid var(--lb-line);
+		border-top: 1px solid var(--lb-rule);
+	}
+
+	.lb-stacks thead:first-child + tbody tr:first-child {
+		border-top: 0;
 	}
 
 	.sl-markdown-content .lb-table-wrap .lb-stacks tbody :is(th, td) {
@@ -1368,14 +1442,19 @@ table,
 		margin-top: 0.25rem;
 	}
 
-	.sl-markdown-content .lb-table-wrap .lb-stacks .lb-figures {
-		text-align: start;
-	}
-
 	.lb-stacks tbody td[data-label]::before {
 		content: attr(data-label);
 		display: block;
 		color: var(--lb-dim);
+		font-variant-numeric: normal;
+	}
+
+	/* A figure stands on the line of its label, so that the figures of a row form a column. */
+	.lb-stacks tbody td.lb-figures {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: 0;
 	}
 }
 

@@ -414,6 +414,37 @@ describe('posts', () => {
 		}
 	});
 
+	test('a results table prints a ratio in bold exactly when it is below 1.00', () => {
+		let bold = 0;
+		let plain = 0;
+		for (const path of ['/', '/results/substrate/', '/languages/goose/']) {
+			for (const [, cell] of main(page(path)).matchAll(/<td data-port="[^"]*">([\s\S]*?)<\/td>/g)) {
+				const ratio = Number(cell!.replace(/<[^>]*>/g, '').trim());
+				expect(ratio).toBeGreaterThan(0);
+				expect(/^\s*<b>[\d.]+<\/b>\s*$/.test(cell!)).toBe(ratio < 1);
+				if (ratio < 1) bold += 1;
+				else plain += 1;
+			}
+		}
+		expect(bold).toBeGreaterThan(0);
+		expect(plain).toBeGreaterThan(0);
+	});
+
+	test('a results table leaves a gap before the first row of each workload', () => {
+		const tables = [
+			...main(page('/results/substrate/')).matchAll(
+				/<table class="lb-results-table"[\s\S]*?<\/table>/g,
+			),
+		];
+		expect(tables.length).toBeGreaterThan(0);
+		for (const [table] of tables) {
+			const groups = [...table.matchAll(/<tr\b([^>]*\blb-group\b[^>]*)>/g)].map(
+				(row) => row[1]!.match(/data-metric="([^"]*)"/)?.[1],
+			);
+			expect(groups).toEqual(['ahash_ns', 'bt_insert_ns']);
+		}
+	});
+
 	test('a column of a post table is marked as figures only when every cell is one', () => {
 		const cells = POSTS.flatMap((post) =>
 			[...main(page(post.url)).matchAll(/<td(?: class="([^"]*)")?>([\s\S]*?)<\/td>/g)].map(
