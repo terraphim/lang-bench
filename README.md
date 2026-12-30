@@ -36,7 +36,7 @@ The first suite measures four **building blocks of a search tool**: Aho-Corasick
 
 The ratio is the median time of the port divided by the median time of the Rust reference, in the same session. Below 1.00 the port ran faster than our Rust reference code. That does not mean that the language beat Rust. The reference calls its crates the way an application does, and each port is one tuned program.
 
-The results tables, the charts and the data file give no timing for a **benched** port, because its output was wrong or it crashed on a seed that we tested. The Goose B+ tree is benched. Its default-seed timings stay in the raw files and in `RESULTS.md`, because those are the record of what we ran. The posts in `site/src/content/docs/posts/` are dated records too, so they keep the timings that we published, below a correction notice.
+The results tables, the charts and the data file give no timing for a **benched** port, because its output was wrong or it crashed on a seed that we tested. The Goose B+ tree was benched until its repair on 29 December 2026. The timings of the old tree stay in the raw files and in `RESULTS.md`, because those are the record of what we ran. The posts in `site/src/content/docs/posts/` are dated records too, so they keep the timings that we published, below a correction notice.
 
 ## Reproduce a post
 

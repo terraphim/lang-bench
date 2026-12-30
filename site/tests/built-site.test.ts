@@ -106,8 +106,11 @@ async function expectedFromPython(): Promise<Map<string, string>> {
 	return expected;
 }
 
-const isBenched = (cell: { metric: string; port: string }) =>
-	cell.port.startsWith('Goose') && cell.metric.startsWith('bt_');
+/** The sessions named interleave-goose-* timed the repaired B+ tree. All older ones timed the defect. */
+const isBenched = (cell: { session: string; metric: string; port: string }) =>
+	cell.port.startsWith('Goose') &&
+	cell.metric.startsWith('bt_') &&
+	!cell.session.startsWith('interleave-goose-');
 
 describe('built site', () => {
 	const dist = join(SITE, 'dist');
@@ -121,8 +124,8 @@ describe('built site', () => {
 	}, BUILD_TIMEOUT);
 
 	test('the results page shows every cell of summarize.py, and benched cells show no number', () => {
-		// Nine sessions, eight metrics: Rust plus 3, 3, 6, 6, 7, 5, 5, 3 and 3 ports.
-		expect(expected.size).toBe(8 * (4 + 4 + 7 + 7 + 8 + 6 + 6 + 4 + 4));
+		// Thirteen sessions, eight metrics: Rust plus 3, 3, 6, 6, 7, 5, 5, 3, 3 and four times 3 ports.
+		expect(expected.size).toBe(8 * (4 + 4 + 7 + 7 + 8 + 6 + 6 + 4 + 4 + 4 * 4));
 		const cells = tableCells(readFileSync(join(dist, 'results/substrate/index.html'), 'utf8'));
 		const shown = new Map(cells.map((c) => [`${c.session}/${c.metric}/${c.port}`, c.text]));
 		expect(cells.length).toBe(expected.size);
@@ -178,7 +181,7 @@ describe('built site', () => {
 					const dot = row.match(/lb-chart-dot"[^>]*left: ([\d.]+)%/)?.[1];
 					const key = `${session}/${metric}/${port}`;
 					if (file.endsWith('results/substrate/index.html')) onResults += 1;
-					if (isBenched({ metric, port })) {
+					if (isBenched({ session, metric, port })) {
 						expect(`${file} ${key} ${shown} ${dot}`).toBe(`${file} ${key} benched undefined`);
 						continue;
 					}
@@ -189,8 +192,8 @@ describe('built site', () => {
 				}
 			}
 		}
-		// Eight metrics for the 3, 3, 6, 6, 7, 5, 5, 3 and 3 ports of the nine sessions.
-		expect(onResults).toBe(8 * 41);
+		// Eight metrics for the 41 ports of the nine older sessions and the 12 of the four Goose sessions.
+		expect(onResults).toBe(8 * (41 + 12));
 	});
 
 	test('every page has a Markdown version that llms.txt links', async () => {

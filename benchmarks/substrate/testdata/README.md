@@ -55,6 +55,7 @@ goose ports/goose/libs/ahashmap/test_map.goose
 goose ports/goose/libs/ahocorasick/test_ac.goose
 goose ports/goose/libs/bbtree/test_btree.goose
 goose ports/goose/libs/bbtree/test_b64.goose
+goose ports/goose/libs/bbtree/test_btree_merge.goose
 ```
 
 To replay another file, build the test first and give it the path:
@@ -74,4 +75,4 @@ We ran all of this on 28 December 2026 with the pinned compiler, on macOS arm64.
 
 The matcher test skips the other 142 rows of `ac_cases.tsv`. They test anchored search, which the port does not have.
 
-**These vectors do not find the B+ tree defect.** The benchmark finds it when you change its seed. [The Goose README](../ports/goose/README.md) shows how.
+**These vectors never found the B+ tree defect** that we repaired on 29 December 2026. They keep the tree too small. `test_btree_merge.goose` needs no file and finds it. [The Goose README](../ports/goose/README.md#the-b-tree-defect) has the details.

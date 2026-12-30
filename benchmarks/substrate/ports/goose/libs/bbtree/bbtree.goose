@@ -20,7 +20,7 @@ import std;
 let FAN = 64;
 // minimum keys/entries before underflow handling (root exempt)
 let LMIN = 32;          // leaf: ceil(FAN/2)
-let IMIN = 32;          // interior children: ceil(FAN/2)
+let IMIN = 31;          // interior keys: ceil(FAN/2) - 1 (32 children)
 
 struct bnode<K, V> {
     // +1 slot: a node transiently holds FAN+1 entries between insert and split.
@@ -291,7 +291,7 @@ recursive fn rebalance<K, V>(m: bmap<K, V>&, s: i64) {
         return;
     }
     // interior node s: children count = cnt + 1
-    if ls >= 0 && m.nodes[ls].cnt >= IMIN {
+    if ls >= 0 && m.nodes[ls].cnt > IMIN {
         // borrow through parent: parent's sep goes to front of s's keys,
         // ls's last key rises to parent, ls's last child moves to front.
         var j = m.nodes[s].cnt;
@@ -307,7 +307,7 @@ recursive fn rebalance<K, V>(m: bmap<K, V>&, s: i64) {
         m.nodes[s].cnt += 1;
         return;
     }
-    if rs >= 0 && m.nodes[rs].cnt >= IMIN {
+    if rs >= 0 && m.nodes[rs].cnt > IMIN {
         m.nodes[s].keys[m.nodes[s].cnt] = m.nodes[p].keys[ci];
         let fc = m.nodes[rs].children[0];
         m.nodes[s].children[m.nodes[s].cnt + 1] = fc;
@@ -333,26 +333,28 @@ recursive fn rebalance<K, V>(m: bmap<K, V>&, s: i64) {
     if ls >= 0 {
         m.nodes[ls].keys[m.nodes[ls].cnt] = m.nodes[p].keys[ci - 1];
         m.nodes[ls].cnt += 1;
+        let child_offset = m.nodes[ls].cnt;
         for j in 0..m.nodes[s].cnt {
             m.nodes[ls].keys[m.nodes[ls].cnt] = m.nodes[s].keys[j];
             m.nodes[ls].cnt += 1;
         }
         for j in 0..m.nodes[s].cnt + 1 {
             let ch = m.nodes[s].children[j];
-            m.nodes[ls].children[m.nodes[ls].cnt] = ch;
+            m.nodes[ls].children[child_offset + j] = ch;
             m.nodes[ch].parent = ls;
         }
         interior_delete(m, p, ci - 1);
     } else {
         m.nodes[s].keys[m.nodes[s].cnt] = m.nodes[p].keys[ci];
         m.nodes[s].cnt += 1;
+        let child_offset = m.nodes[s].cnt;
         for j in 0..m.nodes[rs].cnt {
             m.nodes[s].keys[m.nodes[s].cnt] = m.nodes[rs].keys[j];
             m.nodes[s].cnt += 1;
         }
         for j in 0..m.nodes[rs].cnt + 1 {
             let ch = m.nodes[rs].children[j];
-            m.nodes[s].children[m.nodes[s].cnt] = ch;
+            m.nodes[s].children[child_offset + j] = ch;
             m.nodes[ch].parent = s;
         }
         interior_delete(m, p, ci);

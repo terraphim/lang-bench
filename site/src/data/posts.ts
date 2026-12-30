@@ -94,7 +94,7 @@ export const POSTS = [
 		url: post('goose-substrate-packages-bitexact-rust-port'),
 		date: '2026-10-29',
 		finding:
-			'The Goose matcher passes all 315 unanchored cases of the crate, and the hashes match all 124 vectors. The B+ tree passed its 5,900 operations too, then failed on other seeds, so it is benched.',
+			'The Goose matcher passes all 315 unanchored cases of the crate, and the hashes match all 124 vectors. The B+ tree passed its 5,900 operations too, then failed on other seeds. We repaired it on 29 December 2026.',
 		summary:
 			'Three Rust libraries ported to Goose and checked against the real crates. One of the three has a later correction.',
 	},

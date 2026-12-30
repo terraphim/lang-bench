@@ -5,6 +5,7 @@ Run with: python3 benchmarks/substrate/harness/tests/test_interleave.py
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -205,6 +206,26 @@ class HarnessTests(unittest.TestCase):
         payload = json.loads(self.out.read_text(encoding="utf-8"))
         self.assertEqual(payload["config"]["languages"], ["Rust", "Blood"])
 
+    def test_records_the_hash_of_every_program(self) -> None:
+        write_script(self.bin_dir, "rust", OK_BODY)
+        write_script(self.bin_dir, "blood", OK_BODY + "# another file\n")
+        args = ["--bin-dir", str(self.bin_dir), "--languages", "Rust,Blood", "--rounds", "1", "--out", str(self.out)]
+        self.assertEqual(run_harness(args).returncode, 0)
+        programs = json.loads(self.out.read_text(encoding="utf-8"))["config"]["programs"]
+        want = {name: hashlib.sha256((self.bin_dir / name).read_bytes()).hexdigest() for name in ("rust", "blood")}
+        self.assertEqual(programs, {"Rust": {"rust": want["rust"]}, "Blood": {"blood": want["blood"]}})
+        self.assertNotEqual(want["rust"], want["blood"])
+
+    def test_a_program_that_changes_during_the_session_fails(self) -> None:
+        blood = self.bin_dir / "blood"
+        write_script(self.bin_dir, "rust", OK_BODY + f"echo '# changed' >> '{blood}'\n")
+        write_script(self.bin_dir, "blood", OK_BODY)
+        args = ["--bin-dir", str(self.bin_dir), "--languages", "Rust,Blood", "--rounds", "1", "--out", str(self.out)]
+        result = run_harness(args)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("a program file changed", result.stderr)
+        self.assertFalse(self.out.exists())
+
     def test_median_and_ratio(self) -> None:
         harness = load_harness()
         rows = []
@@ -221,6 +242,125 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(harness.median_metrics(rows, "Blood")["ac_scan_ns"], 100.0)
         self.assertAlmostEqual(harness.ratio_vs_rust(rows, "Blood", "ac_scan_ns"), 0.5)
         self.assertIsNone(harness.ratio_vs_rust(rows, "Blood", "bt_iter_ns"))
+
+    def test_sink_mismatch_fails_fast_after_first_round(self) -> None:
+        counter = self.root / "rust_runs.txt"
+        write_script(self.bin_dir, "rust", f"echo x >> {counter}\n" + OK_BODY)
+        write_script(self.bin_dir, "blood", WRONG_SINK_BODY)
+        result = run_harness([
+            "--bin-dir", str(self.bin_dir),
+            "--languages", "Rust,Blood",
+            "--rounds", "5",
+            "--seed", "11",
+            "--out", str(self.out),
+        ])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("sink check failed", result.stderr)
+        self.assertFalse(self.out.exists())
+        self.assertEqual(len(counter.read_text(encoding="utf-8").splitlines()), 1)
+
+    def test_strata_seed_flags_forwarded(self) -> None:
+        args_log = self.root / "strata_args.txt"
+        strata_body = f"""
+printf '%s\\n' "$*" > {args_log}
+v=2654435761
+while [ $# -gt 0 ]; do
+  if [ "$1" = "--word-mul" ]; then
+    v="$2"
+    shift 2
+  else
+    shift
+  fi
+done
+cat <<EOF
+ac_build_ns,1000
+ac_scan_ns,2000
+ac_hits,$v
+ahash_ns,3000
+fxhash_ns,4000
+hash_sink,10:20
+bt_insert_ns,5000
+bt_get_ns,6000
+bt_remove_ns,7000
+bt_iter_ns,8000
+bt_sink,1:2:3
+EOF
+"""
+        write_script(self.bin_dir, "rust", OK_BODY)
+        write_script(self.bin_dir, "strata", strata_body)
+        result = run_harness(
+            [
+                "--bin-dir", str(self.bin_dir),
+                "--languages", "Rust,Strata,Strata-inlined",
+                "--rounds", "1",
+                "--seed", "9",
+                "--out", str(self.out),
+            ],
+            {"WORD_SEED_MUL": "12345", "AC_HAY_SEED": "99", "BT_SEED": "42"},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads(self.out.read_text(encoding="utf-8"))
+        self.assertEqual(
+            payload["config"]["commands"]["Strata"],
+            [["strata", "--word-mul", "12345", "--hay-seed", "99", "--bt-seed", "42"]],
+        )
+        self.assertEqual(
+            payload["config"]["commands"]["Strata-inlined"],
+            [[
+                "strata", "--hash-variant", "inlined",
+                "--word-mul", "12345", "--hay-seed", "99", "--bt-seed", "42",
+            ]],
+        )
+
+    def test_check_sinks_catches_rust_drift_and_goose_packed_mismatch(self) -> None:
+        harness = load_harness()
+        base_sinks = {"ac_hits": [10], "hash_sink": [1, 2], "bt_sink": [3, 4, 5]}
+        drift_rows = [
+            {"round": 0, "lang": "Rust", "sinks": base_sinks},
+            {"round": 1, "lang": "Rust", "sinks": {**base_sinks, "ac_hits": [11]}},
+        ]
+        with self.assertRaises(harness.HarnessError):
+            harness.check_sinks(drift_rows)
+
+        goose_bad = [
+            {"round": 0, "lang": "Rust", "sinks": base_sinks},
+            {"round": 0, "lang": "Goose", "sinks": {**base_sinks, "ac_hits": [10, 11]}},
+        ]
+        with self.assertRaises(harness.HarnessError):
+            harness.check_sinks(goose_bad)
+
+        goose_ok = [
+            {"round": 0, "lang": "Rust", "sinks": base_sinks},
+            {"round": 0, "lang": "Goose", "sinks": {**base_sinks, "ac_hits": [10, 10]}},
+        ]
+        self.assertEqual(harness.check_sinks(goose_ok), base_sinks)
+
+    def test_invalid_cli_and_env_rejected(self) -> None:
+        write_script(self.bin_dir, "rust", OK_BODY)
+        bad_seed = run_harness(
+            ["--bin-dir", str(self.bin_dir), "--languages", "Rust", "--out", str(self.out)],
+            {"WORD_SEED_MUL": "abc"},
+        )
+        self.assertNotEqual(bad_seed.returncode, 0)
+        self.assertIn("decimal integer", bad_seed.stderr)
+
+        bad_gate = run_harness([
+            "--bin-dir", str(self.bin_dir),
+            "--languages", "Rust",
+            "--load-gate", "0",
+            "--out", str(self.out),
+        ])
+        self.assertNotEqual(bad_gate.returncode, 0)
+        self.assertIn("--load-gate must be positive", bad_gate.stderr)
+
+        bad_cpu = run_harness([
+            "--bin-dir", str(self.bin_dir),
+            "--languages", "Rust",
+            "--pin-cpu", "-1",
+            "--out", str(self.out),
+        ])
+        self.assertNotEqual(bad_cpu.returncode, 0)
+        self.assertIn("--pin-cpu must be non-negative", bad_cpu.stderr)
 
 
 if __name__ == "__main__":

@@ -3,8 +3,8 @@
 ## Timing host used for the published Linux sessions
 
 - Intel i9-12900K, Ubuntu 24.04, Linux kernel 6.8, CPU governor `performance`.
-- Every benchmark process pinned to one core with `taskset`: CPU 10 in the four sessions of the first posts, and CPU 12 in the Rattle sessions and the sessions with other seeds. CPU 12 is one of two cores that the host keeps free for benchmarks.
-- One-minute load average stayed between 1.0 and 1.4 in the Blood session 1, 1.4 and 1.6 in the Blood session 2, 3.16 and 3.30 in the six-language session 1, and 3.67 and 4.00 in the six-language session 2 (gate 4). It was between 3.91 and 4.55 in the Rattle sessions and between 4.08 and 4.17 in the sessions with other seeds, from work on other cores (no gate).
+- Every benchmark process pinned to one core with `taskset`: CPU 10 in the four sessions of the first posts, and CPU 12 in the Rattle sessions, the sessions with other seeds and the Goose sessions of 30 December 2026. CPU 12 is one of two cores that the host keeps free for benchmarks.
+- One-minute load average stayed between 1.0 and 1.4 in the Blood session 1, 1.4 and 1.6 in the Blood session 2, 3.16 and 3.30 in the six-language session 1, and 3.67 and 4.00 in the six-language session 2 (gate 4). It was between 3.91 and 4.55 in the Rattle sessions and between 4.08 and 4.17 in the sessions with other seeds, from work on other cores (no gate). It was between 1.69 and 7.94 in the Goose sessions of 30 December 2026. A control decided which of those sessions count: see [RESULTS.md](results/RESULTS.md).
 - The macOS session (`results/raw/interleave-macos-loaded.json`) ran on an Apple Silicon Mac with load averages 32 to 45; it is kept because Strata 0.5.8 ships for macOS arm64 only.
 
 ## Toolchain versions
@@ -142,4 +142,4 @@ Strata 0.5.8 stores code as binary syntax-tree modules: `main.strata` is the pac
 ## Other requirements
 
 - Harness: Python 3.9 or later, POSIX system, standard library only, no network. `--pin-cpu` needs Linux and `taskset`. `--load-gate` uses the POSIX one-minute load average.
-- Optional seed variables: `WORD_SEED_MUL`, `AC_HAY_SEED`, `BT_SEED`, `RM_ITERS` are parsed by the Rust reference, the Blood port and the Rattle port. The harness forwards them to every child process and refuses non-decimal values.
+- Optional seed variables: `WORD_SEED_MUL`, `AC_HAY_SEED`, `BT_SEED`, `RM_ITERS` are parsed by the Rust reference and the Blood, Goose and Rattle ports. The harness forwards them to every child process and refuses non-decimal values.

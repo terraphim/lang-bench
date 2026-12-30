@@ -12,7 +12,7 @@ The first version of this repository was made on 28 December 2026 from a private
 | Blood port | Written for this project | None in the code. We wrote the README for this repository |
 | Cleverlang port | Written for this project | None in the code. We corrected the names in the first comment |
 | V port | Written for this project | None in the code |
-| Goose ports and libraries | Written for this project | None in the code. In the package tests we changed comments, and two of them now exit with 1 after a failure |
+| Goose ports and libraries | Written for this project | None in the first version, except that two package tests now exit with 1 after a failure. On 29 December 2026 we repaired the B+ tree, made the five programs read the seed variables, and added `test_btree_merge.goose` |
 | Osprey port, C bridge and Lean proof | Written for this project | None in the code. We changed the paths in the proof README |
 | Strata port | Written for this project | None in the code |
 | Rattle port | Written for this project by a coding agent on 28 December 2026 | None in the code. The README replaces the notes of the agent |
@@ -26,6 +26,7 @@ The first version of this repository was made on 28 December 2026 from a private
 | Search results | Recorded on 28 and 29 December 2026 | Written as tables from our private logs. The two `speed-*.json` files are as recorded |
 | Harness | Written for this repository | It replaces the two scripts that recorded the first five sessions |
 | Raw session files of Rattle and of the other seeds | Recorded by the harness on 28 December 2026 | Renamed. The content is as recorded |
+| Raw session files of the repaired Goose tree | Recorded by the harness on 30 December 2026 | None |
 | The other raw session files | Recorded by those two scripts in December 2026 | Renamed. The content is byte for byte the recorded content |
 
 The ports follow the behaviour of these Rust crates: aho-corasick 1.1.3, ahash 0.8.12 and rustc-hash 2.1.3. [THIRD_PARTY.md](THIRD_PARTY.md) lists their licences.
@@ -54,11 +55,20 @@ On Linux x86-64 we ran these from the files in this repository:
 - **Rattle port.** We built it again from its source. Both executables were equal, byte for byte, to the ones that we timed. All vector files passed.
 - **Subrosa.** The probe, the habits test and one ripgrep round. The test counts and the one false pass are the same as in the post. One habit differs: the localhost socket test ran again in one run of the first record and was reused in ours.
 
+## Checked on 29 December 2026
+
+On Linux x86-64, with the Goose compiler at the pinned commit:
+
+- **Repaired Goose B+ tree.** It matched Rust on all 128 inputs that we tried. The old tree crashed on 86 of them, gave a wrong result on 3 and matched on 39.
+- **New package test.** It passes on the repaired tree and fails on the old one. All other Goose package tests pass too.
+- **All five Goose programs.** They matched Rust on seed sets A and B in every round of the new sessions.
+- **The commands for the old tree.** On a fresh clone the old tree stops on three of the four seeds and prints a wrong result on the fourth.
+
 ## Not checked
 
 - We have not recorded a Linux timing session from a fresh clone of this repository. The Rattle sessions used the harness and the ports of this repository, on a private copy.
 - We have not run the `verify` modes of the V and Osprey ports with the published test vectors.
-- Only Blood and Rattle have raw files with other seeds. The files of all other ports cover the default seeds only.
+- Only Blood, Goose and Rattle have raw files with other seeds. The files of all other ports cover the default seeds only.
 - We did not build the Blood, Cleverlang and V ports again on 28 December 2026.
 
 ## File hashes
@@ -77,11 +87,11 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `ports/blood/main.blood` | `44d844ed88ca2160efcb1ad398fcec67adf5c0f58c18311f9686b5975f9f81d7` |
 | `ports/blood/package.blood` | `67af80ce9333f251494d5874adb1c32916e90acc46606f108674ceb783cdb03b` |
 | `ports/cleverlang/bench.clvr` | `cb87de244326636b37858417b5622b3d3c1bc9b0a4a76caa34d39a86f78fefde` |
-| `ports/goose/bench/bench_ac.goose` | `51c931512ea5793284d5f3bc434f3f577d92203af3abd47a01efb8f699181cb2` |
-| `ports/goose/bench/bench_ac_pure.goose` | `ff6f8d02086bd33471a8b936063acec1b70110af70b1fde10794a3767eee4d02` |
-| `ports/goose/bench/bench_btree.goose` | `b7a8f98c135814eaeaa63484037d131d2d9ed3909272a4c0c0ca46ba52f10e0d` |
-| `ports/goose/bench/bench_hash.goose` | `37e3f96122e8ddcc5d5591b5fa553203cd7fe156e70a2f468884d5c88cb2ee10` |
-| `ports/goose/bench/bench_hash_pure.goose` | `73272722d7e08588e7590bae68381b535d4e72dfcef2dd46db2e2c639550c9a8` |
+| `ports/goose/bench/bench_ac.goose` | `0133d39fb97dd0267a2ca97ff09b0e0f30fafb65c08e494d9f7fc74f0320a160` |
+| `ports/goose/bench/bench_ac_pure.goose` | `c92623a52d398ca2962d9739aedf5e9aac39782ddbb1f34ee6d4a2e8136bf330` |
+| `ports/goose/bench/bench_btree.goose` | `66090176579671d52014202042fc3250e9a4c56297b031cc95942b635ddafba9` |
+| `ports/goose/bench/bench_hash.goose` | `bb5d220150cda4bc18b1e48969e37c343637dc2763bb38160c322a70c4458ec6` |
+| `ports/goose/bench/bench_hash_pure.goose` | `577933f4e87367431af01216c3a3fcadb4b386942d300fb0637ae8f880e919a5` |
 | `ports/goose/libs/ahashmap/ahash.goose` | `2ad3fa64aa4d599f3d6cec26994a4610ef733740b11d419c2c93df2ae3375d79` |
 | `ports/goose/libs/ahashmap/ahashmap.build` | `3fb29f5e12e2dd70af192e9bf9b43e6a308f71f6cd938eefcdda2f3a84572b8e` |
 | `ports/goose/libs/ahashmap/ahashmap.goose` | `2bd2143d7e7418121e62fcef74c0c75f5eb9f8237c6ae0f8dc05b47598bdfa9c` |
@@ -93,7 +103,7 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `ports/goose/libs/ahocorasick/ahocorasick.goose` | `2a2560cd290a9b8331e09ee6eb68448d978bb5af79a4958127f7814b6f380427` |
 | `ports/goose/libs/ahocorasick/ahocorasick_c.c` | `6957b66d63e95d7a2609dec93830d5627c576c0189d823bb2c8dc2ea2b4a58d0` |
 | `ports/goose/libs/bbtree/bbtree.build` | `e09140867387d8e647ca6ce140a24f78e345d63065102b6926ba24ae00e75204` |
-| `ports/goose/libs/bbtree/bbtree.goose` | `eaf51a28cb224477089aabee07104310ea846e5f8eb20a640107ed7fce4a367a` |
+| `ports/goose/libs/bbtree/bbtree.goose` | `a747630b706a8ca70411e524beae1d2e23b2d0497b370911b6a75ee016179d0e` |
 | `ports/goose/libs/bbtree/bbtree_c.c` | `76368343a8682f8befc87f3702602c6177563f7b2d240a2c81743c0641756e80` |
 | `ports/goose/libs/bbtree/bmap64.goose` | `985d02d68317470c835defc0e5ba513e4d13e5d266b686a300389080dc0b0ed7` |
 | `ports/goose/libs/bbtree/bn64.goose` | `b365876b6c17633e8da2491bfddcefc85067a73e4f7c5c1b77ab1f5a88316013` |
@@ -231,3 +241,8 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `search-ports/speed/speed.py` | `07f8ff695594dd5f6587c68944d4e99ed10e26f1d6d8c0df25b4f470f72e6e23` |
 | `ports/rattle/compare_builds.py` | `bcbb7cc0e3e540d93966c9f3a3e4e918fec26a1a1c4a2c573309c4d321b9f9a5` |
 | `search-ports/tests/test_scripts.py` | `5268e496f7d1270196476e12c7db4f3c8aa2cb55a2c9042d261403b3d84cfbcb` |
+| `results/raw/interleave-goose-session1.json` | `7e43dd01e984cf6fa4190c7c05d4cf14d36f37fbd857ea2099ad357a8d69e337` |
+| `results/raw/interleave-goose-session2.json` | `08e122a1e13894b6f60bc9b54e6ed90c8f020939edbd5b880da7333c8959e5a5` |
+| `results/raw/interleave-goose-seeds-a.json` | `f09bd8f7f678c41747c424278bee72dddf280b5d8fd2ad4a9e1c9520116855bb` |
+| `results/raw/interleave-goose-seeds-b.json` | `372cafbb351cefe7434e725cccfe1dbecc44e31ef13f33105ce3421aa14ab8c9` |
+| `ports/goose/libs/bbtree/test_btree_merge.goose` | `3d2655dc5f192945a198325970e88f285dd8b56fa6fa18cb34542b794d713b19` |

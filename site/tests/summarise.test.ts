@@ -9,6 +9,7 @@ import {
 	summarise,
 	type BenchmarkSession,
 } from '../src/data/summarise';
+import { checkRepairedPrograms } from '../src/data/programs';
 import { DEFAULT_SEED_OUTPUTS, SESSIONS, type SessionInfo } from '../src/data/sessions';
 import { METRICS, type Verdict } from '../src/data/types';
 import { PORTS, VERDICTS } from '../src/data/verdicts';
@@ -62,7 +63,7 @@ describe('equality with the Python reference summariser', () => {
 			.split(/^### /m)
 			.slice(1)
 			.map((section) => `### ${section}`);
-		expect(sections).toHaveLength(9);
+		expect(sections).toHaveLength(13);
 
 		let rustCells = 0;
 		let portCells = 0;
@@ -102,13 +103,13 @@ describe('equality with the Python reference summariser', () => {
 				}
 			}
 		}
-		expect(rustCells).toBe(72);
-		expect(portCells).toBe(328);
+		expect(rustCells).toBe(8 * 13);
+		expect(portCells).toBe(8 * (41 + 12));
 	});
 });
 
 describe('published benched cells', () => {
-	test('benched cells have no timing keys and Goose map timings are absent', async () => {
+	test('only the sessions with the repaired tree show Goose map timings', async () => {
 		await writeSubstrateData(siteRoot);
 		const generated = JSON.parse(readFileSync(resolve(siteRoot, 'src/generated/substrate.json'), 'utf8'));
 		let benchedCells = 0;
@@ -125,16 +126,17 @@ describe('published benched cells', () => {
 					}
 					if ((cell.port === 'Goose' || cell.port === 'Goose-pure') && metric?.workload === 'map') {
 						gooseMapCells += 1;
-						expect(cell.benched).toBe(true);
-						expect(Object.prototype.hasOwnProperty.call(cell, 'ms')).toBe(false);
-						expect(Object.prototype.hasOwnProperty.call(cell, 'ratio')).toBe(false);
+						const repaired = session.id.startsWith('interleave-goose-');
+						expect(`${session.id} ${cell.benched}`).toBe(`${session.id} ${!repaired}`);
+						expect(Object.prototype.hasOwnProperty.call(cell, 'ms')).toBe(repaired);
+						expect(Object.prototype.hasOwnProperty.call(cell, 'ratio')).toBe(repaired);
 					}
 				}
 			}
 		}
-		// Four map rows for both Goose builds in the seven sessions with Goose.
+		// Four map rows for both Goose builds, in seven sessions with the old tree and four with the new.
 		expect(benchedCells).toBe(4 * 2 * 7);
-		expect(gooseMapCells).toBe(4 * 2 * 7);
+		expect(gooseMapCells).toBe(4 * 2 * 11);
 	});
 });
 
@@ -220,7 +222,60 @@ describe('checkOutputs mutations', () => {
 		expect(message).toContain('missing metric ahash_ns');
 	});
 
-	test('allows a bt_sink mismatch only because Goose map is benched', () => {
+	test('refuses a Goose bt_sink mismatch in a session with the repaired tree', () => {
+		const session = parseReal('interleave-goose-session2.json');
+		expectValid(session);
+		const row = session.rows.find((candidate) => candidate.port === 'Goose')!;
+		row.sinks.bt_sink = row.sinks.bt_sink!.map(changedLastDigit);
+		expect(checkError(session)).toContain('port Goose, output bt_sink');
+	});
+
+	describe('a repaired port must run the program files that passed the other seeds', () => {
+		const NEW = 'interleave-goose-session2';
+		const check = (change: (session: BenchmarkSession) => void) => () => {
+			const parsed = rawFiles.map(parseReal);
+			change(parsed.find((session) => session.id === NEW)!);
+			checkRepairedPrograms(parsed, PORTS, VERDICTS, SESSIONS);
+		};
+
+		test('accepts the published sessions', () => {
+			expect(check(() => {})).not.toThrow();
+		});
+
+		test('refuses another map program, although every output still agrees', () => {
+			const change = (session: BenchmarkSession) => {
+				session.config!.programs!.Goose!['goose-btree'] = '0'.repeat(64);
+				expectValid(session);
+			};
+			expect(check(change)).toThrow(`${NEW}.json: port Goose ran other program files`);
+		});
+
+		test('refuses a session without program hashes', () => {
+			const change = (session: BenchmarkSession) => {
+				session.config!.programs = undefined;
+			};
+			expect(check(change)).toThrow(`${NEW}.json: no program hashes for the repaired port Goose`);
+		});
+
+		test('refuses a session that has no hash for one of the programs it ran', () => {
+			for (const port of ['Goose', 'Goose-pure']) {
+				const data = JSON.parse(readRaw(`${NEW}.json`));
+				delete data.config.programs[port]['goose-btree'];
+				expect(() => parseSession(NEW, JSON.stringify(data))).toThrow(`port ${port} ran goose-`);
+			}
+		});
+
+		test('refuses the timings of an old session under the new name', () => {
+			const change = (session: BenchmarkSession) => {
+				const old = parseReal('interleave-blood-session2.json');
+				Object.assign(session, { rows: old.rows, config: old.config });
+				expectValid(session);
+			};
+			expect(check(change)).toThrow('no program hashes');
+		});
+	});
+
+	test('allows a bt_sink mismatch only because that session timed the old Goose tree', () => {
 		const rows = legacyRows();
 		const row = rows.find((candidate) => candidate.lang === 'Goose');
 		expect(row).toBeDefined();
@@ -400,7 +455,7 @@ describe('checkVerdicts', () => {
 		};
 	}
 
-	// No session with other seeds exists yet, so this one only describes such a session.
+	// A described session, so that each test can change one part of it.
 	const alternate: SessionInfo = {
 		...SESSIONS['interleave-linux-session1']!,
 		reference: { ac_hits: '1', hash_sink: '2:3', bt_sink: '4:5:6' },
@@ -414,8 +469,8 @@ describe('checkVerdicts', () => {
 	});
 
 	test('throws when a cleared verdict lists a session with the default seeds', () => {
-		const defaults = rawFiles.filter((file) => !file.startsWith('interleave-seeds-'));
-		expect(defaults).toHaveLength(7);
+		const defaults = rawFiles.filter((file) => !file.includes('-seeds-'));
+		expect(defaults).toHaveLength(9);
 		for (const file of defaults) {
 			const wrong = verdict({ verdict: 'cleared', extraSeedFiles: [file] });
 			expect(() => checkVerdicts([wrong], PORTS, rawFiles, SESSIONS)).toThrow('records the default seeds');

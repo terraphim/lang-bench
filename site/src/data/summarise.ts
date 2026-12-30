@@ -6,7 +6,7 @@ import {
 	type Verdict,
 	type WorkloadId,
 } from './types';
-import { DEFAULT_SEED_OUTPUTS, type SessionInfo } from './sessions';
+import { DEFAULT_SEED_OUTPUTS, type BenchedCode, type SessionInfo } from './sessions';
 
 export const SINKS = ['ac_hits', 'hash_sink', 'bt_sink'] as const;
 export type SinkId = (typeof SINKS)[number];
@@ -34,7 +34,12 @@ export interface BenchmarkSession {
 	legacy: boolean;
 	rows: BenchmarkRun[];
 	/** What a schema version 1 file says about itself. Legacy files have no such record. */
-	config?: { rounds: number; ports: string[] };
+	config?: {
+		rounds: number;
+		ports: string[];
+		/** SHA-256 of each program file, per port. Files before 29 December 2026 do not have it. */
+		programs?: Record<string, Record<string, string>>;
+	};
 }
 
 export interface PortTiming {
@@ -57,6 +62,8 @@ export interface PublishInput {
 	summary: SessionSummary;
 	ports: readonly Port[];
 	verdicts: readonly Verdict[];
+	/** Defective code in this session. See SessionInfo. */
+	benched?: readonly BenchedCode[];
 }
 
 type NumberToken = { [NUMBER_TOKEN_KEY]: string };
@@ -196,6 +203,39 @@ function readRow(id: string, rowIndex: number, value: unknown, legacy: boolean):
 	};
 }
 
+/** The program files that the harness ran for one port, from the recorded commands. */
+function ranFiles(commands: unknown, port: string): string {
+	const own = isRecord(commands) ? commands[port] : undefined;
+	const files = Array.isArray(own) ? own.map((command) => (Array.isArray(command) ? command[0] : undefined)) : [];
+	return files.map(String).sort().join(', ');
+}
+
+function readPrograms(
+	id: string,
+	value: unknown,
+	commands: unknown,
+): Record<string, Record<string, string>> | undefined {
+	if (value === undefined) return undefined;
+	const valid =
+		isRecord(value) &&
+		Object.values(value).every(
+			(files) =>
+				isRecord(files) &&
+				Object.keys(files).length > 0 &&
+				Object.values(files).every((hash) => typeof hash === 'string' && /^[0-9a-f]{64}$/.test(hash)),
+		);
+	if (!valid) throw new Error(`raw file ${rawFileName(id)}: config.programs does not hold SHA-256 values`);
+	const programs = value as Record<string, Record<string, string>>;
+	for (const [port, files] of Object.entries(programs)) {
+		const hashed = Object.keys(files).sort().join(', ');
+		const ran = ranFiles(commands, port);
+		if (hashed !== ran) {
+			throw new Error(`raw file ${rawFileName(id)}: port ${port} ran ${ran}, but has hashes for ${hashed}`);
+		}
+	}
+	return programs;
+}
+
 /** Parse one raw session file in either the legacy row-array format or schema version 1. */
 export function parseSession(id: string, text: string): BenchmarkSession {
 	let data: unknown;
@@ -222,6 +262,7 @@ export function parseSession(id: string, text: string): BenchmarkSession {
 			config: {
 				rounds: numericValue(config.rounds),
 				ports: languages.filter((language) => language !== 'Rust'),
+				programs: readPrograms(id, config.programs, config.commands),
 			},
 		};
 	}
@@ -239,6 +280,14 @@ function verdictFor(
 		return undefined;
 	}
 	return verdicts.find((verdict) => verdict.language === port.language && verdict.workload === workload);
+}
+
+/** A cell is benched today, or it was benched when the session ran. */
+function isBenched(verdict: Verdict, inSession: readonly BenchedCode[] = []): boolean {
+	return (
+		verdict.verdict === 'benched' ||
+		inSession.some((item) => item.language === verdict.language && item.workload === verdict.workload)
+	);
 }
 
 function outputError(
@@ -395,7 +444,7 @@ export function checkOutputs(
 					continue;
 				}
 				const verdict = verdictFor(ports, verdicts, row.port, SINK_WORKLOADS[sink]);
-				if (verdict?.verdict !== 'benched') {
+				if (!verdict || !isBenched(verdict, expected.benched)) {
 					throw outputError(session, round, row.port, sink, formatSink(parts), formatSink(rustParts));
 				}
 			}
@@ -475,7 +524,7 @@ export function publish(input: PublishInput): SessionTable {
 						`raw file ${rawFileName(input.id)}: no verdict covers ${port.language} ${metric.workload}`,
 					);
 				}
-				if (verdict.verdict === 'benched') {
+				if (isBenched(verdict, input.benched)) {
 					return { port: port.id, benched: true as const };
 				}
 				const timing = summary.ports[port.id];

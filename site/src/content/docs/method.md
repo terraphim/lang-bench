@@ -25,15 +25,15 @@ Each port has one verdict for each workload.
 
 - **Cleared**: the output matches Rust on the default seeds and on other seeds. The raw files record all of those runs.
 - **Warming up**: the output matches Rust on the default seeds. The raw files do not record other seeds yet.
-- **Benched**: the output was wrong, or the port crashed, on a seed that we tried. The results tables, the charts and the data file show no timing for that workload. A post is a dated record. It can keep an older timing, below a notice.
+- **Benched**: the output was wrong, or the port crashed, on a seed that we tried. The results tables, the charts and the data file show no timing for that workload. A post is a dated record. It can keep an older timing, below a notice. A session that timed defective code stays benched after the repair, and a new session times the repaired code.
 
 [Reproduce](/reproduce/) has the code and the commands. A verdict says nothing about speed. [The bench](/the-bench/) lists the benched ports and says how a port leaves it.
 
 ## Seeds
 
-The Rust reference, the Blood port and the Rattle port read the four seed environment variables. Goose, V, Osprey and Cleverlang use fixed default seeds.
+The Rust reference and the Blood, Rattle and Goose ports read the four seed environment variables. V, Osprey and Cleverlang use fixed default seeds.
 
-Strata accepts seed values as command-line options. The harness does not forward the seed environment variables to those options.
+Strata accepts three of the seed values as command-line options. The harness sets them from the environment variables. Strata has no option for the number of removals.
 
 ## Sessions
 

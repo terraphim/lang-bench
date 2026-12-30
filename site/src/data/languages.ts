@@ -89,9 +89,11 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 	goose: {
 		slug: 'goose',
 		found: [
-			'The matcher and both hashes match Rust on the default seeds. The B+ tree fails on all four other seeds that we tried, so it is benched.',
-			'With C helpers, hashing takes less time than Rust on Linux: 0.78 to 0.83 times for aHash and 0.65 to 0.67 times for FxHash.',
-			'Pure Goose hashes and scans at 1.7 to 1.9 times the Rust time on Linux.',
+			'The outputs match Rust on the default seeds and on two other seed sets. The raw files record every run.',
+			'Our B+ tree crashed or gave a wrong result on most other seeds until 29 December 2026. We repaired it and timed it again.',
+			'With C helpers, hashing takes less time than Rust on Linux: 0.77 to 0.85 times for aHash and 0.64 to 0.68 times for FxHash.',
+			'Pure Goose hashes and scans at 1.7 to 2.0 times the Rust time on Linux.',
+			'The repaired B+ tree takes 0.75 to 0.90 times the Rust time for insert, get and remove, and 0.25 to 0.28 times for the ordered walk.',
 			'The matcher build is slow, at more than 20 times the Rust time on Linux.',
 		],
 		source: 'benchmarks/substrate/ports/goose',
@@ -104,8 +106,9 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		],
 		version: ['The compiler was Goose v2026.5, commit `3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22`.'],
 		limits: [
-			'All Goose ports use the default seeds.',
-			'The B+ tree stops with an index-out-of-bounds error on three other seeds. On a fourth it prints a wrong output and exits with 0. The cause is not known.',
+			'The B+ tree had a defect until 29 December 2026. Older sessions timed that code, so their map cells stay benched.',
+			'The ports read the four optional seed variables since that date.',
+			'Both ports do one untimed Aho-Corasick scan before the timed scans.',
 		],
 		articles: [goosePost, bloodPost, rattlePost],
 	},
@@ -209,7 +212,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		version: ['The compiler was Strata 0.5.8. No commit is recorded.'],
 		limits: [
 			'Strata 0.5.8 ships for macOS arm64 only. No Linux measurement exists in the recorded sessions.',
-			'Seeds are command-line options. The harness does not forward the seed environment variables to them.',
+			'Seeds are command-line options. The harness can set three of them. No recorded session used that.',
 			'There is no removal-count option.',
 			'The port performs one untimed Aho-Corasick scan before the timed scans.',
 			'The faithful hash code calls `strata_enter` and `strata_leave` on every function entry and exit.',

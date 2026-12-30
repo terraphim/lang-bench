@@ -59,8 +59,9 @@ const fields = [
 			<h2 id="benched-timings">Benched timings</h2>
 			<p>
 				The raw files keep the timings of benched ports, because they record every run. The results
-				tables, the charts and this data file leave those timings out. A port that fails on another seed has not shown that it does the
-				same work as Rust.
+				tables, the charts and this data file leave those timings out. A port that fails on another
+				seed has not shown that it does the same work as Rust. A later repair does not change that:
+				the old timings belong to the old code, so they stay benched.
 			</p>
 		</section>
 

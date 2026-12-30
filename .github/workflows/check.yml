@@ -37,5 +37,7 @@ jobs:
           persist-credentials: false
       - name: Timing harness
         run: python3 benchmarks/substrate/harness/tests/test_interleave.py
+      - name: Results summary
+        run: python3 benchmarks/substrate/harness/tests/test_summarize.py
       - name: Search scripts
         run: python3 benchmarks/search-ports/tests/test_scripts.py

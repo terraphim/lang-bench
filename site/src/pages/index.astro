@@ -15,7 +15,7 @@ const homePorts = ['Cleverlang', 'Goose', 'Osprey', 'V'];
 const otherBuilds = session.ports.filter((port) => !homePorts.includes(port.id));
 const humanList = (items: string[]) =>
 	items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '');
-const gooseBenched = verdictsForLanguage('goose').filter((verdict) => verdict.verdict === 'benched');
+const gooseMap = verdictsForLanguage('goose').find((verdict) => verdict.workload === 'map');
 ---
 
 <StarlightPage
@@ -64,11 +64,11 @@ const gooseBenched = verdictsForLanguage('goose').filter((verdict) => verdict.ve
 			<VerdictTree />
 			{
 				/* The copy is about one verdict, so it goes when that verdict changes. */
-				gooseBenched.some((verdict) => verdict.workload === 'map') && (
+				gooseMap?.verdict === 'cleared' && (
 					<p>
-						<strong>On the bench today: our own Goose B+ tree.</strong> It matched Rust on one seed and
-						crashed on the next. We do not know the cause yet. It may be our library. <a
-							href="/the-bench/">How a port leaves the bench</a
+						<strong>Off the bench: our own Goose B+ tree.</strong> It matched Rust on one seed and
+						crashed on the next. The defect was in our library. We repaired it and timed it again. <a
+							href="/the-bench/">What was wrong</a
 						>.
 					</p>
 				)

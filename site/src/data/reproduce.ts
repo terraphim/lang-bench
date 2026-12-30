@@ -180,9 +180,16 @@ export const POST_SOURCES: Record<PostId, PostSources> = {
 			{ label: 'Commands for the package tests', path: 'benchmarks/substrate/testdata/README.md' },
 			{ label: 'Program that writes the test vectors', path: 'benchmarks/substrate/corpus' },
 			REFERENCE,
+			HARNESS,
 			BUILD,
 		],
-		data: [{ label: 'Test vectors', path: 'benchmarks/substrate/testdata' }],
+		data: [
+			{ label: 'Test vectors', path: 'benchmarks/substrate/testdata' },
+			session('interleave-goose-session1', 'Repaired tree, session 1'),
+			session('interleave-goose-session2', 'Repaired tree, session 2'),
+			session('interleave-goose-seeds-a', 'Repaired tree, seed set A'),
+			session('interleave-goose-seeds-b', 'Repaired tree, seed set B'),
+		],
 		missing: [
 			'The timings of October 2026. We kept no raw file of them. The December sessions time the same libraries.',
 			'The first, slower version of the port. The repository holds the optimised one.',

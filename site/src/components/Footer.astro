@@ -1,6 +1,7 @@
 ---
 /** The end of every page: the newest result, the Markdown version, and the switch of the main views. */
 import { POSTS, displayDate } from '../data/posts';
+import { SESSIONS } from '../data/sessions';
 
 const VIEWS = [
 	{ label: 'Home', path: '/' },
@@ -9,7 +10,8 @@ const VIEWS = [
 const { pathname } = Astro.url;
 const isView = VIEWS.some((view) => view.path === pathname);
 const isMissingPage = pathname.startsWith('/404');
-const newest = POSTS.map((post) => post.date).sort().at(-1)!;
+const recorded = Object.values(SESSIONS).flatMap((session) => session.recorded ?? []);
+const newest = [...POSTS.map((post) => post.date), ...recorded].sort().at(-1)!;
 ---
 
 <footer class="lb-footer" data-pagefind-ignore>

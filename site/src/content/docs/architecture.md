@@ -51,7 +51,7 @@ flowchart TB
   session -->|calculated| ratio["Ratio of the times"]
 ```
 
-The build calculates each ratio from a session file. It does not calculate a verdict: we record each verdict in `site/src/data/verdicts.ts`, with a link to the evidence. The build checks only that the raw files with other seeds exist and cover each cleared port. A new session does not change a verdict.
+The build calculates each ratio from a session file. It does not calculate a verdict: we record each verdict in `site/src/data/verdicts.ts`, with a link to the evidence. The build checks the evidence for each cleared workload. It needs a raw file with other seeds, a session in our list that names this file, and an output that differs from the output of the default seeds. These sessions must hold each port of the language. A new session does not change a verdict.
 
 A port that is benched gets no ratio on the site. [Method](/method/) defines each term in full.
 

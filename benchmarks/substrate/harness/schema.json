@@ -77,6 +77,17 @@
               "minItems": 1
             }
           }
+        },
+        "programs": {
+          "description": "SHA-256 of each program file, per language. Sessions before 29 December 2026 do not have it.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
         }
       }
     },

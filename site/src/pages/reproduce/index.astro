@@ -25,14 +25,14 @@ const SESSION = `python3 benchmarks/substrate/harness/interleave.py \\
   --bin-dir "$BIN" --languages Rust,Goose,Goose-pure \\
   --rounds 11 --seed 12345 --out my-session.json`;
 
-const CRASH = `cd benchmarks/substrate
-sed 's/0x9e3779b97f4a7c15/42/' ports/goose/bench/bench_btree.goose \\
-  > ports/goose/bench/seed42.goose
-goose build -o seed42 ports/goose/bench/seed42.goose
-./seed42
+const CRASH = `cd benchmarks/substrate/ports/goose
+git show df17c73:./libs/bbtree/bbtree.goose > libs/bbtree/bbtree.goose
+goose build -o old-btree bench/bench_btree.goose
+git checkout libs/bbtree/bbtree.goose
+BT_SEED=42 ./old-btree
 BT_SEED=42 "$BIN/rust" | grep bt_sink`;
 
-// Source: benchmarks/substrate/ports/goose/README.md, "Make the B+ tree fail".
+// Source: benchmarks/substrate/ports/goose/README.md, "The B+ tree defect".
 const seeds = [
 	['Default', 'The same output as Rust'],
 	['42', 'Stops: index -1 out of bounds, exit code 1'],
@@ -44,7 +44,7 @@ const seeds = [
 const headings = [
 	{ depth: 2, slug: 'tables', text: 'Make our tables again' },
 	{ depth: 2, slug: 'outputs', text: 'Check the outputs and time them' },
-	{ depth: 2, slug: 'goose-crash', text: 'Make the Goose B+ tree fail' },
+	{ depth: 2, slug: 'goose-crash', text: 'Make the old Goose B+ tree fail' },
 	{ depth: 2, slug: 'posts', text: 'Code and data for each post' },
 	...POSTS.map((post) => ({ depth: 3, slug: post.id, text: post.title })),
 	{ depth: 2, slug: 'checked', text: 'What we checked ourselves' },
@@ -93,21 +93,22 @@ const headings = [
 		</section>
 
 		<section class="lb-section lb-prose">
-			<h2 id="goose-crash">Make the Goose B+ tree fail</h2>
+			<h2 id="goose-crash">Make the old Goose B+ tree fail</h2>
 			<p>
-				Our Goose B+ tree is <a href="/the-bench/">on the bench</a>, because it fails when the seed
-				changes. You can see this with the Goose compiler and the Rust reference:
+				Until 29 December 2026 our Goose B+ tree failed when the seed changed. <a href="/the-bench/"
+					>The bench</a
+				> has the cause. These commands build the old tree from the history of the repository. You need
+				the Goose compiler and the Rust reference:
 			</p>
 			<Code code={CRASH} lang="sh" frame="none" />
 			<TextTable
-				label="Goose B+ tree results by seed"
-				columns={['Seed', 'What the Goose B+ tree does']}
+				label="Old Goose B+ tree results by seed"
+				columns={['Seed', 'What the old tree does']}
 				rows={seeds}
 			/>
 			<p>
-				Rust completes with every seed. We do not know the cause yet. If you find it, <a
-					href={`${REPO_URL}/issues`}>open an issue</a
-				>.
+				Rust completes with every seed. The repaired tree gives the same output as Rust for each of
+				them. If you find a seed where it does not, <a href={`${REPO_URL}/issues`}>open an issue</a>.
 			</p>
 		</section>
 

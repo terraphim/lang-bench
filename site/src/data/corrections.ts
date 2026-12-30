@@ -76,12 +76,12 @@ export const CORRECTIONS: readonly Correction[] = [
 		post: 'goose',
 		alsoIn: ['six', 'blood', 'rattle'],
 		notice:
-			'The Goose B+ tree is benched. Its map timings here use the default seeds, and the port crashes on another seed.',
+			'The Goose B+ tree had a defect when we timed it. The map timings here use that old code, on the default seeds. We repaired it on 29 December 2026.',
 		said: 'All three Goose libraries are bit-exact with the Rust originals.',
 		actual:
-			'The B+ tree library, `libs/bbtree`, is not bit-exact on every input. It matches Rust on the default seed. With one other seed it stops with an index-out-of-bounds error where `std::BTreeMap` completes. We have not found the cause. It may be in our library or in the generated C. Added on 28 December 2026: we have now tried four other seeds. It stops on three of them. On the fourth it prints a wrong output and exits with 0. The Reproduce page has the commands.',
+			'The B+ tree library, `libs/bbtree`, is not bit-exact on every input. It matches Rust on the default seed. With one other seed it stops with an index-out-of-bounds error where `std::BTreeMap` completes. We have not found the cause. It may be in our library or in the generated C. Added on 28 December 2026: we have now tried four other seeds. It stops on three of them. On the fourth it prints a wrong output and exits with 0. Added on 29 December 2026: the defect was in our library, not in the generated C. A merge of two inner nodes wrote the child links to the wrong slots. The repaired tree matches Rust on 128 combinations of seeds and removal counts. The Reproduce page has the commands.',
 		changed:
-			'The post carries the correction. The results tables, the charts and the data file of this site show the Goose B+ tree as benched, without a timing. The posts keep the timings that we published, for the default seeds only, below a notice.',
+			'The post carries the correction. Sessions that timed the old tree show it as benched, without a timing, in the tables, the charts and the data file. New sessions time the repaired tree. The posts keep the timings that we published, for the default seeds only, below a notice.',
 	},
 	{
 		id: 'six-languages-default-seeds',

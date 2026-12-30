@@ -8,6 +8,7 @@ import { LANGUAGES } from '../src/data/languages';
 import { SIDEBAR_PAGES } from '../src/data/pages';
 import { POSTS } from '../src/data/posts';
 import { POST_SOURCES } from '../src/data/reproduce';
+import { SESSIONS } from '../src/data/sessions';
 import { VERDICT_LABELS, WORKLOAD_LABELS, type SiteData } from '../src/data/types';
 import { BUILD_TIMEOUT, REPO, SITE, build, htmlFiles, run } from './helpers';
 
@@ -41,6 +42,7 @@ const decode = (html: string) =>
 		.replaceAll('&lt;', '<')
 		.replaceAll('&gt;', '>')
 		.replaceAll('&quot;', '"')
+		.replaceAll('&#x22;', '"')
 		.replaceAll('&#39;', "'")
 		.replaceAll('&apos;', "'")
 		.replaceAll('&amp;', '&');
@@ -236,7 +238,11 @@ describe('pages', () => {
 	});
 
 	test('every page ends with the newest result and a link to its own Markdown version', () => {
-		const newest = POSTS.map((post) => post.date as string).sort().at(-1)!;
+		const newest = [
+			...POSTS.map((post) => post.date as string),
+			SESSIONS['interleave-goose-session1']!.recorded!,
+		].sort().at(-1)!;
+		expect(newest >= '2026-12-30').toBe(true);
 		const footer = (html: string) => html.match(/<footer class="lb-footer"[\s\S]*?<\/footer>/)![0];
 		for (const path of builtPaths()) {
 			const html = footer(page(path));
@@ -556,7 +562,7 @@ describe('links to the repository', () => {
 			}
 			return true;
 		});
-		expect(selfContained.length).toBe(4);
+		expect(selfContained.length).toBe(8);
 		expect(without.filter((session) => !selfContained.includes(session)).map((session) => session.id)).toEqual([
 			'interleave-macos-loaded',
 		]);
@@ -578,6 +584,12 @@ describe('links to the repository', () => {
 		}
 	});
 
+	test('a language page shows its benched sessions last', () => {
+		const headings = [...page('/languages/goose/').matchAll(/<h3 id="(interleave-[^"]+)"/g)];
+		const repaired = headings.map((match) => match[1]!.startsWith('interleave-goose-'));
+		expect(repaired).toEqual([true, true, true, true, false, false, false, false, false, false, false]);
+	});
+
 	test('each post links to the sessions that it reports', () => {
 		// Written from the text of the posts, not from POST_SOURCES.
 		const reported: Record<string, string[]> = {
@@ -587,7 +599,12 @@ describe('links to the repository', () => {
 			blood: ['interleave-blood-session1', 'interleave-blood-session2'],
 			rattle: ['interleave-linux-session1', 'interleave-linux-session2'],
 			six: ['interleave-linux-session1', 'interleave-linux-session2', 'interleave-macos-loaded'],
-			goose: [],
+			goose: [
+				'interleave-goose-session1',
+				'interleave-goose-session2',
+				'interleave-goose-seeds-a',
+				'interleave-goose-seeds-b',
+			],
 		};
 		for (const { id } of POSTS) {
 			const linked = POST_SOURCES[id].data.filter((source) => source.path.startsWith(RAW));
@@ -654,21 +671,24 @@ describe('links to the repository', () => {
 		}
 	});
 
-	test('the seeds on Reproduce are those in the Goose README, and its command holds the real seed', () => {
+	test('the seeds and the commands on Reproduce are those in the Goose README', () => {
 		const readme = readFileSync(join(REPO, 'benchmarks/substrate/ports/goose/README.md'), 'utf8');
-		const rows = [...readme.split('## Make the B+ tree fail')[1]!.matchAll(/^\| (default|\d+) \| (.+?) \|/gm)];
+		const section = readme.split('## The B+ tree defect')[1]!.split('\n## ')[0]!;
+		const rows = [...section.matchAll(/^\| (default|\d+) \| (.+?) \|/gm)];
 		const table = main(page('/reproduce/')).match(/<table[\s\S]*?<\/table>/)![0];
 		const shown = [...table.matchAll(/<th scope="row"[^>]*>([\s\S]*?)<\/th>/g)].map((match) =>
 			text(match[1]!).toLowerCase(),
 		);
 		expect(shown).toEqual(rows.map((row) => row[1]!));
 		expect(rows.length).toBe(5);
-		const source = readFileSync(
-			join(REPO, 'benchmarks/substrate/ports/goose/bench/bench_btree.goose'),
-			'utf8',
+		// The page adds the folder change and names the Rust program by its variable.
+		const commands = section.match(/```sh\n([\s\S]*?)```/)![1]!.trim().replace('/path/to/bin/rust', '"$BIN/rust"');
+		expect(commands.split('\n').length).toBe(5);
+		// The copy button holds the code of its block, with U+007F between the lines.
+		const blocks = [...page('/reproduce/').matchAll(/data-code="([^"]*)"/g)].map((match) =>
+			decode(match[1]!).replaceAll('\u007f', '\n'),
 		);
-		expect(source.match(/0x9e3779b97f4a7c15/g)?.length).toBe(1);
-		expect(text(page('/reproduce/'))).toContain('s/0x9e3779b97f4a7c15/42/');
+		expect(blocks.filter((block) => block.includes('old-btree')).join()).toBe(`cd benchmarks/substrate/ports/goose\n${commands}`);
 	});
 
 	test('no page repeats the wrong count of corpus cases, except the dated post and its correction', () => {

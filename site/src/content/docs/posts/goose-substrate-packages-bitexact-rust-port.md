@@ -5,6 +5,8 @@ description: "How we ported ahash, fxhash, Aho-Corasick and BTreeMap semantics f
 
 **Correction, 26 December 2026:** `libs/bbtree` is not bit-exact on every input. It passes the corpora described below and matches Rust on the benchmark's default seed. With one other seed, the same benchmark stops with an index-out-of-bounds error where `std::BTreeMap` completes. We have not found the cause, which may be in our library or in the generated C. Do not rely on `libs/bbtree` until that is fixed. The timings use the default seed and do not change.
 
+**Repair, 29 December 2026:** the defect was in our library. A merge of two inner nodes wrote the child links to the wrong slots. The repaired tree matches Rust on 128 combinations of seeds and removal counts. [The new sessions](/results/substrate/#interleave-goose-session1) time it. The timings below belong to the old tree.
+
 Shipped: three reusable packages for Terraphim's search and agent substrate, written in Goose — the compiled language from the author of FlatBuffers — and verified not against hand-written expectations but against the Rust crates' own test suites.
 
 - `libs/ahashmap` — `ahash` 0.8.12 + `rustc-hash` 2.1.3, bit-exact (124/124 vectors)
@@ -90,4 +92,4 @@ The evolutionary sweeper (`bench/evolve.py`) earned its keep on day one: it foun
 
 The port killed three duplicated copies of the automaton and thesaurus modules — `tgrep`, `agent`, and `thesaurus/` (now a package) all consume `libs/`. The next step is swapping the remaining bespoke structures in `terraphim-grep`'s Goose port onto these packages, then the agent command tables onto `ahashmap` + `bbtree`.
 
-**On this site:** [the current Goose verdicts and results](/languages/goose/), with the benched B+ tree, and [the corrections](/corrections/).
+**On this site:** [the current Goose verdicts and results](/languages/goose/), with the repaired B+ tree, and [the corrections](/corrections/).
