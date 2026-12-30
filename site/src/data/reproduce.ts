@@ -10,6 +10,7 @@ export interface Source {
 const RAW = 'benchmarks/substrate/results/raw';
 const SUBROSA = 'benchmarks/subrosa';
 const SEARCH = 'benchmarks/search-ports';
+const LOOP = 'benchmarks/bloodrust-vs-carnage';
 
 /** A name with a dot is a file. Every other path is a folder. */
 export const sourceUrl = ({ path }: Source) =>
@@ -53,6 +54,19 @@ export interface PostSources {
 
 /** The code and the raw data of every post. */
 export const POST_SOURCES: Record<PostId, PostSources> = {
+	'bloodrust-carnage': {
+		code: [
+			{ label: 'Commands for every step', path: `${LOOP}/README.md` },
+			{ label: 'Timings and probes on ripgrep', path: `${LOOP}/run.sh` },
+		],
+		data: [
+			{ label: 'Every timed step', path: `${LOOP}/results/raw-timings.tsv` },
+			{ label: 'Machine and tool versions', path: `${LOOP}/results/environment.txt` },
+			{ label: 'Output of the probes', path: `${LOOP}/results/correctness-probes.txt` },
+			{ label: 'Log lines behind the faults', path: `${LOOP}/results/log-excerpts.txt` },
+		],
+		missing: ['The program carnage.', 'The full logs of each step. We kept excerpts of them.'],
+	},
 	timed: {
 		code: [
 			port('rattle', 'Rattle'),

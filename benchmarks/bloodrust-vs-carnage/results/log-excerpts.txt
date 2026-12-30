@@ -1,0 +1,108 @@
+Excerpts from the per-step logs of the run. Local paths are shortened to '.'.
+
+== Round 2, the test that failed ==
+-- r2-test-cargo-test_body.log
+test feature::f1414_no_require_git ... FAILED
+test result: FAILED. 384 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s
+-- r2-test-br_lld-test_body.log
+test feature::f1414_no_require_git ... FAILED
+test result: FAILED. 384 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.60s
+
+== bloodrust's TOML parser (src/toml.rs at 7dcbd7f) on the ripgrep manifests, run after the benchmark ==
+ERR  Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ERR  crates/cli/Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ERR  crates/globset/Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ERR  crates/grep/Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ERR  crates/ignore/Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ERR  crates/matcher/Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ERR  crates/pcre2/Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ERR  crates/printer/Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ERR  crates/regex/Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ERR  crates/searcher/Cargo.toml: TomlError { line: 6, message: "newline in basic string" }
+ok   fuzz/Cargo.toml
+
+== Unused-import warnings in the body-edit check, by round ==
+round=1 carnage=0 cargo=0
+round=2 carnage=6 cargo=0
+round=3 carnage=6 cargo=0
+round=4 carnage=6 cargo=0
+round=5 carnage=6 cargo=0
+
+-- r2-check-carnage-body_edit.log
+    Checking grep-regex
+warning: unused imports: `ClassBytesRange`, `ClassUnicodeRange`, `HirKind`, and `self`
+ --> crates/regex/src/ban.rs:2:5
+  |
+2 |     self, ClassBytesRange, ClassUnicodeRange, Hir, HirKind,
+  |     ^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^       ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ErrorKind`
+ --> crates/regex/src/ban.rs:5:27
+  |
+5 | use crate::error::{Error, ErrorKind};
+  |                           ^^^^^^^^^
+
+warning: unused import: `non_matching::non_matching_bytes`
+  --> crates/regex/src/config.rs:11:42
+   |
+11 |     ast::AstAnalysis, ban, error::Error, non_matching::non_matching_bytes,
+   |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `HirKind`, `Look`, `self`, and `utf8::Utf8Sequences`
+ --> crates/regex/src/non_matching.rs:4:15
+  |
+4 |         hir::{self, Hir, HirKind, Look},
+  |               ^^^^       ^^^^^^^  ^^^^
+5 |         utf8::Utf8Sequences,
+  |         ^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `HirKind` and `self`
+ --> crates/regex/src/strip.rs:3:25
+  |
+3 |     regex_syntax::hir::{self, Hir, HirKind},
+  |                         ^^^^       ^^^^^^^
+
+warning: unused import: `ErrorKind`
+ --> crates/regex/src/strip.rs:6:27
+  |
+6 | use crate::error::{Error, ErrorKind};
+  |                           ^^^^^^^^^
+
+warning: 6 warnings emitted
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.44s
+carnage check [daemon-driver-targeted] 437.18 ms (gate 6.79 ms, rustc 66.81 ms) ok=true skipped_rdeps=4
+
+== carnage test -p grep-regex, round 1 ==
+test result: ok. 26 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+== Linker recorded in each rg binary (readelf -p .comment), read after the benchmark ==
+cargo: Linker: LLD 22.1.6
+br_lld: Linker: LLD 22.1.6
+br_clif: Linker: LLD 23.1.1
+
+== cargo bloodrust recheck --json, rounds 1 to 5 ==
+-- r1-test-br_lld-recheck_body.log
+{"schema":"bloodrust-recheck/v1","path":"./.","base":null,"dry_run":false,"changed_files":["crates/regex/src/matcher.rs"],"impacted_crates":["fuzz"],"selected_tests":{"mode":"full","reason":"diff touches Rust file `crates/regex/src/matcher.rs` outside any workspace crate","runs":[{"package":"workspace","target":null,"filters":[]}],"targets":[],"filters":[]},"commands":["cargo 'test' '--no-fail-fast' '--workspace'"],"runner":"cargo","elapsed_ms":8201.837,"passed":1388,"failed":0,"verdict":"pass"}
+-- r2-test-br_lld-recheck_body.log
+{"schema":"bloodrust-recheck/v1","path":"./.","base":null,"dry_run":false,"changed_files":["crates/regex/src/matcher.rs"],"impacted_crates":["fuzz"],"selected_tests":{"mode":"full","reason":"diff touches Rust file `crates/regex/src/matcher.rs` outside any workspace crate","runs":[{"package":"workspace","target":null,"filters":[]}],"targets":[],"filters":[]},"commands":["cargo 'test' '--no-fail-fast' '--workspace'"],"runner":"cargo","elapsed_ms":8527.585,"passed":1388,"failed":0,"verdict":"pass"}
+-- r3-test-br_lld-recheck_body.log
+{"schema":"bloodrust-recheck/v1","path":"./.","base":null,"dry_run":false,"changed_files":["crates/regex/src/matcher.rs"],"impacted_crates":["fuzz"],"selected_tests":{"mode":"full","reason":"diff touches Rust file `crates/regex/src/matcher.rs` outside any workspace crate","runs":[{"package":"workspace","target":null,"filters":[]}],"targets":[],"filters":[]},"commands":["cargo 'test' '--no-fail-fast' '--workspace'"],"runner":"cargo","elapsed_ms":8964.829,"passed":1388,"failed":0,"verdict":"pass"}
+-- r4-test-br_lld-recheck_body.log
+{"schema":"bloodrust-recheck/v1","path":"./.","base":null,"dry_run":false,"changed_files":["crates/regex/src/matcher.rs"],"impacted_crates":["fuzz"],"selected_tests":{"mode":"full","reason":"diff touches Rust file `crates/regex/src/matcher.rs` outside any workspace crate","runs":[{"package":"workspace","target":null,"filters":[]}],"targets":[],"filters":[]},"commands":["cargo 'test' '--no-fail-fast' '--workspace'"],"runner":"cargo","elapsed_ms":8407.035,"passed":1388,"failed":0,"verdict":"pass"}
+-- r5-test-br_lld-recheck_body.log
+{"schema":"bloodrust-recheck/v1","path":"./.","base":null,"dry_run":false,"changed_files":["crates/regex/src/matcher.rs"],"impacted_crates":["fuzz"],"selected_tests":{"mode":"full","reason":"diff touches Rust file `crates/regex/src/matcher.rs` outside any workspace crate","runs":[{"package":"workspace","target":null,"filters":[]}],"targets":[],"filters":[]},"commands":["cargo 'test' '--no-fail-fast' '--workspace'"],"runner":"cargo","elapsed_ms":7587.027,"passed":1388,"failed":0,"verdict":"pass"}
+
+== carnage check -v summary after the body edit, rounds 1 to 5 ==
+-- r1-check-carnage-body_edit.log
+carnage check [body-only] 334.35 ms (gate 5.08 ms, rustc 325.98 ms) ok=true skipped_rdeps=4
+-- r2-check-carnage-body_edit.log
+carnage check [daemon-driver-targeted] 437.18 ms (gate 6.79 ms, rustc 66.81 ms) ok=true skipped_rdeps=4
+-- r3-check-carnage-body_edit.log
+carnage check [daemon-driver-targeted] 577.36 ms (gate 10.70 ms, rustc 51.75 ms) ok=true skipped_rdeps=4
+-- r4-check-carnage-body_edit.log
+carnage check [daemon-driver-targeted] 486.35 ms (gate 16.92 ms, rustc 47.55 ms) ok=true skipped_rdeps=4
+-- r5-check-carnage-body_edit.log
+carnage check [daemon-driver-targeted] 514.79 ms (gate 8.04 ms, rustc 38.78 ms) ok=true skipped_rdeps=4
