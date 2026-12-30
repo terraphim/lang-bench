@@ -25,7 +25,7 @@ const startsGroup = session.rows.map(
 		metrics.get(row.metric)?.workload !== metrics.get(session.rows[index - 1]!.metric)?.workload,
 );
 /** The printed figure decides, so that a cell with "1.00" is never bold. */
-const isBelowRust = (ratio: number) => Number(ratio.toFixed(2)) < 1;
+const isBelowRust = (printed: string) => Number(printed) < 1;
 const loadRange = `${number.format(session.load1.min)} to ${number.format(session.load1.max)}`;
 ---
 
@@ -83,7 +83,7 @@ const loadRange = `${number.format(session.load1.min)} to ${number.format(sessio
 							}
 							const ratio = number.format(cell.ratio);
 							return (
-								<td data-port={port.id}>{isBelowRust(cell.ratio) ? <b>{ratio}</b> : ratio}</td>
+								<td data-port={port.id}>{isBelowRust(ratio) ? <b>{ratio}</b> : ratio}</td>
 							);
 						})}
 					</tr>

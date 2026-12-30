@@ -1321,7 +1321,7 @@ body {
 
 /* A long port name takes two lines, so that a table with many ports fits without a scroll. */
 .sl-markdown-content .lb-table-wrap .lb-results-table thead th:nth-child(n + 3) {
-	/* Every port gets the same width, whatever the length of its name. */
+	/* The ports share the width equally where there is room. A long name may still take more. */
 	width: calc(72% / var(--lb-ports));
 	color: var(--lb-title);
 	white-space: normal;
