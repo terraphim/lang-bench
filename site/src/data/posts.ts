@@ -18,6 +18,17 @@ const post = (slug: string) => `/posts/${slug}/`;
 /** Every post of the series, newest first. No other file repeats a short title, URL or date. */
 export const POSTS = [
 	{
+		id: 'bloodrust-carnage',
+		title: 'bloodrust against carnage and Cargo',
+		subtitle:
+			'Two tools promise a faster Rust edit loop. carnage checks fewer crates, and bloodrust changes the build settings of Cargo. We timed both on ripgrep beside plain Cargo, and looked for what the speed costs.',
+		url: post('bloodrust-vs-carnage'),
+		date: '2026-12-30',
+		finding:
+			'After a body edit, carnage checked ripgrep in 493 ms against 884 ms for Cargo. The dev settings of bloodrust cut the warm build from 2,060 ms to 1,697 ms.',
+		summary: 'A faster check or a faster build: which tool helps with which part of the Rust loop.',
+	},
+	{
 		id: 'timed',
 		title: 'Rattle, timed',
 		subtitle:

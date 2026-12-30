@@ -1,0 +1,73 @@
+--- 1. Binary parity: rg (cargo 1.97.1) vs rg (bloodrust-lld) vs rg (bloodrust-clif) ---
+sha256_cargo=72601e62a3f7495c19b581bf1af8ff46f98092d536b90badf052df9fd108d26a
+sha256_br_lld=72601e62a3f7495c19b581bf1af8ff46f98092d536b90badf052df9fd108d26a
+sha256_br_clif=72601e62a3f7495c19b581bf1af8ff46f98092d536b90badf052df9fd108d26a
+parity=MATCH
+--- 2. Cranelift unwind / should_panic probe on grep-searcher ---
+cranelift_should_panic_exit=0
+test lines::tests::line_iter_empty ... ok
+test lines::tests::line_count ... ok
+test lines::tests::line_locate_weird ... ok
+test lines::tests::line_locate ... ok
+test lines::tests::preceding_lines_doc ... ok
+test lines::tests::preceding_lines_empty1 ... ok
+test lines::tests::line_step_advance_to_past_end - should panic ... ok
+test lines::tests::preceding_lines_short ... ok
+test lines::tests::preceding_lines_empty2 ... ok
+test lines::tests::preceding_lines_sherlock ... ok
+test lines::tests::line_step_advance_to ... ok
+test lines::tests::line_step_advance_to_matches_new ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.01s
+
+--- 3. Carnage catches intentional type error in body edit ---
+carnage_typeerr_exit=1
+386 |         { let _bad: usize = oops; RegexMatcherBuilder::new().build(pattern) }
+    |                             ^^^^ not found in this scope
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `grep-regex`
+carnage check [body-only-error] 101.49 ms (gate 5.65 ms, rustc 93.86 ms) ok=false skipped_rdeps=4
+--- 4. Bloodrust score & audit on ripgrep ---
+{
+  "schema": "bloodrust-score/v1",
+  "tool_version": "0.4.0",
+  "site": "https://bloodrust.dev",
+  "path": ".",
+  "score": 67,
+  "max_score": 100,
+  "tier": "Iron",
+  "tiers": "Baseline 0-39, Iron 40-69, Crimson 70-89, Overlord 90-100",
+  "meets_bloodrust_criteria": false,
+  "criteria": [
+    {
+      "id": "dev_loop",
+      "title": "Fast dev loop configured",
+      "weight": 15,
+      "earned": 15,
+      "ok": true,
+      "passed": [
+        "fast_backend_or_linker",
+        "split_debuginfo_or_incremental"
+      ],
+      "failed": [],
+      "fix_command": null,
+      "agent_hint": null,
+      "checks": [
+        {
+          "id": "fast_backend_or_linker",
+          "points": 9,
+          "passed": true,
+          "evidence": "found `fuse-ld=lld` in Cargo config or manifest",
+          "fix_command": null,
+          "agent_hint": null
+        },
+        {
+          "id": "split_debuginfo_or_incremental",
+          "points": 6,
+          "passed": true,
+          "evidence": "found `split-debuginfo`",
+          "fix_command": null,
+          "agent_hint": null
