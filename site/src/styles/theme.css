@@ -1371,11 +1371,11 @@ body {
 }
 
 @media (hover: hover) {
-	.lb-table-wrap tbody tr {
+	.lb-table-wrap tr {
 		transition: background 0.15s;
 	}
 
-	.lb-table-wrap tbody tr:hover {
+	.lb-table-wrap tr:hover {
 		background: var(--lb-ink-soft);
 	}
 }
@@ -1590,18 +1590,47 @@ body {
 	line-height: 1.25rem;
 }
 
-.lb-sources {
-	margin: 0 0 0.5rem;
+/* The code and the data of a post look like a table of two rows. */
+:is(.lb-post-head, .sl-markdown-content) .lb-sources {
+	margin-block: 0 0.75rem;
+	border-radius: var(--lb-radius);
+	background: var(--lb-card);
+	box-shadow: var(--lb-ring);
+	font-size: var(--lb-small);
+	line-height: 1.25rem;
 }
 
-.sl-markdown-content .lb-sources ul {
-	padding: 0;
+.lb-sources > div {
+	display: grid;
+	align-items: start;
+	grid-template-columns: 4.5rem 1fr;
+	column-gap: var(--lb-cell);
+	padding: 0.5rem var(--lb-cell);
 }
 
-.lb-sources ul {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem 1.125rem;
+:is(.lb-post-head, .sl-markdown-content) .lb-sources > div + div {
+	margin-top: 0;
+	border-top: 1px solid var(--lb-rule);
+}
+
+/* The hover shade follows the round corners. A clip on the card would cut the focus outline of a link. */
+.lb-sources > div:first-child {
+	border-radius: var(--lb-radius) var(--lb-radius) 0 0;
+}
+
+.lb-sources > div:last-child {
+	border-radius: 0 0 var(--lb-radius) var(--lb-radius);
+}
+
+.lb-sources dd {
+	margin: 0;
+}
+
+/* The links of both rows share their columns. */
+:is(.lb-post-head, .sl-markdown-content) .lb-sources ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+	gap: 0.25rem var(--lb-cell);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -1611,22 +1640,22 @@ body {
 	margin: 0;
 }
 
-.lb-sources > div {
-	display: grid;
-	align-items: start;
-	grid-template-columns: 5.5rem 1fr;
+/* Like the tables, both cards reach past the column, and their text lines up with the text around them. */
+@media (min-width: 50rem) {
+	.lb-post-head .lb-warning,
+	:is(.lb-post-head, .sl-markdown-content) .lb-sources {
+		margin-inline: calc(-1 * var(--lb-cell));
+	}
 }
 
-.lb-sources > div + div {
-	margin-top: 0.5rem;
-}
+@media (hover: hover) {
+	.lb-sources > div {
+		transition: background 0.15s;
+	}
 
-.lb-sources dt {
-	color: var(--lb-dim);
-}
-
-.lb-sources dd {
-	margin: 0;
+	.lb-sources > div:hover {
+		background: var(--lb-ink-soft);
+	}
 }
 
 /* The end of a page, and the switch between the two main views. */
@@ -1820,7 +1849,7 @@ site-search dialog::backdrop {
 		height: 2.75rem;
 	}
 
-	.lb-sources ul {
+	:is(.lb-post-head, .sl-markdown-content) .lb-sources ul {
 		row-gap: 0;
 	}
 
@@ -1831,8 +1860,9 @@ site-search dialog::backdrop {
 		min-height: 2.75rem;
 	}
 
-	.lb-sources > div + div {
-		margin-top: 0;
+	/* The targets bring their own space. */
+	.lb-sources > div {
+		padding-block: 0;
 	}
 
 	/* A larger target around the small icon, without a change to the line. */
