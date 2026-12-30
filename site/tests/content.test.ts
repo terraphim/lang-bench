@@ -390,6 +390,30 @@ describe('posts', () => {
 		}
 	});
 
+	test('a component table marks its columns of figures and their headings, and no text', () => {
+		const marks = (path: string, index: number) => {
+			const table = [...main(page(path)).matchAll(/<table[\s\S]*?<\/table>/g)][index]![0];
+			return [...table.matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map(([row]) =>
+				[...row.matchAll(/<t[hd]\b([^>]*)>/g)].map((cell) => cell[1]!.includes('lb-figures')),
+			);
+		};
+		for (const index of [1, 2]) {
+			const rows = marks('/results/search-tools/', index);
+			expect(rows.length).toBe(10);
+			for (const row of rows) expect(row).toEqual([false, true, true, true]);
+		}
+		for (const path of ['/environment/', '/compared/rattle/', '/data/', '/reproduce/']) {
+			expect(marks(path, 0).flat()).not.toContain(true);
+		}
+	});
+
+	test('the heading of a port keeps the name of its build on one line', () => {
+		const html = main(page('/results/substrate/'));
+		for (const build of ['-O2', '-O3', 'pure', 'with C', 'without proofs', 'inlined']) {
+			expect(html).toContain(`<span class="lb-build">${build}</span>`);
+		}
+	});
+
 	test('a column of a post table is marked as figures only when every cell is one', () => {
 		const cells = POSTS.flatMap((post) =>
 			[...main(page(post.url)).matchAll(/<td(?: class="([^"]*)")?>([\s\S]*?)<\/td>/g)].map(

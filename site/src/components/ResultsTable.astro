@@ -40,7 +40,15 @@ const loadRange = `${number.format(session.load1.min)} to ${number.format(sessio
 			<tr>
 				<th scope="col">Workload</th>
 				<th scope="col">Rust, ms</th>
-				{visiblePorts.map((port) => <th scope="col">{port.label}</th>)}
+				{visiblePorts.map((port) => {
+					// The heading may break only after the language name, not inside "-O2" or "with C".
+					const [language, ...build] = port.label.split(' ');
+					return (
+						<th scope="col">
+							{language} {build.length > 0 && <span class="lb-build">{build.join(' ')}</span>}
+						</th>
+					);
+				})}
 			</tr>
 		</thead>
 		<tbody>

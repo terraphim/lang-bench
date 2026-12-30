@@ -1270,6 +1270,15 @@ table,
 	text-align: start;
 }
 
+/* A long port name takes two lines, so that a table with many ports fits without a scroll. */
+.sl-markdown-content .lb-table-wrap .lb-results-table thead th:nth-child(n + 3) {
+	white-space: normal;
+}
+
+.lb-results-table .lb-build {
+	white-space: nowrap;
+}
+
 .sl-markdown-content .lb-table-wrap .lb-results-table tbody td {
 	color: var(--lb-title);
 }
@@ -1357,6 +1366,10 @@ table,
 
 	.lb-stacks tbody td {
 		margin-top: 0.25rem;
+	}
+
+	.sl-markdown-content .lb-table-wrap .lb-stacks .lb-figures {
+		text-align: start;
 	}
 
 	.lb-stacks tbody td[data-label]::before {
