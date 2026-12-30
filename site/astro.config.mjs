@@ -5,6 +5,7 @@ import diagrams from './src/integrations/diagrams';
 import markdownPages from './src/integrations/markdown-pages';
 import markdownTables from './src/integrations/scroll-tables';
 import substrateData from './src/integrations/substrate-data';
+import textColumns from './src/integrations/text-columns';
 import { sidebar } from './src/data/pages';
 import { BANNER_ALT, REPO_URL, SITE_URL } from './src/data/repo';
 
@@ -88,5 +89,6 @@ export default defineConfig({
 			sidebar: sidebar(),
 		}),
 		markdownPages(),
+		textColumns(),
 	],
 });

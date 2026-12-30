@@ -1364,7 +1364,7 @@ body {
 }
 
 /* A table with many ports takes some of the free space beside the column. */
-@media (min-width: 80rem) {
+@media (min-width: 80rem) and (max-width: 89.99rem) {
 	.sl-markdown-content .lb-table-wrap:has(.lb-results-table th:nth-child(8)) {
 		margin-inline-end: -6rem;
 	}
@@ -1984,4 +1984,112 @@ site-search dialog::backdrop {
 	stroke: var(--_group-fill);
 	stroke-width: 8px;
 	stroke-linejoin: round;
+}
+
+/* Text in columns. The build puts each run of text between two headings, tables, charts or code
+   blocks into one .lb-flow. It has no box of its own until the screen is wide. */
+.lb-flow {
+	display: contents;
+}
+
+/* The first block of a run follows the block before the run. */
+.sl-markdown-content * + .lb-flow > :first-child {
+	margin-top: 1rem;
+}
+
+.sl-markdown-content :is(h2, h3, h4, .sl-heading-wrapper) + .lb-flow > :first-child {
+	margin-top: 0.25rem;
+}
+
+@media (min-width: 90rem) {
+	/* The rails at both sides keep their space. */
+	html:root:has(.lb-flow) {
+		--lb-column: min(74rem, 100vw - 36rem);
+		--lb-gap: 3rem;
+	}
+
+	.lb-flow {
+		display: block;
+		columns: 2;
+		column-gap: var(--lb-gap);
+	}
+
+	/* WebKit moves a margin between two blocks to the top of the next column. Padding stays with
+	   its block, so both columns start on one line. */
+	html:root .sl-markdown-content .lb-flow > *,
+	html:root .sl-markdown-content .lb-flow > :first-child,
+	html:root .sl-markdown-content .lb-flow > * > :is(li, dt, dd) {
+		margin-block: 0;
+	}
+
+	.lb-flow > * {
+		break-inside: avoid;
+	}
+
+	html:root .sl-markdown-content .lb-flow > :not(:last-child) {
+		padding-bottom: 1rem;
+	}
+
+	html:root .sl-markdown-content .lb-flow > .lb-diagram:not(:last-child) {
+		padding-bottom: 1.5rem;
+	}
+
+	/* Keeps the edge of the card, which is a shadow, in the column of the card in Safari. */
+	.lb-flow > .lb-diagram {
+		padding-top: 2px;
+	}
+
+	/* A list goes on in the next column, unless it is short and has an introduction. */
+	.lb-flow > :is(ul:not(.lb-tree), ol, dl) {
+		break-inside: auto;
+	}
+
+	.lb-flow > p + ul:not(:has(> li:nth-child(4))) {
+		break-inside: avoid;
+	}
+
+	.lb-flow > p:has(+ :is(ul, ol)),
+	.lb-flow dt {
+		break-after: avoid;
+	}
+
+	.lb-flow :is(li, dd) {
+		break-inside: avoid;
+	}
+
+	html:root .sl-markdown-content .lb-flow > :is(ul:not([class]), ol, .lb-meta-list) > li:not(:last-child) {
+		padding-bottom: 0.5rem;
+	}
+
+	html:root .sl-markdown-content .lb-flow > :is(.lb-entry-list, .lb-language-list) > li {
+		padding-bottom: 0.75rem;
+	}
+
+	html:root .sl-markdown-content .lb-flow > .lb-facts > dd:not(:last-child) {
+		padding-bottom: 0.75rem;
+	}
+
+	/* The space below a list belongs to its last line, because a list can end at a column end. */
+	html:root .sl-markdown-content .lb-flow > :is(ul:not(.lb-tree), ol, dl):not(:last-child) {
+		padding-bottom: 0;
+	}
+
+	html:root .sl-markdown-content .lb-flow > :is(ul:not(.lb-tree), ol, dl):not(:last-child) > :last-child {
+		padding-bottom: 1rem;
+	}
+
+	/* The card of an image is as wide as the image. */
+	.sl-markdown-content > p:has(> img:only-child) {
+		width: fit-content;
+	}
+
+	/* The title of a post and its first lines keep the width of a column of text. */
+	.lb-post-head > p {
+		max-width: 35rem;
+	}
+
+	.lb-post-head .lb-warning ul {
+		columns: 2;
+		column-gap: var(--lb-gap);
+	}
 }
