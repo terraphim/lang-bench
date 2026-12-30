@@ -1,6 +1,6 @@
 # Ports of the search libraries
 
-Rows, new inputs and results for the post [Three ports of a search engine](https://lang-bench.dev/posts/three-ports-one-shared-mistake/).
+Rows, new inputs, specifications and results for two posts: [Three ports of a search engine](https://lang-bench.dev/posts/three-ports-one-shared-mistake/) and [747 requirements for three search tools](https://lang-bench.dev/posts/747-requirements-33-wrong/).
 
 Coding agents ported `ignore` 0.4.26 and `fff-search` 0.11.0 from Rust to Goose, Rattle and Blood. The Goose port also has the command-line program `terraphim-grep` 3.1.3.
 
@@ -13,12 +13,17 @@ Coding agents ported `ignore` 0.4.26 and `fff-search` 0.11.0 from Rust to Goose,
 | `new-inputs/fff_score_twin.tsv` | 500 score rows that no port had seen, with the values of the original on an Apple processor |
 | `new-inputs/score-pairs.tsv` | 15,480 pairs of query and path: original score, Blood score, Blood score with the wrong condition removed, and Rattle score |
 | `new-inputs/compare_programs.py` | Generates folders and queries, and compares two builds of the search program |
+| `specifications/` | What the three original programs do, in 747 requirements |
+| `spec-rows/fff_score_twin.tsv` | 22 rows that we made from the fff-search requirements |
+| `spec-rows/make_rows.py` | Writes that file |
+| `results/spec-check.tsv` | The 33 requirements that were wrong, and what the program does |
+| `results/spec-rows.tsv` | What each port gives for the 22 rows |
 | `results/shared-rows.tsv` | Rows that each port passes and skips |
 | `results/planted-faults.tsv` | What happens when an old mistake is put back |
 | `results/new-inputs-goose.tsv` | All 10,000 cases of the Goose program against the original |
 | `results/speed-one-core.json`, `results/speed-two-cores.json` | 31 timed rounds of the search programs, on one core and on two |
 | `speed/` | The timing script, and the script that writes the small folder |
-| `tests/` | Tests of the two Python scripts: `python3 tests/test_scripts.py` |
+| `tests/` | Tests of the Python scripts and of the specification tables: `python3 tests/test_scripts.py` |
 | `results/agent-work.tsv` | Changes, lines, review findings and tokens for each port |
 
 ## Repeat the original side
@@ -39,6 +44,14 @@ cargo run --locked --release -- --dir ../new-inputs --file fff_score_twin.tsv
 ```
 
 All 500 pass on an Apple processor. On an x86-64 processor with AVX2, 6 of them differ. The original gives other scores there.
+
+Check the 22 rows from the specification:
+
+```sh
+cargo run --locked --release -- --dir ../spec-rows --file fff_score_twin.tsv
+```
+
+All 22 pass on an Apple processor. In this file, `assert` means that the expected value comes from the text of a requirement. An `observed` value was recorded from the crate.
 
 Count the pairs that differ:
 
@@ -82,6 +95,8 @@ taskset -c 12,14 python3 speed/speed.py CONFIG.json two-cores.json --rounds 31
 
 - **Shared rows:** one run of every port at a fixed revision on 28 December 2026. Goose and Rattle ran on Linux x86-64. Blood ran on macOS.
 - **Planted faults:** one change at a time in a private copy of each port, then the shared score rows. Each port has a control run without a change. Rattle stops at its first wrong value, so its log does not list every row.
+- **Rows from the specification:** one run of every port on 29 December 2026, at the same revisions as the shared rows. Goose and Rattle ran on Linux x86-64. Blood ran on macOS.
+- **Specification check:** runs of the original programs, a comparison with the source, and models in Z3, TLA+ and Lean 4. The models are not in this repository.
 - **Agent work:** counts from our private repositories up to the same revisions. We read the review comments and decided which findings held. A few cases are open to argument.
 - **Tokens:** only changes that we could match to a record by branch name: 33 of 63. The totals are lower bounds.
 

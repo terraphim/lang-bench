@@ -114,7 +114,7 @@ cargo run --locked --release
 |---|---|
 | watcher, watch subscriptions | the ports have no live file-system events |
 | frecency, `query_tracker`, `lmdb`, `dbs` | the ports keep no history database |
-| `index`, bigram prefilter | a speed structure; results must be equal without it |
+| `index`, bigram prefilter | a speed structure. We took its results to be equal without it. For a fuzzy search that is not always so, see `../spec-rows/` |
 | rescan, live file-picker state | the ports search a fresh scan |
 | `src/file_picker.rs`, `src/git.rs` and other files not listed below | not in the list of files for this twin; their behaviour is reached only through the public calls above |
 

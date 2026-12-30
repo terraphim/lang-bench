@@ -21,6 +21,7 @@ No compiler, runtime, toolchain, downloaded archive or third-party binary is inc
 | mbx (mr boxington) | the build tool post | MIT | no |
 | ripgrep | workload of the build tool post, and a speed reference in the search post | Unlicense OR MIT | no |
 | terraphim-grep | the original program in the search post | MIT | no |
+| Z3, TLA+ tools and Lean 4 | checking the search specifications | MIT, MIT and Apache-2.0 | no |
 
 ## Copied test data
 

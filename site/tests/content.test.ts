@@ -681,6 +681,7 @@ describe('links to the repository', () => {
 			blood: ['interleave-blood-session1', 'interleave-blood-session2'],
 			rattle: ['interleave-linux-session1', 'interleave-linux-session2'],
 			six: ['interleave-linux-session1', 'interleave-linux-session2', 'interleave-macos-loaded'],
+			specs: [],
 			goose: [
 				'interleave-goose-session1',
 				'interleave-goose-session2',
@@ -723,6 +724,38 @@ describe('links to the repository', () => {
 		expect(post).toContain('has 692 test cases');
 		expect(post).toContain('Subrosa reused 588 of them');
 		expect(post).toContain('The number rose to 647.');
+	});
+
+	test('the counts in the specification post are those of its tables', () => {
+		const rows = (name: string) =>
+			readFileSync(join(REPO, 'benchmarks/search-ports/results', name), 'utf8')
+				.trim()
+				.split('\n')
+				.slice(1)
+				.map((line) => line.split('\t'));
+		const wrong = rows('spec-check.tsv');
+		const count = (document: string, fault: string) =>
+			wrong.filter((row) => row[0]!.startsWith(document) && row[5]!.startsWith(fault)).length;
+		const tables = [...page('/posts/747-requirements-33-wrong/').matchAll(/<table[\s\S]*?<\/table>/g)].map((table) =>
+			[...table[0].matchAll(/<tr[\s\S]*?<\/tr>/g)].slice(1).map((row) =>
+				[...row[0].matchAll(/<t[dh][\s\S]*?<\/t[dh]>/g)].map((cell) => text(cell[0])),
+			),
+		);
+		const documents = ['terraphim-grep-3.1.3', 'terraphim-grep-current-main', 'fff-search', 'ripgrep', ''];
+		expect(tables[0]!.map((row) => row.slice(2).map(Number))).toEqual(
+			documents.map((name) => [count(name, ''), count(name, 'text'), count(name, 'program')]),
+		);
+		expect(tables[1]!.map((row) => Number(row[1]))).toEqual(
+			['run', 'source', 'Z3', 'TLA+'].map((tool) => wrong.filter((row) => row[4]!.startsWith(tool)).length),
+		);
+		const results = rows('spec-rows.tsv');
+		expect(tables[3]!.map((row) => row.slice(1).map(Number))).toEqual(
+			['same', 'different'].map((value) => [3, 4, 5].map((port) => results.filter((row) => row[port] === value).length)),
+		);
+		const lead = text(main(page('/posts/747-requirements-33-wrong/')));
+		const anyPort = results.filter((row) => row.slice(3, 6).includes('different')).length;
+		expect([results.length, anyPort]).toEqual([22, 5]);
+		expect(lead).toContain('Seventeen give the same result in the original and in all three ports. The other five differ');
 	});
 
 	test('every experiment folder of this repository is linked from Reproduce', () => {

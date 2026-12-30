@@ -1,0 +1,34 @@
+document	requirement	first_text	program	found_by	fault
+terraphim-grep-3.1.3	QRY-009	An exact term never reads filter syntax.	In a folder, a typed exact term such as *.rs is still used as a filter.	run	program
+terraphim-grep-3.1.3	RANK-006	A query with a line break matches across lines.	Only the two typed characters \n do, and only when the root is a single file.	run	text wrong
+terraphim-grep-3.1.3	RANK-009	A line with the full main phrase ranks above a line with only an alias.	An alias line in the file of the concept itself can rank higher: 10.0 against 5.5.	run and Z3	text wrong
+terraphim-grep-3.1.3	RANK-015	-n 0 reports truncated as true.	It is false when no line matches.	run	text wrong
+terraphim-grep-3.1.3	SEC-003	The home folder is refused as a root.	It is searched when HOME goes through a symbolic link.	run	program
+terraphim-grep-current-main	RULE-009	Every call to a banned name in test code is reported.	sleep::<u8>(1) and r#sleep(1) are not found.	run	program
+terraphim-grep-current-main	RULE-011	Every banned Blood name in test code is reported.	A name after a string that holds // is not found.	run	program
+terraphim-grep-current-main	RULE-012	The message for an old entry has the form path:source text.	It has a space after the colon.	run	text wrong
+fff-search-0.11.0	API-014	All three result types have a list of highlights.	Only the file result has one.	run and source	text wrong
+fff-search-0.11.0	FEAT-003	The build stops when zig version does not succeed.	It stops only when zig cannot be started. It does not read the exit status.	source	text wrong
+fff-search-0.11.0	INDEX-012	The index only saves time. It changes a result only where the text records a defect. This one was not recorded.	With the index, plxtfxrm is not found for the query platform. Without it, it is.	Z3, then run	program
+fff-search-0.11.0	LIFE-006	A rescan that is asked for during a scan always follows later.	Two scans can overlap, and a request can be forgotten.	TLA+ and source	program
+fff-search-0.11.0	QUERY-003	The search uses the first query part that is not empty.	It uses the first part, also when it is empty.	run	text wrong
+fff-search-0.11.0	SCORE-009	Below its threshold, the combo bonus is five times the count.	It is 0. The code for the small bonus cannot be reached.	source	text wrong
+fff-search-0.11.0	SCORE-011	The total is added with a limit. The text did not say that one term can overflow before that.	The combo term is a product without a limit. It can overflow and turn a large bonus into a negative one.	Z3	text silent
+fff-search-0.11.0	SCORE-014	An exact folder name gets a bonus. The text did not say that the name keeps its last slash.	The query targetdir/ can get the bonus, and targetdir cannot.	run	text silent
+fff-search-0.11.0	WALK-005	The folder list has every folder except the root.	It also has an entry with an empty path when a file lies in the root.	run	text wrong
+fff-search-0.11.0	WALK-007	An exact list of 37 ignored folders.	The source has another list, with 36 entries. Some names of the text are nowhere in the crate.	source	text wrong
+fff-search-0.11.0	WATCH-016	After a change of the base folder, no old event is delivered.	An event that has passed the check can still arrive.	TLA+	program
+ripgrep-16.0.0	CLI-008	After --files, a later -c does not start a search.	The last mode wins: --files -c x counts matches.	run	text wrong
+ripgrep-16.0.0	RE-013	Empty matches give no -o record.	-o 'x*' on the line ab prints three empty records.	run	text wrong
+ripgrep-16.0.0	RE-016	PCRE2 sees U+FFFD in place of an invalid byte.	In input that is not decoded first, an invalid byte matches nothing, and it is no error. With --encoding=utf-8, U+FFFD does replace it.	run	text wrong
+ripgrep-16.0.0	RE-027	While binary detection is active, a pattern that must match NUL is refused.	Only the default engine refuses it. PCRE2 then finds nothing and prints no message. With -a both engines match.	run	text wrong
+ripgrep-16.0.0	IGN-001	A file that one filter allows can still be removed by a later filter.	A file that -g allows skips the ignore, type and hidden filters.	run	text wrong
+ripgrep-16.0.0	IGN-012	--ignore-file-case-insensitive applies to every ignore file.	It does not apply to a file named with --ignore-file.	run	text wrong
+ripgrep-16.0.0	TYPE-004	A malformed type glob is an error before the search.	It is an error only when -t or -T selects the type.	run	text wrong
+ripgrep-16.0.0	OUT-024	Control characters in paths are replaced in error messages.	Only in the prefix. The message repeats the path with its raw bytes.	run	text wrong
+ripgrep-16.0.0	OUT-027	The preview of a long line stays within the byte limit.	The limit counts characters there, so the preview can hold more bytes.	run	text wrong
+ripgrep-16.0.0	OUT-029	The text did not say which text the columns count in.	With -r, the columns count in the replaced text.	run	text silent
+ripgrep-16.0.0	OUT-033	--vimgrep turns automatic colour off.	It does not. --json does.	run	text wrong
+ripgrep-16.0.0	OUT-037	The column in a link is 1 when no column is shown.	It is the column that --column would print.	run	text wrong
+ripgrep-16.0.0	OUT-039	--no-line-buffered selects the other buffer mode.	It selects the automatic mode.	run	text wrong
+ripgrep-16.0.0	DIAG-010	A closed output pipe gives exit status 0.	It gives 1 when the write fails while matches are printed.	run	text wrong
