@@ -327,9 +327,17 @@ describe('pages', () => {
 				expect([name, ...cells]).toEqual([name, ...medians.map((ms) => ms.toFixed(1))]);
 				if (medians[0]! < medians[2]!) shorter.push(name!);
 			}
-			const cases = new Set(raw.rows.map((run) => `${run.tree} ${run.query}`));
-			expect(new Set(rows.map(([name]) => name)).size).toBe(cases.size);
-			expect(rows.length).toBe(cases.size);
+			expect(rows.map(([name]) => name!)).toEqual([
+				'Small, content: error',
+				'Small, content: fn',
+				'Small, content: needle',
+				'Small, file names: error',
+				'Small, file names: needle',
+				'Large, content: allocator',
+				'Large, content: error',
+				'Large, content: fn',
+				'Large, file names: parser',
+			]);
 			// The first paragraph of the page names the cases where terraphim-grep took less time.
 			expect(shorter.sort()).toEqual(['Large, content: error', 'Large, content: fn']);
 		}

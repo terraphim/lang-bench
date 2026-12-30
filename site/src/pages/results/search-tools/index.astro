@@ -19,7 +19,7 @@ const programs = [
 	],
 	[
 		'Goose port',
-		'The same program, ported to Goose and compiled before the run. In every run its output and exit code were the same as those of the original.',
+		'The same program, ported to Goose and compiled before the run. In every run it gave the same results and exit code as the original.',
 	],
 	[
 		'ripgrep 14.1.0',
@@ -97,7 +97,8 @@ const headings = [
 					query. ripgrep needs the exact letters.
 				</li>
 				<li>
-					<strong>Short runs:</strong> in the small folder, much of the time is the start of the program.
+					<strong>Start included:</strong> every time includes the start of the program. We did not
+					measure the start alone.
 				</li>
 				<li>
 					<strong>One search for each start:</strong> every run is a new process. We have not timed

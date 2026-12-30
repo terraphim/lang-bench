@@ -30,6 +30,10 @@ function median(values: number[]): number {
 
 function session(id: string, title: string, raw: typeof oneCore) {
 	const runs: Run[] = raw.rows;
+	// A case that is lost from the runs as a whole is still in the summary.
+	const timed = new Set(runs.map((run) => `${run.tree} | ${run.query} | ${run.program}`));
+	const lost = Object.keys(raw.summary).filter((key) => !timed.has(key));
+	if (lost.length > 0) throw new Error(`${id}: no runs of ${lost.join(', ')}`);
 	const cases = [...new Set(runs.map((run) => `${run.tree}\t${run.query}`))]
 		.map((key) => key.split('\t') as [string, string])
 		// The small folder first, and content before file names. The rest is in alphabetical order.
