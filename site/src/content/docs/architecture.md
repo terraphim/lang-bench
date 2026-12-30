@@ -62,7 +62,7 @@ There are four independent experiments. They share the site, but no code and no 
 | Experiment | Question | Input | Output |
 |---|---|---|---|
 | Search building blocks | Does a port give the same bits, and how fast is it? | Seeds | Session files |
-| Search library ports | Do larger ports behave like the original crates? | 664 shared rows, and new inputs | Pass counts, differences and timings |
+| Search library ports | Do larger ports behave like the original crates? | 664 shared rows, new inputs, and rows from a specification | Pass counts, differences and timings |
 | Build tools | Does Subrosa reuse a test result that is no longer true, and what does it save? | ripgrep 16.0.0, and small crates with planted changes | Timings and probe results |
 | Proof checker | Does the checker of Rattle accept a claim without a proof? | Seven small projects | 18 exit codes |
 
@@ -158,12 +158,15 @@ flowchart TB
   rows --> ports["Three ports<br/>not public"]
   fresh["New inputs<br/>new-inputs"] --> reference
   fresh --> ports
+  text["Specifications<br/>specifications"] --> made["Rows from the text<br/>spec-rows"]
+  made --> reference
+  made --> ports
   reference --> same{"Same output?"}
   ports --> same
   same --> results["Counts and differences<br/>results"]
 ```
 
-The shared rows show known behaviour. The new inputs look for behaviour that no row covers. They found [one mistake that all three ports share](/posts/three-ports-one-shared-mistake/).
+The shared rows show known behaviour. The new inputs look for behaviour that no row covers. They found [one mistake that all three ports share](/posts/three-ports-one-shared-mistake/). The third set comes from written specifications of the original programs. We [checked those texts first](/posts/747-requirements-33-wrong/), because a wrong text gives wrong rows.
 
 A separate script, `speed/speed.py`, times the Goose port, the original program and ripgrep. It stops when the port and the original print different output.
 

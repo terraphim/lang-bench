@@ -13,16 +13,27 @@ export interface Post {
 }
 
 /** The text of a post is in src/content/docs/posts/<slug>.md. */
-const post = (slug: string) => `/posts/${slug}/`;
+const postUrl = (slug: string) => `/posts/${slug}/`;
 
 /** Every post of the series, newest first. No other file repeats a short title, URL or date. */
 export const POSTS = [
+	{
+		id: 'specs',
+		title: '747 requirements for three search tools',
+		subtitle:
+			'Coding agents wrote specifications of ripgrep, fff-search and terraphim-grep. We asked the real programs and three formal tools whether the text is true, and then gave new rows to the ports.',
+		url: postUrl('747-requirements-33-wrong'),
+		date: '2026-12-30',
+		finding:
+			'33 of 747 requirements were wrong, although every document had passed its format check. In 7 of the 33, the program breaks a sensible rule.',
+		summary: 'What a written specification is worth before and after somebody runs it.',
+	},
 	{
 		id: 'bloodrust-carnage',
 		title: 'bloodrust against carnage and Cargo',
 		subtitle:
 			'Two tools promise a faster Rust edit loop. carnage checks fewer crates, and bloodrust changes the build settings of Cargo. We timed both on ripgrep beside plain Cargo, and looked for what the speed costs.',
-		url: post('bloodrust-vs-carnage'),
+		url: postUrl('bloodrust-vs-carnage'),
 		date: '2026-12-30',
 		finding:
 			'After a body edit, carnage checked ripgrep in 493 ms against 884 ms for Cargo. The dev settings of bloodrust cut the warm build from 2,060 ms to 1,697 ms.',
@@ -33,7 +44,7 @@ export const POSTS = [
 		title: 'Rattle, timed',
 		subtitle:
 			'We left Rattle out of our December benchmark, because its compiler takes hours to build. That was a poor reason. We built it, ported the four workloads and timed them beside Rust, Blood and Goose.',
-		url: post('rattle-timed'),
+		url: postUrl('rattle-timed'),
 		date: '2026-12-29',
 		finding:
 			'Rattle takes 0.37 to 1.36 times as long as our Rust reference. Its memory safety proofs add about ten seconds to a build. With and without them, the ratios differ by at most 0.03.',
@@ -44,7 +55,7 @@ export const POSTS = [
 		title: 'Three ports of a search engine',
 		subtitle:
 			'Coding agents ported the file walker of ripgrep and the fff-search engine from Rust to Goose, Rattle and Blood. Every port passed its checks. Then new inputs found one mistake that all three share.',
-		url: post('three-ports-one-shared-mistake'),
+		url: postUrl('three-ports-one-shared-mistake'),
 		date: '2026-12-29',
 		finding:
 			'No port fails any of the 664 shared rows. New inputs then showed one wrong condition in all three ports. It changes a few file name scores by 1 to 4 points.',
@@ -55,7 +66,7 @@ export const POSTS = [
 		title: 'Subrosa against mbx and Cargo',
 		subtitle:
 			'Subrosa is a new Rust build tool that remembers which tests passed and does not run them again. We timed it on ripgrep beside mbx and plain Cargo, then tried to make it report a pass for a test that fails.',
-		url: post('subrosa-vs-mbx-vs-cargo'),
+		url: postUrl('subrosa-vs-mbx-vs-cargo'),
 		date: '2026-12-28',
 		finding:
 			'A repeat test run of ripgrep took 0.2 s with Subrosa and 3.4 s with Cargo. In one of nine attempts, Subrosa reported a pass for a test that fails.',
@@ -66,7 +77,7 @@ export const POSTS = [
 		title: 'Blood against Goose and Rattle',
 		subtitle:
 			'Anomaly published Blood on 12 December and Anthropic published Rattle on 17 December. We ported our bit-exact benchmark to pure Blood and measured it on a pinned Linux core beside Goose. Rattle stays a design comparison.',
-		url: post('blood-vs-goose-rattle'),
+		url: postUrl('blood-vs-goose-rattle'),
 		date: '2026-12-23',
 		finding:
 			'Pure Blood takes 0.21 to 1.11 times as long as our Rust reference over eight workloads. Its contracts are checked while the program runs. They are not proofs.',
@@ -78,7 +89,7 @@ export const POSTS = [
 		title: 'Rattle against Goose',
 		subtitle:
 			'Anthropic released Rattle, a Rust-like language whose proofs reach the x86 executable. We compared it with Goose, the language we ported our search building blocks to, and probed its proof checker for the holes we have met in other tools.',
-		url: post('rattle-vs-goose-proofs-that-reach-the-bytes'),
+		url: postUrl('rattle-vs-goose-proofs-that-reach-the-bytes'),
 		date: '2026-12-18',
 		finding:
 			'The proof checker of Rattle refused every missing proof, false theorem and unlisted axiom in its default mode. Two documented choices still let an unproved claim exit with success.',
@@ -90,7 +101,7 @@ export const POSTS = [
 		title: 'Six languages, one bit-exact benchmark',
 		subtitle:
 			"We re-ran our Goose benchmark with two new verified languages. On the benchmark's default seeds, every port matches the Rust crates bit for bit. Cleverlang, with its checks left on, runs below our Rust baseline on seven of the eight Linux workloads.",
-		url: post('six-languages-one-bit-exact-benchmark'),
+		url: postUrl('six-languages-one-bit-exact-benchmark'),
 		date: '2026-12-04',
 		finding:
 			'Cleverlang, with overflow and bounds checks on, takes less time than our Rust reference on seven of eight Linux workloads. The exception is the matcher build, at about 1.5 times.',
@@ -102,7 +113,7 @@ export const POSTS = [
 		title: 'Bit-exact Rust-to-Goose ports',
 		subtitle:
 			"Three reusable Goose packages for Terraphim's search tools, checked against the real crates: 315 matcher cases, 5,900 map operations and 124 hash vectors.",
-		url: post('goose-substrate-packages-bitexact-rust-port'),
+		url: postUrl('goose-substrate-packages-bitexact-rust-port'),
 		date: '2026-10-29',
 		finding:
 			'The Goose matcher passes all 315 unanchored cases of the crate, and the hashes match all 124 vectors. The B+ tree passed its 5,900 operations too, then failed on other seeds. We repaired it on 29 December 2026.',

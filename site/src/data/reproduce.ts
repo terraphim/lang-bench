@@ -87,6 +87,24 @@ export const POST_SOURCES: Record<PostId, PostSources> = {
 			'The logs of the six build timings. The README of the port has the figures.',
 		],
 	},
+	specs: {
+		code: [
+			{ label: 'Commands for the rows', path: `${SEARCH}/README.md` },
+			{ label: 'Program that replays the rows on the original crates', path: `${SEARCH}/reference` },
+			{ label: 'Script that writes the 22 rows', path: `${SEARCH}/spec-rows/make_rows.py` },
+		],
+		data: [
+			{ label: 'The four specifications', path: `${SEARCH}/specifications` },
+			{ label: 'The 33 wrong requirements', path: `${SEARCH}/results/spec-check.tsv` },
+			{ label: 'The 22 rows', path: `${SEARCH}/spec-rows/fff_score_twin.tsv` },
+			{ label: 'What each port gives for the 22 rows', path: `${SEARCH}/results/spec-rows.tsv` },
+		],
+		missing: [
+			'The first texts of the specifications. The table of wrong requirements says what each one said.',
+			'The scripts that checked the requirements, and the models in Z3, TLA+ and Lean 4.',
+			'The source of the three ports. You can run the original side, but not the ports.',
+		],
+	},
 	ports: {
 		code: [
 			{ label: 'Commands for the original side', path: `${SEARCH}/README.md` },

@@ -1,0 +1,23 @@
+case	provenance	original	goose	rattle	blood	note
+fff_spec.SCORE-020.001	assert	same	same	same	same	
+fff_spec.SCORE-020.002	assert	same	same	same	same	
+fff_spec.SCORE-020.003	assert	same	same	same	same	
+fff_spec.SCORE-023.001	assert	same	same	different	same	The original ignores the offset when the limit covers all results. Rattle applies it.
+fff_spec.SCORE-023.002	assert	same	same	different	same	The original ignores the offset when the limit covers all results. Rattle applies it.
+fff_spec.SCORE-023.003	assert	same	same	same	same	
+fff_spec.SCORE-004.001	observed	same	same	same	same	
+fff_spec.SCORE-004.002	observed	same	same	same	same	
+fff_spec.SCORE-004.003	observed	same	same	same	same	
+fff_spec.SCORE-004.004	observed	same	same	same	same	
+fff_spec.FUZZY-003.001	assert	same	same	same	same	
+fff_spec.FUZZY-003.002	assert	same	same	same	same	
+fff_spec.FUZZY-010.001	assert	same	same	same	different	The original finds no file for a query of two one-letter words. Blood finds two.
+fff_spec.GREP-021.001	assert	same	same	same	same	
+fff_spec.GREP-021.002	assert	same	same	same	same	
+fff_spec.GREP-035.001	assert	same	same	same	same	
+fff_spec.GREP-026.001	assert	same	same	same	same	
+fff_spec.GREP-012.001	assert	same	same	different	same	Rattle leaves out the later lines of a match over several lines.
+fff_spec.GREP-020.001	assert	same	same	same	same	
+fff_spec.INDEX-010.001	observed	same	different	different	different	The original loses a.txt when its content index is on. The ports find it.
+fff_spec.INDEX-010.002	observed	same	same	same	same	
+fff_spec.INDEX-010.003	observed	same	same	same	same	

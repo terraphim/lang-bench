@@ -17,7 +17,7 @@ The first suite measures four **building blocks of a search tool**: Aho-Corasick
 | `benchmarks/substrate/METHOD.md` | Workloads, output checks, ratio definition and port differences |
 | `benchmarks/substrate/ENVIRONMENT.md` | Tool versions and build commands |
 | `benchmarks/substrate/testdata/`, `benchmarks/substrate/corpus/` | Test vectors from the real Rust crates, and the program that writes them |
-| `benchmarks/search-ports/` | Shared rows, new inputs, timings and results for the ports of the search libraries |
+| `benchmarks/search-ports/` | Shared rows, new inputs, specifications, timings and results for the ports of the search libraries |
 | `benchmarks/subrosa/` | Scripts and raw results of the Subrosa, mbx and Cargo post |
 | `benchmarks/antt-probe/` | The probes of the Rattle proof checker, and their logs |
 | `site/` | The Astro site. It builds its tables from the raw files |
