@@ -19,6 +19,7 @@ import { BUILD_TIMEOUT, REPO, SITE, build, htmlFiles, run } from './helpers';
 
 const RESULTS = 'benchmarks/substrate/results';
 const ENVIRONMENT = 'benchmarks/substrate/ENVIRONMENT.md';
+const SEARCH_RESULTS = 'benchmarks/search-ports/results';
 
 const temporary: string[] = [];
 afterAll(() => {
@@ -40,6 +41,7 @@ function copyOfRepo(): { site: string; raw: string } {
 	rmSync(join(root, 'site/src/generated'), { recursive: true, force: true });
 	cpSync(join(REPO, RESULTS, 'raw'), join(root, RESULTS, 'raw'), { recursive: true });
 	cpSync(join(REPO, ENVIRONMENT), join(root, ENVIRONMENT));
+	cpSync(join(REPO, SEARCH_RESULTS), join(root, SEARCH_RESULTS), { recursive: true });
 	return { site: join(root, 'site'), raw: join(root, RESULTS, 'raw') };
 }
 

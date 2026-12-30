@@ -33,7 +33,7 @@ const fields = [
 	<div class="lb-page">
 		<div class="lb-prose">
 			<p>
-				Every benchmark result on this site comes from one file:
+				Every result of the search building blocks on this site comes from one file:
 				<a href="/data/substrate.json">substrate.json</a>. The build makes it from
 				<a href={repoTree('benchmarks/substrate/results/raw')}>the raw session files</a>. The build
 				stops on an output that differs from Rust, unless that workload is benched. <a
@@ -43,6 +43,13 @@ const fields = [
 			<p>
 				A ratio below 1.00 means that the port ran faster than our Rust reference code. It does not
 				mean that the language beat Rust.
+			</p>
+			<p>
+				The times of the search programs have their own raw files, for <a
+					href={repoFile('benchmarks/search-ports/results/speed-one-core.json')}>one core</a
+				> and for <a href={repoFile('benchmarks/search-ports/results/speed-two-cores.json')}
+					>two cores</a
+				>. The page <a href="/results/search-tools/">Search tools</a> shows them.
 			</p>
 		</div>
 

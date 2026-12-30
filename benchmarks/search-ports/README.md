@@ -61,6 +61,8 @@ The work folder must be new or empty, and it must not be inside a Git repository
 
 ## The timing
 
+The page [Search tools](https://lang-bench.dev/results/search-tools/) shows the results. In the result files, `Rust` is the original `terraphim-grep`.
+
 `speed/speed.py` runs every program once in each round, in a shuffled order. It stops when the output or the exit code of a port differs from the original. It reads the commands from a JSON file with the keys `scratch`, `programs`, `trees` and `queries`.
 
 - **small:** 400 files, 0.8 MB, written by `speed/make_small.py`.

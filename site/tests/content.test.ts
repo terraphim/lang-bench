@@ -122,6 +122,7 @@ describe('pages', () => {
 		const expected = [
 			'/',
 			'/results/substrate/',
+			'/results/search-tools/',
 			'/reproduce/',
 			'/languages/',
 			'/the-bench/',
@@ -277,6 +278,60 @@ describe('pages', () => {
 			for (const part of [item.said, item.actual, item.changed]) {
 				expect(shown).toContain(part.replaceAll('`', ''));
 			}
+		}
+	});
+
+	test('the search tools page names the three tools and shows the medians of the raw runs', () => {
+		const html = main(page('/results/search-tools/'));
+		for (const tool of ['fff-search 0.11.0', 'ripgrep 14.1.0', 'terraphim-grep 3.1.3']) {
+			expect(text(html)).toContain(tool);
+		}
+		expect(main(page('/'))).toContain('href="/results/search-tools/"');
+		const programs = ['Rust', 'Goose, compiled ahead', 'ripgrep'];
+		const parts = html.split('data-search-session="').slice(1);
+		const ids = parts.map((part) => part.slice(0, part.indexOf('"')));
+		expect(ids).toEqual(['one-core', 'two-cores']);
+		for (const [index, part] of parts.entries()) {
+			const file = join(REPO, `benchmarks/search-ports/results/speed-${ids[index]}.json`);
+			const raw = parseJson(readFileSync(file, 'utf8'), file) as {
+				rows: { program: string; tree: string; query: string; ns: number }[];
+				summary: Record<string, { median_ms: number }>;
+			};
+			const table = part.match(/<table[\s\S]*?<\/table>/)![0];
+			const [header, ...rows] = [...table.matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map(([row]) =>
+				[...row.matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) => text(cell[1]!)),
+			);
+			expect(header).toEqual([
+				'Folder and query',
+				'terraphim-grep',
+				'Goose port',
+				'ripgrep',
+			]);
+			const shorter: string[] = [];
+			for (const [name, ...cells] of rows) {
+				const [, tree, kind, word] = name!.match(/^(Small|Large), (content|file names): (\w+)$/)!;
+				const query = kind === 'content' ? word! : `--files ${word}`;
+				const medians = programs.map((program) => {
+					const times = raw.rows
+						.filter(
+							(run) =>
+								run.program === program && run.tree === tree!.toLowerCase() && run.query === query,
+						)
+						.map((run) => run.ns / 1e6)
+						.sort((a, b) => a - b);
+					expect(times.length).toBe(31);
+					const recorded = raw.summary[`${tree!.toLowerCase()} | ${query} | ${program}`]!.median_ms;
+					expect(Math.abs(times[15]! - recorded)).toBeLessThan(0.001);
+					return times[15]!;
+				});
+				expect([name, ...cells]).toEqual([name, ...medians.map((ms) => ms.toFixed(1))]);
+				if (medians[0]! < medians[2]!) shorter.push(name!);
+			}
+			const cases = new Set(raw.rows.map((run) => `${run.tree} ${run.query}`));
+			expect(new Set(rows.map(([name]) => name)).size).toBe(cases.size);
+			expect(rows.length).toBe(cases.size);
+			// The first paragraph of the page names the cases where terraphim-grep took less time.
+			expect(shorter.sort()).toEqual(['Large, content: error', 'Large, content: fn']);
 		}
 	});
 

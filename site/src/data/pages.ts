@@ -16,6 +16,11 @@ export const SIDEBAR_PAGES: readonly Page[] = [
 		description: 'Every published session, with a chart and a table for each.',
 	},
 	{
+		label: 'Search tools',
+		path: '/results/search-tools/',
+		description: 'Search times of terraphim-grep, which is built on fff-search, and of ripgrep.',
+	},
+	{
 		label: 'Reproduce',
 		path: '/reproduce/',
 		description: 'The code, the raw data and the commands behind every result.',
