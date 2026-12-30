@@ -166,6 +166,6 @@ The two sessions ran one after the other. An earlier pair gave ratios within 0.2
 
 - **Speed of the Rattle and Blood libraries on this search code.** Neither has a program that we can time beside the original.
 - **A corrected Goose or Rattle.** We tested the correction in Blood only.
-- **Everything outside the rows and the generated inputs.** "No port fails a shared row" does not mean that the ports are correct.
+- **Everything outside the rows and the generated inputs.** "No port fails a shared row" does not mean that the ports are correct. We later made 22 more rows from a written specification, and [five of them give a different result in a port](/posts/747-requirements-33-wrong/).
 - **Windows.** Three rows need it, and every port skips them.
 - **A fair race between agents.** That needs the same task, the same start and several runs for each language.

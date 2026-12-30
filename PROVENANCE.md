@@ -23,6 +23,8 @@ The first version of this repository was made on 28 December 2026 from a private
 | AnTT probes, `benchmarks/antt-probe/` | Written for this project | One script replaces two. In the logs we replaced the work folder with `<probe>` |
 | Shared search rows, `benchmarks/search-ports/rows/` | Written for this project from the tests of `ignore` 0.4.26 and `fff-search` 0.11.0 | None in the rows. We changed paths in `FORMAT.md` |
 | Search reference, `benchmarks/search-ports/reference/` | Written for this project | Moved to its own package. We added the option `--file` |
+| Specifications, `benchmarks/search-ports/specifications/` | Written by coding agents in December 2026 from the source of the three programs. Copied from the terraphim-grep repository after our corrections | Removed links to our issue tracker, the notes on who checked each version, and one table row on a private check. `README.md` is new |
+| Rows from the specification, `benchmarks/search-ports/spec-rows/` | Written for this project on 29 December 2026 | None |
 | Search results | Recorded on 28 and 29 December 2026 | Written as tables from our private logs. The two `speed-*.json` files are as recorded |
 | Harness | Written for this repository | It replaces the two scripts that recorded the first five sessions |
 | Raw session files of Rattle and of the other seeds | Recorded by the harness on 28 December 2026 | Renamed. The content is as recorded |
@@ -240,7 +242,15 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `search-ports/speed/make_small.py` | `f7662433b81f72f6207ca80719999264f01b5b1032ada19ba64369732ab086a2` |
 | `search-ports/speed/speed.py` | `07f8ff695594dd5f6587c68944d4e99ed10e26f1d6d8c0df25b4f470f72e6e23` |
 | `ports/rattle/compare_builds.py` | `bcbb7cc0e3e540d93966c9f3a3e4e918fec26a1a1c4a2c573309c4d321b9f9a5` |
-| `search-ports/tests/test_scripts.py` | `5268e496f7d1270196476e12c7db4f3c8aa2cb55a2c9042d261403b3d84cfbcb` |
+| `search-ports/tests/test_scripts.py` | `95d8384e7800c7af74daab31382d154516a3b3a191d8422b78b5f9b538a8c58b` |
+| `search-ports/spec-rows/fff_score_twin.tsv` | `457ed39ebc0609804ea39243813e86764183d12a3dc26940ba0d0904b8fc62c9` |
+| `search-ports/spec-rows/make_rows.py` | `75e8152e6186fbdd3195fe9f4b48447b8b2ba46ed6d46a9766c7b127aae03731` |
+| `search-ports/specifications/fff-search-0.11.0.md` | `206f93958e0bc0778c78e11a6a73802c00a06399ae57efcced77196bae9ec387` |
+| `search-ports/specifications/ripgrep-16.0.0.md` | `bcbf558c15e6a62ed83276eaa672e268e0f3b5ef18b5a9261499c39a4af1a813` |
+| `search-ports/specifications/terraphim-grep-3.1.3.md` | `6e91c14d4e81d3c3c886486c04845f4085d3160308f017c8cb47f5ba078e1e16` |
+| `search-ports/specifications/terraphim-grep-current-main.md` | `b8ebf2010944aa7ff5543b52d2090207025277e05abd5d79cc9954444e785799` |
+| `search-ports/results/spec-check.tsv` | `b05280ba4cbf0bd9cddc73b7126018c782e5e7ddc656cce5c00ad6766c6cac21` |
+| `search-ports/results/spec-rows.tsv` | `4697dd3b8a40b3304a529839db1257192b5fb75b770cb11ac9cb9a7be4693d88` |
 | `results/raw/interleave-goose-session1.json` | `7e43dd01e984cf6fa4190c7c05d4cf14d36f37fbd857ea2099ad357a8d69e337` |
 | `results/raw/interleave-goose-session2.json` | `08e122a1e13894b6f60bc9b54e6ed90c8f020939edbd5b880da7333c8959e5a5` |
 | `results/raw/interleave-goose-seeds-a.json` | `f09bd8f7f678c41747c424278bee72dddf280b5d8fd2ad4a9e1c9520116855bb` |

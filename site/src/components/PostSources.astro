@@ -20,7 +20,8 @@ const groups = [
 			<div>
 				<dt>{group.name}</dt>
 				<dd>
-					<ul>
+					{/* The class keeps out the spacing rule for lists in the text. */}
+					<ul class="lb-source-links">
 						{group.sources.map((source) => (
 							<li>
 								<a href={sourceUrl(source)}>{source.label}</a>
