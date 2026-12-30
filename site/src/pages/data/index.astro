@@ -36,7 +36,9 @@ const fields = [
 				Every benchmark result on this site comes from one file:
 				<a href="/data/substrate.json">substrate.json</a>. The build makes it from
 				<a href={repoTree('benchmarks/substrate/results/raw')}>the raw session files</a>. The build
-				stops on an output that differs from Rust, unless that workload is benched.
+				stops on an output that differs from Rust, unless that workload is benched. <a
+					href="/reproduce/">Reproduce</a
+				> has the commands.
 			</p>
 			<p>
 				A ratio below 1.00 means that the port ran faster than our Rust reference code. It does not
@@ -57,8 +59,9 @@ const fields = [
 			<h2 id="benched-timings">Benched timings</h2>
 			<p>
 				The raw files keep the timings of benched ports, because they record every run. The results
-				tables, the charts and this data file leave those timings out. A port that fails on another seed has not shown that it does the
-				same work as Rust.
+				tables, the charts and this data file leave those timings out. A port that fails on another
+				seed has not shown that it does the same work as Rust. A later repair does not change that:
+				the old timings belong to the old code, so they stay benched.
 			</p>
 		</section>
 

@@ -18,6 +18,28 @@ export interface Correction {
 /** Every correction, newest first. */
 export const CORRECTIONS: readonly Correction[] = [
 	{
+		id: 'subrosa-open-workspace',
+		date: '2026-12-29',
+		post: 'subrosa',
+		notice: 'The first version gave figures from a private workspace. Figures from an open one replace them.',
+		said: 'We use this pattern in a private Rust workspace with 156 tests. Subrosa could reuse only 66 of them. In a scratch copy we replaced the clock with a process ID and a counter, and that number rose to 112.',
+		actual:
+			'We have no reason to think that these figures are wrong. But no reader could check them, and most of our Rust code is open. We measured terraphim-core instead: 692 test cases, 588 reused, and 647 reused in a copy where one crate has a fixed time.',
+		changed:
+			'The post now has the figures of terraphim-core. We removed two sentences about the private workspace. The scripts and the runs are in the repository. The timings do not change.',
+	},
+	{
+		id: 'rattle-compiler-built',
+		date: '2026-12-28',
+		post: 'blood',
+		alsoIn: ['rattle'],
+		notice: 'We have built the Rattle compiler and timed a Rattle port since this post.',
+		said: 'Rattle: not built and not benchmarked. Its documented Bazel bootstrap takes 4 to 6 hours.',
+		actual:
+			'That was so when we published. We built the compiler on 25 December 2026, in 1 hour and 56 minutes on a machine with 20 threads. The long bootstrap was a poor reason to leave Rattle out. Since 28 December 2026 we also have a Rattle port of the four workloads, and its timings. The post "Rattle, timed" has them.',
+		changed: 'A notice at the top of both posts gives the new state. The text of the posts is not changed.',
+	},
+	{
 		id: 'six-languages-ordered-walk',
 		date: '2026-12-28',
 		post: 'six',
@@ -38,17 +60,28 @@ export const CORRECTIONS: readonly Correction[] = [
 		changed: 'A notice at the top of the post names the error. The text of the post is not changed.',
 	},
 	{
+		id: 'goose-corpus-count',
+		date: '2026-12-28',
+		post: 'goose',
+		notice: 'The matcher passes 315 cases of the crate, not 340. The other 25 checks are our own.',
+		said: '`libs/ahocorasick`: `aho-corasick` 1.1.3 semantics, 340/340 corpus cases.',
+		actual:
+			'The test does report 340 passes. Of these, 315 are cases from the test tables of the crate, and 25 are checks that we wrote. The tables hold 457 cases. The test skips the other 142, because they need anchored search and the port has none.',
+		changed:
+			'A notice at the top of the post names the error, and this site shows 315. The text of the post is not changed.',
+	},
+	{
 		id: 'goose-b-tree-other-seed',
 		date: '2026-12-26',
 		post: 'goose',
 		alsoIn: ['six', 'blood', 'rattle'],
 		notice:
-			'The Goose B+ tree is benched. Its map timings here use the default seeds, and the port crashes on another seed.',
+			'The Goose B+ tree had a defect when we timed it. The map timings here use that old code, on the default seeds. We repaired it on 29 December 2026.',
 		said: 'All three Goose libraries are bit-exact with the Rust originals.',
 		actual:
-			'The B+ tree library, `libs/bbtree`, is not bit-exact on every input. It matches Rust on the default seed. With one other seed it stops with an index-out-of-bounds error where `std::BTreeMap` completes. We have not found the cause. It may be in our library or in the generated C.',
+			'The B+ tree library, `libs/bbtree`, is not bit-exact on every input. It matches Rust on the default seed. With one other seed it stops with an index-out-of-bounds error where `std::BTreeMap` completes. We have not found the cause. It may be in our library or in the generated C. Added on 28 December 2026: we have now tried four other seeds. It stops on three of them. On the fourth it prints a wrong output and exits with 0. Added on 29 December 2026: the defect was in our library, not in the generated C. A merge of two inner nodes wrote the child links to the wrong slots. The repaired tree matches Rust on 128 combinations of seeds and removal counts. The Reproduce page has the commands.',
 		changed:
-			'The post carries the correction. The results tables, the charts and the data file of this site show the Goose B+ tree as benched, without a timing. The posts keep the timings that we published, for the default seeds only, below a notice.',
+			'The post carries the correction. Sessions that timed the old tree show it as benched, without a timing, in the tables, the charts and the data file. New sessions time the repaired tree. The posts keep the timings that we published, for the default seeds only, below a notice.',
 	},
 	{
 		id: 'six-languages-default-seeds',

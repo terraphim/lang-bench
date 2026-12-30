@@ -54,3 +54,20 @@ export function portVariantsForLanguage(language: string): Port[] {
 	}
 	return [...seen.values()];
 }
+
+/** True when a session has benched cells of a port that is no longer benched today. */
+export function repairedSince(id: string): boolean {
+	const session = sessionById(id);
+	return session.rows.some((row) =>
+		row.cells.some((cell, index) => {
+			if (!cell.benched) return false;
+			const workload = METRICS.find((metric) => metric.id === row.metric)?.workload;
+			return siteData.verdicts.some(
+				(verdict) =>
+					verdict.language === session.ports[index]?.language &&
+					verdict.workload === workload &&
+					verdict.verdict !== 'benched',
+			);
+		}),
+	);
+}

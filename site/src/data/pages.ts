@@ -5,8 +5,6 @@ export interface Page {
 	label: string;
 	path: string;
 	description: string;
-	/** Heading that holds this page in the sidebar. */
-	group?: string;
 }
 
 /** Pages of the sidebar, in sidebar order. */
@@ -17,6 +15,11 @@ export const SIDEBAR_PAGES: readonly Page[] = [
 		path: '/results/substrate/',
 		description: 'Every published session, with a chart and a table for each.',
 	},
+	{
+		label: 'Reproduce',
+		path: '/reproduce/',
+		description: 'The code, the raw data and the commands behind every result.',
+	},
 	{ label: 'Languages', path: '/languages/', description: 'All languages in alphabetical order.' },
 	{
 		label: 'The bench',
@@ -24,15 +27,19 @@ export const SIDEBAR_PAGES: readonly Page[] = [
 		description: 'Ports with a wrong output or a crash, and the reason.',
 	},
 	{
-		label: 'Rattle',
+		label: 'Rattle and Goose',
 		path: '/compared/rattle/',
-		description: 'Rattle and Goose compared on design. Rattle is not benchmarked.',
-		group: 'Compared',
+		description: 'Rattle and Goose compared on design.',
 	},
 	{
 		label: 'Method',
 		path: '/method/',
 		description: 'Workloads, output checks, seeds, sessions and ratios.',
+	},
+	{
+		label: 'Architecture',
+		path: '/architecture/',
+		description: 'Concepts, functions, modules, services and components, with diagrams.',
 	},
 	{
 		label: 'Environment',
@@ -61,7 +68,5 @@ export const ALL_PAGES: readonly Page[] = [
 
 /** The same list in the shape that Starlight reads. */
 export function sidebar() {
-	return SIDEBAR_PAGES.map(({ label, path, group }) =>
-		group ? { label: group, items: [{ label, link: path }] } : { label, link: path },
-	);
+	return SIDEBAR_PAGES.map(({ label, path }) => ({ label, link: path }));
 }

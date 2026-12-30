@@ -11,6 +11,7 @@ described by schema.json next to this file.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -53,6 +54,8 @@ SCHEMA_VERSION = 1
 LANGUAGES = {
     "Rust": [["rust"]],
     "Blood": [["blood"]],
+    "Rattle": [["rattle"]],
+    "Rattle-unproved": [["rattle-unproved"]],
     "Goose": [["goose-ac"], ["goose-hash"], ["goose-btree"]],
     "Goose-pure": [["goose-ac_pure"], ["goose-hash_pure"], ["goose-btree"]],
     "V": [["v", "bench"]],
@@ -121,6 +124,17 @@ def commands_for_language(language: str, seed_env: dict[str, str]) -> list[list[
         if extra:
             commands = [command + extra for command in commands]
     return commands
+
+
+def program_hashes(languages: list[str], bin_dir: str) -> dict[str, dict[str, str]]:
+    """SHA-256 of every program file, per language, so that a session says which build it timed."""
+    return {
+        name: {
+            command[0]: hashlib.sha256(Path(bin_dir, command[0]).read_bytes()).hexdigest()
+            for command in LANGUAGES[name]
+        }
+        for name in languages
+    }
 
 
 def round_orders(languages: list[str], rounds: int, seed: int) -> list[list[str]]:
@@ -357,6 +371,7 @@ def main(argv: list[str] | None = None) -> int:
         name: commands_for_language(name, seed_env) for name in languages
     }
 
+    programs = program_hashes(languages, bin_dir)
     shuffle_seed = args.seed if args.seed is not None else int.from_bytes(os.urandom(8), "big")
     orders = round_orders(languages, args.rounds, shuffle_seed)
 
@@ -407,6 +422,8 @@ def main(argv: list[str] | None = None) -> int:
             reference = check_sinks(rows)
 
     assert reference is not None
+    if program_hashes(languages, bin_dir) != programs:
+        raise HarnessError("a program file changed during the session")
 
     payload = {
         "schema_version": SCHEMA_VERSION,
@@ -420,6 +437,7 @@ def main(argv: list[str] | None = None) -> int:
             "allow_missing": bool(args.allow_missing),
             "seed_env": seed_env,
             "commands": commands_by_lang,
+            "programs": programs,
         },
         "environment": {
             "platform": sys.platform,

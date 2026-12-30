@@ -38,6 +38,9 @@ METRIC_LABELS = {
     "bt_iter_ns": "Ordered walk",
 }
 SINKS = ("ac_hits", "hash_sink", "bt_sink")
+# The same rules as in harness/interleave.py. Goose reports two scan counts.
+SINK_PARTS = {"ac_hits": 1, "hash_sink": 2, "bt_sink": 3}
+TWO_PART_AC_HITS = ("Goose", "Goose-pure")
 
 
 def normalize(path: Path) -> tuple[list[dict], dict]:
@@ -82,6 +85,8 @@ CANONICAL_LANGUAGES = (
     "Goose-pure",
     "V",
     "Osprey",
+    "Rattle",
+    "Rattle-unproved",
     "Cleverlang",
     "Cleverlang-O2",
     "Strata",
@@ -114,8 +119,49 @@ def median(rows: list[dict], language: str, metric: str) -> float | None:
     return float(statistics.median(values))
 
 
+def is_count(value: object, minimum: int) -> bool:
+    return type(value) is int and value >= minimum
+
+
+def verify_runs(rows: list[dict], config: dict, label: str) -> None:
+    """Every round must hold every language once, with a positive time for every metric.
+
+    A metric that only some languages have must be in every round of those languages.
+    """
+    problems: list[str] = []
+    languages = {row["lang"] for row in rows}
+    rounds = {row["round"] for row in rows}
+    if "languages" in config and languages != set(config["languages"]):
+        problems.append(f"languages {sorted(languages)} are not the declared {sorted(config['languages'])}")
+    expected_rounds = config.get("rounds", len(rounds))
+    if not rows or rounds != set(range(expected_rounds)):
+        problems.append(f"found rounds {sorted(rounds)}, expected {expected_rounds} from 0")
+    seen = [(row["round"], row["lang"]) for row in rows]
+    for run in sorted((r, l) for r in rounds for l in languages):
+        if seen.count(run) != 1:
+            problems.append(f"{run[1]} has {seen.count(run)} runs in round {run[0]}")
+    extra: dict[str, set[str]] = {language: set() for language in languages}
+    for row in rows:
+        extra[row["lang"]].update(name for name in row.get("metrics_ns", {}) if name not in METRICS)
+    for row in rows:
+        metrics = row.get("metrics_ns", {})
+        for metric in (*METRICS, *sorted(extra[row["lang"]])):
+            if not is_count(metrics.get(metric), 1):
+                problems.append(f"{metric} of {row['lang']} round {row['round']} is {metrics.get(metric)!r}")
+    if problems:
+        raise SystemExit(f"{label}: run check failed:\n" + "\n".join(problems))
+
+
 def verify_sinks(rows: list[dict], label: str) -> None:
     """Verify every row's sinks match the Rust reference (matching harness rules)."""
+    malformed = []
+    for row in rows:
+        for sink, parts in row.get("sinks", {}).items():
+            sizes = (1, 2) if sink == "ac_hits" and row["lang"] in TWO_PART_AC_HITS else (SINK_PARTS.get(sink),)
+            if not isinstance(parts, list) or len(parts) not in sizes or not all(is_count(p, 0) for p in parts):
+                malformed.append(f"{sink} malformed: {row['lang']} round {row['round']} got {parts!r}")
+    if malformed:
+        raise SystemExit(f"{label}: sink check failed:\n" + "\n".join(malformed))
     rust_rows = [row for row in rows if row["lang"] == "Rust"]
     if not rust_rows:
         raise SystemExit(f"{label}: sink check failed: no Rust reference row")
@@ -172,6 +218,7 @@ def format_cell(values: list[int], rust_median: float | None, spread: bool, is_r
 
 def render(path: Path, *, spread: bool = False, check_sinks: bool = True) -> str:
     rows, meta = normalize(path)
+    verify_runs(rows, meta["config"], path.name)
     if check_sinks:
         verify_sinks(rows, path.name)
     languages = language_order(rows)

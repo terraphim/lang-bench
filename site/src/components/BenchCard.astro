@@ -1,0 +1,26 @@
+---
+/** A small card that names what is on the bench now. The names come from the verdicts. */
+import { LANGUAGES } from '../data/languages';
+import { siteData, workloadLabel } from '../data/site';
+
+const benched = siteData.verdicts
+	.filter((verdict) => verdict.verdict === 'benched')
+	.map(({ language, workload }) => {
+		const name = LANGUAGES[language as keyof typeof LANGUAGES].name;
+		return `${name} ${workloadLabel(workload).toLowerCase()}`;
+	});
+---
+
+<a class="lb-bench-card" href="/the-bench/">
+	<svg viewBox="0 0 62 42" fill="none" aria-hidden="true" focusable="false">
+		<path d="M12 18h38M12 26h38" stroke="var(--lb-title)" stroke-width="2.5" stroke-linecap="round"
+		></path>
+		<path d="M17 18v15M45 18v15" stroke="var(--lb-mute)" stroke-width="2" stroke-linecap="round"
+		></path>
+		{benched.length > 0 && <circle cx="31" cy="12" r="3.75" fill="var(--lb-benched)" />}
+	</svg>
+	<span>
+		<span>{benched.length > 0 ? 'On the bench' : 'The bench is empty'}</span>
+		<span>{benched.length > 0 ? benched.join(', ') : 'No port is benched'}</span>
+	</span>
+</a>

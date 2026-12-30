@@ -2,6 +2,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import TextTable from '../../../components/TextTable.astro';
 import { postLink } from '../../../data/posts';
+import { repoTree } from '../../../data/repo';
 
 // Source of every statement: the two posts linked at the end of the page.
 const rows = [
@@ -41,7 +42,7 @@ const rows = [
 		rattle: 'x86-64 Linux only.',
 	},
 ];
-const links = [postLink('rattle'), postLink('blood')];
+const links = [postLink('timed'), postLink('rattle'), postLink('blood')];
 const headings = [
 	{ depth: 2, slug: 'two-bets', text: 'Two different bets' },
 	{ depth: 2, slug: 'side-by-side', text: 'Side by side' },
@@ -53,13 +54,17 @@ const headings = [
 <StarlightPage
 	frontmatter={{
 		title: 'Rattle: design comparison',
-		description: 'Rattle and Goose compared on design. Rattle is not benchmarked here.',
+		description: 'Rattle and Goose compared on design: proofs, contracts, trust and platforms.',
 	}}
 	headings={headings}
 >
 	<div class="lb-page">
 		<div class="lb-warning lb-prose">
-			<p><strong>Not benchmarked.</strong> We did not build Rattle, and we have no port.</p>
+			<p>
+				<strong>This page compares the design only.</strong> The timings of our Rattle port are on <a
+					href="/languages/rattle/">the Rattle language page</a
+				>.
+			</p>
 		</div>
 
 		<section class="lb-section lb-prose">
@@ -97,7 +102,7 @@ const headings = [
 		<section class="lb-section lb-prose">
 			<h2 id="what-we-tested">What we tested</h2>
 			<p>
-				We built and tested AnTT only. We gave it small projects with missing proofs, false theorems
+				For our post of 18 December 2026 we built and tested AnTT only. We gave it small projects with missing proofs, false theorems
 				and axioms that the project did not list. Its default check refused each one.
 			</p>
 			<p>
@@ -105,11 +110,14 @@ const headings = [
 				<code>--allow-holes</code> option. The other is an axiom that the project file lists. The
 				exit code alone does not show either of them.
 			</p>
+			<p>
+				The repository has <a href={repoTree('benchmarks/antt-probe')}>the projects, the script and our logs</a>.
+			</p>
 		</section>
 
 		<section class="lb-section">
 			<h2 id="posts">Posts</h2>
-			<ul class="lb-rows">
+			<ul class="lb-rows lb-marked">
 				{
 					links.map((link) => (
 						<li>

@@ -1,0 +1,8013 @@
+{
+ "rounds": 31,
+ "cores": [
+  12
+ ],
+ "compared": "exit code and output",
+ "load_start": [
+  2.7626953125,
+  6.9541015625,
+  12.08154296875
+ ],
+ "load_end": [
+  12.2646484375,
+  9.255859375,
+  11.73876953125
+ ],
+ "summary": {
+  "small | needle | Rust": {
+   "median_ms": 5.457,
+   "min_ms": 4.814,
+   "max_ms": 8.035
+  },
+  "small | error | Rust": {
+   "median_ms": 7.033,
+   "min_ms": 6.381,
+   "max_ms": 9.961
+  },
+  "small | fn | Rust": {
+   "median_ms": 10.614,
+   "min_ms": 9.818,
+   "max_ms": 15.134
+  },
+  "small | --files needle | Rust": {
+   "median_ms": 3.372,
+   "min_ms": 2.846,
+   "max_ms": 5.321
+  },
+  "small | --files error | Rust": {
+   "median_ms": 3.432,
+   "min_ms": 2.993,
+   "max_ms": 6.712
+  },
+  "large | error | Rust": {
+   "median_ms": 22.569,
+   "min_ms": 21.064,
+   "max_ms": 30.278
+  },
+  "large | allocator | Rust": {
+   "median_ms": 20.789,
+   "min_ms": 19.195,
+   "max_ms": 28.508
+  },
+  "large | fn | Rust": {
+   "median_ms": 21.645,
+   "min_ms": 19.888,
+   "max_ms": 30.066
+  },
+  "large | --files parser | Rust": {
+   "median_ms": 22.245,
+   "min_ms": 20.984,
+   "max_ms": 30.597
+  },
+  "small | needle | Goose, compiled ahead": {
+   "median_ms": 4.408,
+   "min_ms": 3.946,
+   "max_ms": 6.148
+  },
+  "small | error | Goose, compiled ahead": {
+   "median_ms": 5.368,
+   "min_ms": 4.822,
+   "max_ms": 7.637
+  },
+  "small | fn | Goose, compiled ahead": {
+   "median_ms": 5.083,
+   "min_ms": 4.719,
+   "max_ms": 6.578
+  },
+  "small | --files needle | Goose, compiled ahead": {
+   "median_ms": 2.829,
+   "min_ms": 2.472,
+   "max_ms": 4.386
+  },
+  "small | --files error | Goose, compiled ahead": {
+   "median_ms": 3.099,
+   "min_ms": 2.846,
+   "max_ms": 4.902
+  },
+  "large | error | Goose, compiled ahead": {
+   "median_ms": 74.322,
+   "min_ms": 72.435,
+   "max_ms": 88.051
+  },
+  "large | allocator | Goose, compiled ahead": {
+   "median_ms": 63.09,
+   "min_ms": 60.954,
+   "max_ms": 77.724
+  },
+  "large | fn | Goose, compiled ahead": {
+   "median_ms": 74.548,
+   "min_ms": 71.266,
+   "max_ms": 84.383
+  },
+  "large | --files parser | Goose, compiled ahead": {
+   "median_ms": 29.884,
+   "min_ms": 28.845,
+   "max_ms": 33.859
+  },
+  "small | needle | Goose, compiled on each run": {
+   "median_ms": 744.925,
+   "min_ms": 713.271,
+   "max_ms": 917.2
+  },
+  "small | error | Goose, compiled on each run": {
+   "median_ms": 743.805,
+   "min_ms": 715.012,
+   "max_ms": 907.067
+  },
+  "small | fn | Goose, compiled on each run": {
+   "median_ms": 743.844,
+   "min_ms": 713.07,
+   "max_ms": 922.9
+  },
+  "small | --files needle | Goose, compiled on each run": {
+   "median_ms": 736.241,
+   "min_ms": 707.765,
+   "max_ms": 915.562
+  },
+  "small | --files error | Goose, compiled on each run": {
+   "median_ms": 739.879,
+   "min_ms": 711.576,
+   "max_ms": 904.953
+  },
+  "large | error | Goose, compiled on each run": {
+   "median_ms": 901.126,
+   "min_ms": 863.259,
+   "max_ms": 1106.749
+  },
+  "large | allocator | Goose, compiled on each run": {
+   "median_ms": 863.727,
+   "min_ms": 839.513,
+   "max_ms": 1041.015
+  },
+  "large | fn | Goose, compiled on each run": {
+   "median_ms": 901.387,
+   "min_ms": 863.803,
+   "max_ms": 1122.98
+  },
+  "large | --files parser | Goose, compiled on each run": {
+   "median_ms": 817.751,
+   "min_ms": 795.922,
+   "max_ms": 1056.484
+  },
+  "small | needle | ripgrep": {
+   "median_ms": 2.759,
+   "min_ms": 2.262,
+   "max_ms": 4.829
+  },
+  "small | error | ripgrep": {
+   "median_ms": 4.233,
+   "min_ms": 3.752,
+   "max_ms": 6.189
+  },
+  "small | fn | ripgrep": {
+   "median_ms": 7.193,
+   "min_ms": 6.586,
+   "max_ms": 10.183
+  },
+  "small | --files needle | ripgrep": {
+   "median_ms": 1.738,
+   "min_ms": 1.328,
+   "max_ms": 2.768
+  },
+  "small | --files error | ripgrep": {
+   "median_ms": 1.716,
+   "min_ms": 1.362,
+   "max_ms": 3.289
+  },
+  "large | error | ripgrep": {
+   "median_ms": 27.225,
+   "min_ms": 25.693,
+   "max_ms": 40.738
+  },
+  "large | allocator | ripgrep": {
+   "median_ms": 19.136,
+   "min_ms": 17.971,
+   "max_ms": 26.106
+  },
+  "large | fn | ripgrep": {
+   "median_ms": 31.259,
+   "min_ms": 29.668,
+   "max_ms": 39.826
+  },
+  "large | --files parser | ripgrep": {
+   "median_ms": 5.158,
+   "min_ms": 4.722,
+   "max_ms": 6.564
+  }
+ },
+ "rows": [
+  {
+   "round": 0,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22462119
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 896343779
+  },
+  {
+   "round": 0,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21230315
+  },
+  {
+   "round": 0,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20098622
+  },
+  {
+   "round": 0,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5225940
+  },
+  {
+   "round": 0,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 21998748
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 875035528
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 73758052
+  },
+  {
+   "round": 0,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10693896
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3128388
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5014497
+  },
+  {
+   "round": 0,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6663832
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 902980624
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 775963111
+  },
+  {
+   "round": 0,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1868029
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 76112179
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 844506767
+  },
+  {
+   "round": 0,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19366547
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4499896
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 765455809
+  },
+  {
+   "round": 0,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2850833
+  },
+  {
+   "round": 0,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 31542773
+  },
+  {
+   "round": 0,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7435541
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 63205349
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 774879895
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5774404
+  },
+  {
+   "round": 0,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 30453191
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 779233777
+  },
+  {
+   "round": 0,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2247815
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 816241781
+  },
+  {
+   "round": 0,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 4722491
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 32782080
+  },
+  {
+   "round": 0,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3585286
+  },
+  {
+   "round": 0,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5915896
+  },
+  {
+   "round": 0,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4874371
+  },
+  {
+   "round": 0,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 4381925
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 818255452
+  },
+  {
+   "round": 1,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4991675
+  },
+  {
+   "round": 1,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 3624303
+  },
+  {
+   "round": 1,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1987579
+  },
+  {
+   "round": 1,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 29004235
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 897350991
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 75880929
+  },
+  {
+   "round": 1,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3711453
+  },
+  {
+   "round": 1,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 24342511
+  },
+  {
+   "round": 1,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 6307005
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5692250
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 911406105
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 913967596
+  },
+  {
+   "round": 1,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 21397373
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 76138630
+  },
+  {
+   "round": 1,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 23698083
+  },
+  {
+   "round": 1,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7556403
+  },
+  {
+   "round": 1,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 21535844
+  },
+  {
+   "round": 1,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10596434
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 759060459
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2911577
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5241488
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3054176
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 744242439
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 64012710
+  },
+  {
+   "round": 1,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1776846
+  },
+  {
+   "round": 1,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3305930
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4368355
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 863228751
+  },
+  {
+   "round": 1,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7033392
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29658436
+  },
+  {
+   "round": 1,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 4923850
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 749100980
+  },
+  {
+   "round": 1,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 804355917
+  },
+  {
+   "round": 1,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22660566
+  },
+  {
+   "round": 1,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 31884243
+  },
+  {
+   "round": 2,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7305847
+  },
+  {
+   "round": 2,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1771800
+  },
+  {
+   "round": 2,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10575275
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 752337552
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 903046943
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62698921
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4361680
+  },
+  {
+   "round": 2,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5149911
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 718046705
+  },
+  {
+   "round": 2,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 21644049
+  },
+  {
+   "round": 2,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 20995333
+  },
+  {
+   "round": 2,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2573147
+  },
+  {
+   "round": 2,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30329790
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 719071503
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 717534408
+  },
+  {
+   "round": 2,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1730722
+  },
+  {
+   "round": 2,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 3993340
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 73499281
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 875892348
+  },
+  {
+   "round": 2,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 26835961
+  },
+  {
+   "round": 2,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5063674
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 809207074
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 713270555
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5221673
+  },
+  {
+   "round": 2,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3143105
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 839734674
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3112714
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2472060
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 28973631
+  },
+  {
+   "round": 2,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2928324
+  },
+  {
+   "round": 2,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18466419
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4958938
+  },
+  {
+   "round": 2,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 20840949
+  },
+  {
+   "round": 2,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73241303
+  },
+  {
+   "round": 2,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6871479
+  },
+  {
+   "round": 2,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19867640
+  },
+  {
+   "round": 3,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6419289
+  },
+  {
+   "round": 3,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 4721634
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 707765137
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 718103017
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 718825894
+  },
+  {
+   "round": 3,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4314812
+  },
+  {
+   "round": 3,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6586112
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 714499296
+  },
+  {
+   "round": 3,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21555972
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 71266148
+  },
+  {
+   "round": 3,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2612687
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4755789
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 865041952
+  },
+  {
+   "round": 3,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10358149
+  },
+  {
+   "round": 3,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3016077
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 795921908
+  },
+  {
+   "round": 3,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5193852
+  },
+  {
+   "round": 3,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 29667976
+  },
+  {
+   "round": 3,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1369738
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 28845309
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2541890
+  },
+  {
+   "round": 3,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19452444
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 850339927
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 864888466
+  },
+  {
+   "round": 3,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 21802094
+  },
+  {
+   "round": 3,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18511223
+  },
+  {
+   "round": 3,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1596759
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 61655294
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2953183
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 4822437
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 72932015
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4149351
+  },
+  {
+   "round": 3,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2998563
+  },
+  {
+   "round": 3,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 25822041
+  },
+  {
+   "round": 3,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 722048606
+  },
+  {
+   "round": 3,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 22629356
+  },
+  {
+   "round": 4,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3177482
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4194941
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 849360559
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3129381
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4823971
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 720358382
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 804386960
+  },
+  {
+   "round": 4,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4306238
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73050940
+  },
+  {
+   "round": 4,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1640519
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29154013
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 60954406
+  },
+  {
+   "round": 4,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10143078
+  },
+  {
+   "round": 4,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 26038946
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5082461
+  },
+  {
+   "round": 4,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18032793
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 711575947
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 714100549
+  },
+  {
+   "round": 4,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3332405
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 926523058
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3885466
+  },
+  {
+   "round": 4,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 8182020
+  },
+  {
+   "round": 4,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 8863925
+  },
+  {
+   "round": 4,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2547161
+  },
+  {
+   "round": 4,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4259297
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 873195572
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 905101567
+  },
+  {
+   "round": 4,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 6546334
+  },
+  {
+   "round": 4,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 27190668
+  },
+  {
+   "round": 4,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 26277867
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 82574963
+  },
+  {
+   "round": 4,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 1001799992
+  },
+  {
+   "round": 4,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 26478964
+  },
+  {
+   "round": 4,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 33945402
+  },
+  {
+   "round": 4,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 25483636
+  },
+  {
+   "round": 4,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 6232233
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5653020
+  },
+  {
+   "round": 5,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4917956
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 81033859
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 81547522
+  },
+  {
+   "round": 5,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 3431275
+  },
+  {
+   "round": 5,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 4187826
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 847973685
+  },
+  {
+   "round": 5,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 23422101
+  },
+  {
+   "round": 5,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 11598777
+  },
+  {
+   "round": 5,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2057797
+  },
+  {
+   "round": 5,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 6151144
+  },
+  {
+   "round": 5,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 28328267
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 65521220
+  },
+  {
+   "round": 5,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 33680015
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3225704
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 998613400
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 961722882
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 940255392
+  },
+  {
+   "round": 5,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 8381863
+  },
+  {
+   "round": 5,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5835662
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 770881012
+  },
+  {
+   "round": 5,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 23058876
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4866703
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5711335
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 766417618
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 846364308
+  },
+  {
+   "round": 5,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1872602
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3107143
+  },
+  {
+   "round": 5,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19527693
+  },
+  {
+   "round": 5,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3548544
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 770109830
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 31513406
+  },
+  {
+   "round": 5,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 758385807
+  },
+  {
+   "round": 5,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 21062815
+  },
+  {
+   "round": 5,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 23586378
+  },
+  {
+   "round": 5,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7161329
+  },
+  {
+   "round": 6,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4163488
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 30484665
+  },
+  {
+   "round": 6,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 27697886
+  },
+  {
+   "round": 6,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22695633
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 74884367
+  },
+  {
+   "round": 6,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10962229
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 745324208
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 749193854
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 69746391
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 907372405
+  },
+  {
+   "round": 6,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7273590
+  },
+  {
+   "round": 6,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7080183
+  },
+  {
+   "round": 6,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20760405
+  },
+  {
+   "round": 6,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19307756
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 741072179
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74228352
+  },
+  {
+   "round": 6,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21644774
+  },
+  {
+   "round": 6,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5067434
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3231751
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4172376
+  },
+  {
+   "round": 6,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3293695
+  },
+  {
+   "round": 6,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2548941
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 832822574
+  },
+  {
+   "round": 6,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 6190607
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 920493962
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3015381
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5688453
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 906876547
+  },
+  {
+   "round": 6,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 32603211
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 845243844
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 758496811
+  },
+  {
+   "round": 6,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1738246
+  },
+  {
+   "round": 6,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3317481
+  },
+  {
+   "round": 6,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5121743
+  },
+  {
+   "round": 6,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 24598221
+  },
+  {
+   "round": 6,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1592051
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4554977
+  },
+  {
+   "round": 7,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3443721
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 745925309
+  },
+  {
+   "round": 7,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7035637
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 817046223
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 740380084
+  },
+  {
+   "round": 7,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1895108
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 743804656
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 735352908
+  },
+  {
+   "round": 7,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 23097440
+  },
+  {
+   "round": 7,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5176083
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 30057848
+  },
+  {
+   "round": 7,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10805960
+  },
+  {
+   "round": 7,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19498392
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 740335419
+  },
+  {
+   "round": 7,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2748339
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2897556
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 849497191
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 876893167
+  },
+  {
+   "round": 7,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4434404
+  },
+  {
+   "round": 7,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1606060
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2728919
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 74820595
+  },
+  {
+   "round": 7,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 21254767
+  },
+  {
+   "round": 7,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7412731
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 903156973
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74321633
+  },
+  {
+   "round": 7,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 31390241
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62650810
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5507554
+  },
+  {
+   "round": 7,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 22033659
+  },
+  {
+   "round": 7,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5130877
+  },
+  {
+   "round": 7,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3146375
+  },
+  {
+   "round": 7,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 22518484
+  },
+  {
+   "round": 7,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 27225106
+  },
+  {
+   "round": 7,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5769413
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 30575047
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5379650
+  },
+  {
+   "round": 8,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6960681
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 957117149
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5246605
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 822724537
+  },
+  {
+   "round": 8,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 23229482
+  },
+  {
+   "round": 8,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19233325
+  },
+  {
+   "round": 8,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2759061
+  },
+  {
+   "round": 8,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22657630
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4492166
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 738816612
+  },
+  {
+   "round": 8,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 31258774
+  },
+  {
+   "round": 8,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7294430
+  },
+  {
+   "round": 8,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3463144
+  },
+  {
+   "round": 8,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4018173
+  },
+  {
+   "round": 8,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1384292
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62029123
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 735619518
+  },
+  {
+   "round": 8,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5132921
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 883803202
+  },
+  {
+   "round": 8,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5398542
+  },
+  {
+   "round": 8,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 20948259
+  },
+  {
+   "round": 8,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20788723
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 74507629
+  },
+  {
+   "round": 8,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10613787
+  },
+  {
+   "round": 8,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1648924
+  },
+  {
+   "round": 8,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 26814269
+  },
+  {
+   "round": 8,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3432027
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2911625
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 730679165
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 729511578
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 724322873
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 870327290
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74675627
+  },
+  {
+   "round": 8,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2827457
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 749864103
+  },
+  {
+   "round": 9,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5233860
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 74959181
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 63089692
+  },
+  {
+   "round": 9,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 31717918
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 925197327
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 812761872
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4279767
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4753183
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 4863376
+  },
+  {
+   "round": 9,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10105195
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 729999649
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 731186532
+  },
+  {
+   "round": 9,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1669189
+  },
+  {
+   "round": 9,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6639290
+  },
+  {
+   "round": 9,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21673685
+  },
+  {
+   "round": 9,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1525321
+  },
+  {
+   "round": 9,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 21761996
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 882454190
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 730397085
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 749839941
+  },
+  {
+   "round": 9,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7244323
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3035405
+  },
+  {
+   "round": 9,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3092724
+  },
+  {
+   "round": 9,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 27144518
+  },
+  {
+   "round": 9,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2811629
+  },
+  {
+   "round": 9,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5301695
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74758610
+  },
+  {
+   "round": 9,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21690236
+  },
+  {
+   "round": 9,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4296474
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 30016248
+  },
+  {
+   "round": 9,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20573880
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2719408
+  },
+  {
+   "round": 9,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3092778
+  },
+  {
+   "round": 9,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 891275179
+  },
+  {
+   "round": 9,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19092445
+  },
+  {
+   "round": 10,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6780966
+  },
+  {
+   "round": 10,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 22323749
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5187982
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 806526679
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 877986275
+  },
+  {
+   "round": 10,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1716131
+  },
+  {
+   "round": 10,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 26694885
+  },
+  {
+   "round": 10,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6868310
+  },
+  {
+   "round": 10,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2585446
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 744553027
+  },
+  {
+   "round": 10,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22075382
+  },
+  {
+   "round": 10,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19136260
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2886225
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4881480
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 728862426
+  },
+  {
+   "round": 10,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1586292
+  },
+  {
+   "round": 10,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3152473
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 729462844
+  },
+  {
+   "round": 10,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10515763
+  },
+  {
+   "round": 10,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5135050
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 736951805
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4800742
+  },
+  {
+   "round": 10,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3367425
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74564095
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62714599
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 911088835
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73641009
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3008367
+  },
+  {
+   "round": 10,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19844825
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 869132623
+  },
+  {
+   "round": 10,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4230764
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 717988374
+  },
+  {
+   "round": 10,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21870555
+  },
+  {
+   "round": 10,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5063905
+  },
+  {
+   "round": 10,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29572829
+  },
+  {
+   "round": 10,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30418135
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4980727
+  },
+  {
+   "round": 11,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2454633
+  },
+  {
+   "round": 11,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 25836517
+  },
+  {
+   "round": 11,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 17970867
+  },
+  {
+   "round": 11,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 21466117
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4228793
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 4879538
+  },
+  {
+   "round": 11,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 3862349
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2570833
+  },
+  {
+   "round": 11,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30027478
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2970144
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 724703924
+  },
+  {
+   "round": 11,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1667707
+  },
+  {
+   "round": 11,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6653033
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 730245148
+  },
+  {
+   "round": 11,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21085153
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 73778610
+  },
+  {
+   "round": 11,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1551788
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73295686
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 724908461
+  },
+  {
+   "round": 11,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21845909
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62341582
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 727990887
+  },
+  {
+   "round": 11,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6776956
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 884398113
+  },
+  {
+   "round": 11,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20767400
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 811035703
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 849038870
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 882850964
+  },
+  {
+   "round": 11,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10652923
+  },
+  {
+   "round": 11,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5239624
+  },
+  {
+   "round": 11,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 4945346
+  },
+  {
+   "round": 11,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2920254
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 730034292
+  },
+  {
+   "round": 11,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 30023938
+  },
+  {
+   "round": 11,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3465933
+  },
+  {
+   "round": 12,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 4916137
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 878650366
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 61995896
+  },
+  {
+   "round": 12,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18364734
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5196567
+  },
+  {
+   "round": 12,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4207507
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4816947
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 3945933
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29600956
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 723509383
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 721724176
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 846506704
+  },
+  {
+   "round": 12,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2787933
+  },
+  {
+   "round": 12,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3166042
+  },
+  {
+   "round": 12,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 25845033
+  },
+  {
+   "round": 12,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1504361
+  },
+  {
+   "round": 12,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1327751
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2845804
+  },
+  {
+   "round": 12,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21154687
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 72435467
+  },
+  {
+   "round": 12,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10204565
+  },
+  {
+   "round": 12,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30275570
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 725711364
+  },
+  {
+   "round": 12,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3372210
+  },
+  {
+   "round": 12,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 21103327
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 724343628
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 801088896
+  },
+  {
+   "round": 12,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7134453
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 876424648
+  },
+  {
+   "round": 12,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6916009
+  },
+  {
+   "round": 12,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4813988
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 712482008
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 72790823
+  },
+  {
+   "round": 12,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 21063947
+  },
+  {
+   "round": 12,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2612747
+  },
+  {
+   "round": 12,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 19887596
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 797758604
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 72859793
+  },
+  {
+   "round": 13,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3343292
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73521780
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 711447226
+  },
+  {
+   "round": 13,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21793986
+  },
+  {
+   "round": 13,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19194666
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62143109
+  },
+  {
+   "round": 13,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1923690
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5586382
+  },
+  {
+   "round": 13,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 22243913
+  },
+  {
+   "round": 13,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6588699
+  },
+  {
+   "round": 13,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2846357
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2891878
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 724258302
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 719568945
+  },
+  {
+   "round": 13,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5054965
+  },
+  {
+   "round": 13,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 9953286
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4017786
+  },
+  {
+   "round": 13,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1362936
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29093919
+  },
+  {
+   "round": 13,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6628765
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 723128954
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5307854
+  },
+  {
+   "round": 13,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 26400745
+  },
+  {
+   "round": 13,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 20770187
+  },
+  {
+   "round": 13,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 29875318
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 842971435
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 875948078
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 863258646
+  },
+  {
+   "round": 13,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18725681
+  },
+  {
+   "round": 13,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5177952
+  },
+  {
+   "round": 13,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2413925
+  },
+  {
+   "round": 13,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 3751845
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2706926
+  },
+  {
+   "round": 13,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 734127723
+  },
+  {
+   "round": 14,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10269297
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 728779487
+  },
+  {
+   "round": 14,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3379653
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62854534
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 719792730
+  },
+  {
+   "round": 14,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2746231
+  },
+  {
+   "round": 14,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1389734
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 883214341
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 719504393
+  },
+  {
+   "round": 14,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1738278
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4942349
+  },
+  {
+   "round": 14,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21034251
+  },
+  {
+   "round": 14,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6991484
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5170760
+  },
+  {
+   "round": 14,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 21962521
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 798850485
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2828897
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29567634
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4754880
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 872719599
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3072340
+  },
+  {
+   "round": 14,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30221013
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 72502109
+  },
+  {
+   "round": 14,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4202655
+  },
+  {
+   "round": 14,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 25692728
+  },
+  {
+   "round": 14,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5199802
+  },
+  {
+   "round": 14,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2993468
+  },
+  {
+   "round": 14,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 4773669
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 842453393
+  },
+  {
+   "round": 14,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20546603
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73005270
+  },
+  {
+   "round": 14,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18204893
+  },
+  {
+   "round": 14,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6711392
+  },
+  {
+   "round": 14,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 20984063
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 726889392
+  },
+  {
+   "round": 14,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 723180220
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 865733840
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3189291
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 73500344
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 726036789
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5510425
+  },
+  {
+   "round": 15,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 22569117
+  },
+  {
+   "round": 15,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3082229
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 718021511
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 61830623
+  },
+  {
+   "round": 15,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21537832
+  },
+  {
+   "round": 15,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19499608
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 839513214
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5053912
+  },
+  {
+   "round": 15,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3170819
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 800800075
+  },
+  {
+   "round": 15,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5094861
+  },
+  {
+   "round": 15,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5184942
+  },
+  {
+   "round": 15,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 20508267
+  },
+  {
+   "round": 15,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6722015
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 72898025
+  },
+  {
+   "round": 15,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18587413
+  },
+  {
+   "round": 15,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30305746
+  },
+  {
+   "round": 15,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4132137
+  },
+  {
+   "round": 15,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6594355
+  },
+  {
+   "round": 15,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1452361
+  },
+  {
+   "round": 15,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2261811
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 718253078
+  },
+  {
+   "round": 15,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 25842610
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 722518018
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 714616224
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4365217
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29430833
+  },
+  {
+   "round": 15,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10231756
+  },
+  {
+   "round": 15,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1610385
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2737080
+  },
+  {
+   "round": 15,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 875332830
+  },
+  {
+   "round": 16,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21191602
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 873993823
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5367655
+  },
+  {
+   "round": 16,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30908717
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 862283610
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3288573
+  },
+  {
+   "round": 16,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10465109
+  },
+  {
+   "round": 16,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 22291686
+  },
+  {
+   "round": 16,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 27226547
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62767348
+  },
+  {
+   "round": 16,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5456509
+  },
+  {
+   "round": 16,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3157715
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 732932184
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 745138120
+  },
+  {
+   "round": 16,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7192605
+  },
+  {
+   "round": 16,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3172928
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 815185444
+  },
+  {
+   "round": 16,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19281508
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29547101
+  },
+  {
+   "round": 16,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22122393
+  },
+  {
+   "round": 16,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1605123
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 739878989
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4707993
+  },
+  {
+   "round": 16,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7514806
+  },
+  {
+   "round": 16,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1828744
+  },
+  {
+   "round": 16,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 21724543
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74213208
+  },
+  {
+   "round": 16,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4303668
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 899027741
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 795590040
+  },
+  {
+   "round": 16,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5708424
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5733294
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3120597
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 739805200
+  },
+  {
+   "round": 16,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 74548338
+  },
+  {
+   "round": 16,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2749000
+  },
+  {
+   "round": 17,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 22495496
+  },
+  {
+   "round": 17,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6777667
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5174121
+  },
+  {
+   "round": 17,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6929788
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 818922007
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3163663
+  },
+  {
+   "round": 17,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19155559
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 759899121
+  },
+  {
+   "round": 17,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3288501
+  },
+  {
+   "round": 17,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 30597221
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6003710
+  },
+  {
+   "round": 17,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30065854
+  },
+  {
+   "round": 17,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2952960
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4408319
+  },
+  {
+   "round": 17,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5073700
+  },
+  {
+   "round": 17,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5391059
+  },
+  {
+   "round": 17,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10562967
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3042513
+  },
+  {
+   "round": 17,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 40737631
+  },
+  {
+   "round": 17,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 6711963
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 77724178
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 913827450
+  },
+  {
+   "round": 17,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30649886
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 718994584
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 713069768
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 715012440
+  },
+  {
+   "round": 17,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3531566
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 839868607
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 864683485
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73988976
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29413889
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74056608
+  },
+  {
+   "round": 17,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4232740
+  },
+  {
+   "round": 17,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1434347
+  },
+  {
+   "round": 17,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 725539097
+  },
+  {
+   "round": 17,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20385476
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 730791340
+  },
+  {
+   "round": 18,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4152814
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5051219
+  },
+  {
+   "round": 18,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20137313
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 883375771
+  },
+  {
+   "round": 18,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7494152
+  },
+  {
+   "round": 18,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6813921
+  },
+  {
+   "round": 18,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5012859
+  },
+  {
+   "round": 18,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18815279
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 726518313
+  },
+  {
+   "round": 18,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 22276871
+  },
+  {
+   "round": 18,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10636806
+  },
+  {
+   "round": 18,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22434451
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2754203
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 72275394
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 63730421
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74326591
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5032036
+  },
+  {
+   "round": 18,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 4961577
+  },
+  {
+   "round": 18,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 27037708
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 736167058
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29666135
+  },
+  {
+   "round": 18,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1653545
+  },
+  {
+   "round": 18,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3055125
+  },
+  {
+   "round": 18,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21013626
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3257938
+  },
+  {
+   "round": 18,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3242603
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4086876
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 732891413
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 836593766
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 901150529
+  },
+  {
+   "round": 18,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2828164
+  },
+  {
+   "round": 18,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30600727
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 734584326
+  },
+  {
+   "round": 18,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 880489464
+  },
+  {
+   "round": 18,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1756250
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4181411
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 73157212
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2989116
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 727412256
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2727048
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29458834
+  },
+  {
+   "round": 19,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1604973
+  },
+  {
+   "round": 19,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10162860
+  },
+  {
+   "round": 19,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4186765
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 878126147
+  },
+  {
+   "round": 19,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18797495
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4975168
+  },
+  {
+   "round": 19,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4974690
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 4849001
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 719531325
+  },
+  {
+   "round": 19,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3308564
+  },
+  {
+   "round": 19,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2681998
+  },
+  {
+   "round": 19,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 31714807
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 63658580
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 806268132
+  },
+  {
+   "round": 19,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22229549
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 792838066
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 734068826
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 841093653
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 863802793
+  },
+  {
+   "round": 19,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21057586
+  },
+  {
+   "round": 19,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20134683
+  },
+  {
+   "round": 19,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3144776
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73464700
+  },
+  {
+   "round": 19,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6665612
+  },
+  {
+   "round": 19,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7222122
+  },
+  {
+   "round": 19,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 4739739
+  },
+  {
+   "round": 19,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 713088880
+  },
+  {
+   "round": 19,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 26517950
+  },
+  {
+   "round": 19,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1554599
+  },
+  {
+   "round": 19,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 21801714
+  },
+  {
+   "round": 20,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1522699
+  },
+  {
+   "round": 20,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21362748
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 850303288
+  },
+  {
+   "round": 20,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18575780
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4950243
+  },
+  {
+   "round": 20,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 3880329
+  },
+  {
+   "round": 20,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 9817811
+  },
+  {
+   "round": 20,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 29793344
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 727995440
+  },
+  {
+   "round": 20,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5158469
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 920664185
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 6002279
+  },
+  {
+   "round": 20,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 4926413
+  },
+  {
+   "round": 20,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 9897924
+  },
+  {
+   "round": 20,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 8035318
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 4901786
+  },
+  {
+   "round": 20,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 29694398
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 1083112087
+  },
+  {
+   "round": 20,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2621789
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 4386332
+  },
+  {
+   "round": 20,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 28429968
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 922899600
+  },
+  {
+   "round": 20,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 5206375
+  },
+  {
+   "round": 20,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 35940942
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 915562307
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 6630903
+  },
+  {
+   "round": 20,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 9743127
+  },
+  {
+   "round": 20,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4476653
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 84747095
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 84382766
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 72580835
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 904952701
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 907067272
+  },
+  {
+   "round": 20,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 28877773
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 33820234
+  },
+  {
+   "round": 20,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 1005066418
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 83253083
+  },
+  {
+   "round": 21,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 14171926
+  },
+  {
+   "round": 21,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 30278388
+  },
+  {
+   "round": 21,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2769544
+  },
+  {
+   "round": 21,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 37429409
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 1070103286
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 916563903
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 7493433
+  },
+  {
+   "round": 21,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4829150
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 905673928
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3965057
+  },
+  {
+   "round": 21,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 27731359
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 901836470
+  },
+  {
+   "round": 21,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 7577355
+  },
+  {
+   "round": 21,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 24405792
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3887074
+  },
+  {
+   "round": 21,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 27310591
+  },
+  {
+   "round": 21,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 4891063
+  },
+  {
+   "round": 21,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 39825739
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 6148080
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 71120562
+  },
+  {
+   "round": 21,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 9780506
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 1041015035
+  },
+  {
+   "round": 21,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10183429
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 1104501923
+  },
+  {
+   "round": 21,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 5464756
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 32645733
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 871099192
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 862740106
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6192231
+  },
+  {
+   "round": 21,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 26275724
+  },
+  {
+   "round": 21,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 4207519
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 83091923
+  },
+  {
+   "round": 21,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 943076665
+  },
+  {
+   "round": 21,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 6334807
+  },
+  {
+   "round": 21,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2268971
+  },
+  {
+   "round": 22,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2159967
+  },
+  {
+   "round": 22,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 7420937
+  },
+  {
+   "round": 22,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 25955182
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 1099516442
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 1072207400
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 88051440
+  },
+  {
+   "round": 22,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 6418699
+  },
+  {
+   "round": 22,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 38220881
+  },
+  {
+   "round": 22,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 9176754
+  },
+  {
+   "round": 22,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 34558463
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 6441814
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 83627464
+  },
+  {
+   "round": 22,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 4463071
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3487908
+  },
+  {
+   "round": 22,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 26525705
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 810592186
+  },
+  {
+   "round": 22,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2838820
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3083679
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4157558
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4856385
+  },
+  {
+   "round": 22,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22522922
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 744924601
+  },
+  {
+   "round": 22,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19598377
+  },
+  {
+   "round": 22,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4507030
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 868871831
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 760083439
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 768132577
+  },
+  {
+   "round": 22,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1823834
+  },
+  {
+   "round": 22,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 23380916
+  },
+  {
+   "round": 22,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3563880
+  },
+  {
+   "round": 22,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7149803
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 743844094
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29982481
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 845101137
+  },
+  {
+   "round": 22,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 11227179
+  },
+  {
+   "round": 22,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 63674110
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5820469
+  },
+  {
+   "round": 23,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 22265531
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4545261
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 30486199
+  },
+  {
+   "round": 23,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2051207
+  },
+  {
+   "round": 23,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5337060
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 924020363
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5655884
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 65003910
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 885832309
+  },
+  {
+   "round": 23,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 27402508
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 4753624
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 976468135
+  },
+  {
+   "round": 23,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 24364022
+  },
+  {
+   "round": 23,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7631253
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 76025145
+  },
+  {
+   "round": 23,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3542353
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 809096499
+  },
+  {
+   "round": 23,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 12607029
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 78947663
+  },
+  {
+   "round": 23,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 4301528
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 756262650
+  },
+  {
+   "round": 23,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 27555386
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2955791
+  },
+  {
+   "round": 23,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2679814
+  },
+  {
+   "round": 23,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1451168
+  },
+  {
+   "round": 23,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 3995774
+  },
+  {
+   "round": 23,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19919129
+  },
+  {
+   "round": 23,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 23574848
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 914807231
+  },
+  {
+   "round": 23,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7263302
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 761877801
+  },
+  {
+   "round": 23,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 6152642
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 798787275
+  },
+  {
+   "round": 23,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 36056042
+  },
+  {
+   "round": 23,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 772272292
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 736241158
+  },
+  {
+   "round": 24,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 23831037
+  },
+  {
+   "round": 24,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5847669
+  },
+  {
+   "round": 24,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 21656742
+  },
+  {
+   "round": 24,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1839616
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 748776991
+  },
+  {
+   "round": 24,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7128241
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5082669
+  },
+  {
+   "round": 24,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30994635
+  },
+  {
+   "round": 24,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10774306
+  },
+  {
+   "round": 24,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1765338
+  },
+  {
+   "round": 24,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6779246
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3050258
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29707279
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 739414504
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 743449458
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 862692723
+  },
+  {
+   "round": 24,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 35279533
+  },
+  {
+   "round": 24,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 5320719
+  },
+  {
+   "round": 24,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 29579868
+  },
+  {
+   "round": 24,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 6563687
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 1056483515
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 86894888
+  },
+  {
+   "round": 24,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 6188716
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 1106748552
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 985011095
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4441678
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2653656
+  },
+  {
+   "round": 24,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2717516
+  },
+  {
+   "round": 24,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22936102
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 901511896
+  },
+  {
+   "round": 24,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3607367
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 75912092
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 65372375
+  },
+  {
+   "round": 24,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5417698
+  },
+  {
+   "round": 24,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19914005
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5169263
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4383185
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 63551168
+  },
+  {
+   "round": 25,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1738482
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3040383
+  },
+  {
+   "round": 25,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4122464
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2671014
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 902111646
+  },
+  {
+   "round": 25,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3385960
+  },
+  {
+   "round": 25,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21943059
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 829552455
+  },
+  {
+   "round": 25,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18755580
+  },
+  {
+   "round": 25,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21057863
+  },
+  {
+   "round": 25,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7043164
+  },
+  {
+   "round": 25,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5110368
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 864867625
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 745739902
+  },
+  {
+   "round": 25,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5466044
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74075771
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 738577352
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 30263085
+  },
+  {
+   "round": 25,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20793108
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5380493
+  },
+  {
+   "round": 25,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 31080873
+  },
+  {
+   "round": 25,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3525526
+  },
+  {
+   "round": 25,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1615611
+  },
+  {
+   "round": 25,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 26661964
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 734211071
+  },
+  {
+   "round": 25,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2779395
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 740552114
+  },
+  {
+   "round": 25,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7330813
+  },
+  {
+   "round": 25,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10626762
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 755592641
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 77977404
+  },
+  {
+   "round": 25,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 25325592
+  },
+  {
+   "round": 25,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 915495208
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 901126488
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 854579108
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5649722
+  },
+  {
+   "round": 26,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1910770
+  },
+  {
+   "round": 26,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1723577
+  },
+  {
+   "round": 26,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3854235
+  },
+  {
+   "round": 26,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 32756672
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 76560219
+  },
+  {
+   "round": 26,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3809160
+  },
+  {
+   "round": 26,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7339745
+  },
+  {
+   "round": 26,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 6120062
+  },
+  {
+   "round": 26,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 24641743
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 763028192
+  },
+  {
+   "round": 26,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 5011528
+  },
+  {
+   "round": 26,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 29467109
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 774981675
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 751496398
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4570754
+  },
+  {
+   "round": 26,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10966992
+  },
+  {
+   "round": 26,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5390908
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 901387253
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2818392
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29751394
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 727383201
+  },
+  {
+   "round": 26,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2718867
+  },
+  {
+   "round": 26,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 20961407
+  },
+  {
+   "round": 26,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21770402
+  },
+  {
+   "round": 26,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20386432
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62531516
+  },
+  {
+   "round": 26,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18914523
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5296133
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 728994992
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 74025462
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 861690082
+  },
+  {
+   "round": 26,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3189181
+  },
+  {
+   "round": 26,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6711474
+  },
+  {
+   "round": 27,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 6381338
+  },
+  {
+   "round": 27,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6743506
+  },
+  {
+   "round": 27,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 21872141
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 761985440
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 1122979942
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4545877
+  },
+  {
+   "round": 27,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 27249268
+  },
+  {
+   "round": 27,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1831590
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 740705806
+  },
+  {
+   "round": 27,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3584153
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5350289
+  },
+  {
+   "round": 27,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3242451
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73670264
+  },
+  {
+   "round": 27,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10792646
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 817750824
+  },
+  {
+   "round": 27,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2821603
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 891621182
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5119838
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 29883876
+  },
+  {
+   "round": 27,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4408857
+  },
+  {
+   "round": 27,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1640358
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3098926
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 73792628
+  },
+  {
+   "round": 27,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20919974
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62961206
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 863727452
+  },
+  {
+   "round": 27,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 22968518
+  },
+  {
+   "round": 27,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5563283
+  },
+  {
+   "round": 27,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 31861400
+  },
+  {
+   "round": 27,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21889253
+  },
+  {
+   "round": 27,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 19414350
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2846015
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 747752938
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 738952159
+  },
+  {
+   "round": 27,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 820695114
+  },
+  {
+   "round": 27,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 6468483
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 33858692
+  },
+  {
+   "round": 28,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 9599594
+  },
+  {
+   "round": 28,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 38962009
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 847214266
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 75198757
+  },
+  {
+   "round": 28,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 5441727
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 747472230
+  },
+  {
+   "round": 28,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 22245407
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 74823098
+  },
+  {
+   "round": 28,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7110152
+  },
+  {
+   "round": 28,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2760335
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 739976469
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2975723
+  },
+  {
+   "round": 28,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3316689
+  },
+  {
+   "round": 28,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 27067355
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 733347629
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 726899210
+  },
+  {
+   "round": 28,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5387976
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 5068899
+  },
+  {
+   "round": 28,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 22567481
+  },
+  {
+   "round": 28,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 10148617
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 854072477
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 871061274
+  },
+  {
+   "round": 28,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 20330418
+  },
+  {
+   "round": 28,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 3047871
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 869065285
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 5029382
+  },
+  {
+   "round": 28,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 20702911
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2952669
+  },
+  {
+   "round": 28,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 18482536
+  },
+  {
+   "round": 28,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 1514821
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 804201021
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 62523461
+  },
+  {
+   "round": 28,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4326268
+  },
+  {
+   "round": 28,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 4008858
+  },
+  {
+   "round": 28,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 1361598
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 4719401
+  },
+  {
+   "round": 29,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 30193514
+  },
+  {
+   "round": 29,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 2601515
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 73534001
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2780429
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 815173943
+  },
+  {
+   "round": 29,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 21410321
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 1036604934
+  },
+  {
+   "round": 29,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 5020048
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 908687693
+  },
+  {
+   "round": 29,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 5429127
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 912884098
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 917200324
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 899880488
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 1034614841
+  },
+  {
+   "round": 29,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 26105975
+  },
+  {
+   "round": 29,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 27119757
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 983289299
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 79372417
+  },
+  {
+   "round": 29,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 27236942
+  },
+  {
+   "round": 29,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 8872587
+  },
+  {
+   "round": 29,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 6421896
+  },
+  {
+   "round": 29,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 5869640
+  },
+  {
+   "round": 29,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 29129323
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 33487851
+  },
+  {
+   "round": 29,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 14876523
+  },
+  {
+   "round": 29,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2767650
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5868659
+  },
+  {
+   "round": 29,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 7806621
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 6631536
+  },
+  {
+   "round": 29,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 34471828
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 888615431
+  },
+  {
+   "round": 29,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2637500
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 69865347
+  },
+  {
+   "round": 29,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 4363486
+  },
+  {
+   "round": 29,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 9961451
+  },
+  {
+   "round": 30,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "error",
+   "ns": 35952254
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "error",
+   "ns": 7637431
+  },
+  {
+   "round": 30,
+   "program": "Rust",
+   "tree": "small",
+   "query": "fn",
+   "ns": 15133575
+  },
+  {
+   "round": 30,
+   "program": "Rust",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 27294651
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "fn",
+   "ns": 6578286
+  },
+  {
+   "round": 30,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 6502738
+  },
+  {
+   "round": 30,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 2391822
+  },
+  {
+   "round": 30,
+   "program": "Rust",
+   "tree": "large",
+   "query": "error",
+   "ns": 27918400
+  },
+  {
+   "round": 30,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 23866607
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 1013457743
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 4102535
+  },
+  {
+   "round": 30,
+   "program": "ripgrep",
+   "tree": "large",
+   "query": "fn",
+   "ns": 39508851
+  },
+  {
+   "round": 30,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 5429661
+  },
+  {
+   "round": 30,
+   "program": "Rust",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 28507624
+  },
+  {
+   "round": 30,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "needle",
+   "ns": 4463782
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "fn",
+   "ns": 82635324
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5696304
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "allocator",
+   "ns": 71160705
+  },
+  {
+   "round": 30,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "error",
+   "ns": 5713544
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "error",
+   "ns": 988267999
+  },
+  {
+   "round": 30,
+   "program": "Rust",
+   "tree": "large",
+   "query": "fn",
+   "ns": 23555001
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 30820822
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "--files parser",
+   "ns": 866977517
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled on each run",
+   "tree": "large",
+   "query": "fn",
+   "ns": 930872387
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 785788972
+  },
+  {
+   "round": 30,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 2076200
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled ahead",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3118944
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "needle",
+   "ns": 807317660
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "error",
+   "ns": 840149571
+  },
+  {
+   "round": 30,
+   "program": "Rust",
+   "tree": "small",
+   "query": "needle",
+   "ns": 5973154
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "fn",
+   "ns": 748464002
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled on each run",
+   "tree": "small",
+   "query": "--files error",
+   "ns": 750792707
+  },
+  {
+   "round": 30,
+   "program": "Goose, compiled ahead",
+   "tree": "large",
+   "query": "error",
+   "ns": 75700234
+  },
+  {
+   "round": 30,
+   "program": "Rust",
+   "tree": "small",
+   "query": "--files needle",
+   "ns": 3444304
+  },
+  {
+   "round": 30,
+   "program": "ripgrep",
+   "tree": "small",
+   "query": "fn",
+   "ns": 7332159
+  },
+  {
+   "round": 30,
+   "program": "Rust",
+   "tree": "small",
+   "query": "error",
+   "ns": 7754219
+  }
+ ]
+}

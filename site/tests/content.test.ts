@@ -1,11 +1,14 @@
 /** Acceptance tests on the pages, feeds and endpoints of the built site. */
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { CORRECTIONS, correctionsForPost } from '../src/data/corrections';
 import { LANGUAGES } from '../src/data/languages';
 import { SIDEBAR_PAGES } from '../src/data/pages';
 import { POSTS } from '../src/data/posts';
+import { POST_SOURCES } from '../src/data/reproduce';
+import { SESSIONS } from '../src/data/sessions';
 import { VERDICT_LABELS, WORKLOAD_LABELS, type SiteData } from '../src/data/types';
 import { BUILD_TIMEOUT, REPO, SITE, build, htmlFiles, run } from './helpers';
 
@@ -13,8 +16,18 @@ const ORIGIN = 'https://lang-bench.dev';
 const dist = join(SITE, 'dist');
 const read = (name: string) => readFileSync(join(dist, name), 'utf8');
 const page = (path: string) => read(join(path, 'index.html'));
-const data = () =>
-	JSON.parse(readFileSync(join(SITE, 'src/generated/substrate.json'), 'utf8')) as SiteData;
+function parseJson(input: string, source: string) {
+	try {
+		return JSON.parse(input);
+	} catch (cause) {
+		throw new Error(`Invalid JSON in ${source}`, { cause });
+	}
+}
+
+const data = () => {
+	const file = join(SITE, 'src/generated/substrate.json');
+	return parseJson(readFileSync(file, 'utf8'), file) as SiteData;
+};
 
 /** Path of every built page except the 404 page, for example "/languages/v/". */
 const builtPaths = () =>
@@ -29,12 +42,15 @@ const decode = (html: string) =>
 		.replaceAll('&lt;', '<')
 		.replaceAll('&gt;', '>')
 		.replaceAll('&quot;', '"')
+		.replaceAll('&#x22;', '"')
 		.replaceAll('&#39;', "'")
 		.replaceAll('&apos;', "'")
 		.replaceAll('&amp;', '&');
 /** Visible text of a piece of HTML, with one space between words. */
 const text = (html: string) => decode(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
-const main = (html: string) => html.match(/<main\b[\s\S]*<\/main>/)![0];
+/** The main part of a page. Its footer repeats a date and links, so it cannot stand in for the content. */
+const main = (html: string) =>
+	html.match(/<main\b[\s\S]*<\/main>/)![0].replace(/<footer class="lb-footer"[\s\S]*?<\/footer>/, '');
 
 /** Rows of the version table in ENVIRONMENT.md, without the Markdown code marks. */
 const documentVersions = () => {
@@ -65,15 +81,29 @@ describe('pages', () => {
 		}
 	});
 
-	test('every page names the share image, and the image has the stated size', () => {
-		const image = readFileSync(join(dist, 'og.png'));
-		// A PNG file keeps its width and height in bytes 16 to 23.
-		expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630]);
+	test('the homepage shows the full crab banner with a description', async () => {
+		const { width, height, format } = await sharp(join(dist, 'img/bench-press.webp')).metadata();
+		expect([width, height, format]).toEqual([1774, 887, 'webp']);
+		const banner = main(page('/')).match(/<img[^>]*src="\/img\/bench-press.webp"[^>]*>/)?.[0];
+		expect(banner).toContain('alt="Bench press or be benched. An orange crab');
+		expect(banner).toContain('width="1774"');
+		expect(banner).toContain('height="887"');
+	});
+
+	test('every page names the crab preview for Open Graph and X', async () => {
+		const preview = 'img/bench-press-social.jpg';
+		const { width, height, format } = await sharp(join(dist, preview)).metadata();
+		expect([width, height, format]).toEqual([1200, 630, 'jpeg']);
 		for (const path of builtPaths()) {
 			const html = page(path);
-			expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/og.png"`);
+			expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/${preview}"`);
+			expect(html).toContain('<meta property="og:image:type" content="image/jpeg"');
 			expect(html).toContain('<meta property="og:image:width" content="1200"');
 			expect(html).toContain('<meta property="og:image:height" content="630"');
+			expect(html).toContain('<meta property="og:image:alt" content="Bench press or be benched. An orange crab');
+			expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
+			expect(html).toContain(`<meta name="twitter:image" content="${ORIGIN}/${preview}"`);
+			expect(html).toContain('<meta name="twitter:image:alt" content="Bench press or be benched. An orange crab');
 		}
 	});
 
@@ -92,10 +122,12 @@ describe('pages', () => {
 		const expected = [
 			'/',
 			'/results/substrate/',
+			'/reproduce/',
 			'/languages/',
 			'/the-bench/',
 			'/compared/rattle/',
 			'/method/',
+			'/architecture/',
 			'/environment/',
 			'/corrections/',
 			'/posts/',
@@ -160,10 +192,77 @@ describe('pages', () => {
 			const html = main(page(path));
 			const shown = [...html.matchAll(/<time datetime="([^"]+)"/g)].map((match) => match[1]!);
 			expect(shown).toEqual(dates);
+			const list = html.match(/<ul class="lb-entry-list[\s\S]*?<\/ul>/)![0];
 			for (const post of POSTS) {
-				expect(html).toContain(`href="${post.url}"`);
-				expect(text(html)).toContain(post.finding);
+				expect(list).toContain(`href="${post.url}"`);
+				expect(text(list)).toContain(post.finding);
 			}
+		}
+	});
+
+	test('the home page lists every language below each verdict that it has', () => {
+		const { verdicts } = data();
+		const tree = page('/').match(/<ul class="lb-tree">[\s\S]*?<\/section>/)![0];
+		const shown = tree
+			.split(/<summary\b[^>]*>/)
+			.slice(1)
+			.flatMap((branch) => {
+				const label = text(branch.split('</summary>')[0]!);
+				const rows = branch.matchAll(
+					/<a href="\/languages\/([^/]+)\/">[^<]*<\/a>\s*<span>([^<]*)</g,
+				);
+				return [...rows].map(([, slug, workloads]) => `${label}: ${slug}: ${workloads}`);
+			});
+		const slugs = [...new Set(verdicts.map((item) => item.language))];
+		const expected = Object.entries(VERDICT_LABELS).flatMap(([state, label]) =>
+			slugs.flatMap((slug) => {
+				const all = verdicts.filter((item) => item.language === slug);
+				const own = all.filter((item) => item.verdict === state);
+				if (own.length === 0) return [];
+				const names = own.map((item) => WORKLOAD_LABELS[item.workload]).join(', ');
+				return [`${label}: ${slug}: ${own.length === all.length ? 'Every workload' : names}`];
+			}),
+		);
+		expect(expected.length).toBeGreaterThan(0);
+		expect(shown.sort()).toEqual(expected.sort());
+	});
+
+	test('the bench card on the home page names every benched port', () => {
+		const card = text(page('/').match(/<a class="lb-bench-card"[\s\S]*?<\/a>/)![0]);
+		const benched = data().verdicts.filter((item) => item.verdict === 'benched');
+		for (const item of benched) {
+			expect(card).toContain(LANGUAGES[item.language as keyof typeof LANGUAGES].name);
+			expect(card).toContain(WORKLOAD_LABELS[item.workload].toLowerCase());
+		}
+		expect(card.startsWith('On the bench')).toBe(benched.length > 0);
+	});
+
+	test('every page ends with the newest result and a link to its own Markdown version', () => {
+		const newest = [
+			...POSTS.map((post) => post.date as string),
+			SESSIONS['interleave-goose-session1']!.recorded!,
+		].sort().at(-1)!;
+		expect(newest >= '2026-12-30').toBe(true);
+		const footer = (html: string) => html.match(/<footer class="lb-footer"[\s\S]*?<\/footer>/)![0];
+		for (const path of builtPaths()) {
+			const html = footer(page(path));
+			expect(html).toContain(`<time datetime="${newest}"`);
+			expect(html).toContain('href="/rss.xml"');
+			expect(html).toContain(`href="${path}index.md"`);
+			expect(existsSync(join(dist, path, 'index.md'))).toBe(true);
+		}
+		expect(footer(read('404.html'))).not.toContain('index.md');
+	});
+
+	test('only the two main views have the switch, and each marks itself', () => {
+		for (const path of builtPaths()) {
+			const nav = page(path).match(/<nav class="lb-views"[\s\S]*?<\/nav>/)?.[0] ?? '';
+			const marked = [...nav.matchAll(/<a href="([^"]+)" aria-current="page"/g)].map(
+				(match) => match[1]!,
+			);
+			const isView = ['/', '/results/substrate/'].includes(path);
+			expect(`${path}: ${marked.join()}`).toBe(`${path}: ${isView ? path : ''}`);
+			expect(nav.length > 0).toBe(isView);
 		}
 	});
 
@@ -181,9 +280,10 @@ describe('pages', () => {
 		}
 	});
 
-	test('the Rattle page says that nothing was benchmarked, and shows no speed', () => {
+	test('the Rattle design page shows no speed, and links to the timings', () => {
 		const shown = text(main(page('/compared/rattle/')));
-		expect(shown).toContain('Not benchmarked. We did not build Rattle, and we have no port.');
+		expect(shown).toContain('This page compares the design only.');
+		expect(main(page('/compared/rattle/'))).toContain('href="/languages/rattle/"');
 		expect(shown).not.toMatch(/\d+(\.\d+)?x\b/);
 		expect(shown).not.toMatch(/\d\s?(ns|µs|ms|seconds|minutes|hours)\b/);
 		expect(shown).not.toMatch(/\b(fast|faster|slow|slower)\b/i);
@@ -197,30 +297,47 @@ describe('posts', () => {
 		expect(builtPaths().filter((path) => /^\/posts\/./.test(path))).toEqual(
 			POSTS.map((post) => post.url as string).sort(),
 		);
-		for (const post of POSTS) {
-			const html = main(page(post.url));
-			const file = `src/content/docs${post.url.slice(0, -1)}.md`;
+		for (const article of POSTS) {
+			const html = main(page(article.url));
+			const file = `src/content/docs${article.url.slice(0, -1)}.md`;
 			const source = readFileSync(join(SITE, file), 'utf8');
 			expect(text(html).split(' ').length).toBeGreaterThan(1000);
 			expect(count(/<h2\b/g, html)).toBe(count(/^## /gm, source));
 			expect(count(/<table\b/g, html)).toBe(count(/^\|(?:[ :]*-+[ :]*\|)+$/gm, source));
-			expect(html).toContain(`<time datetime="${post.date}"`);
-			expect(text(html)).toContain(post.subtitle);
+			expect(html).toContain(`<time datetime="${article.date}"`);
+			expect(text(html)).toContain(article.subtitle);
 		}
+	});
+
+	test('a column of a post table is marked as figures only when every cell is one', () => {
+		const cells = POSTS.flatMap((post) =>
+			[...main(page(post.url)).matchAll(/<td(?: class="([^"]*)")?>([\s\S]*?)<\/td>/g)].map(
+				(cell) => ({ kind: cell[1] ?? '', shown: text(cell[2]!).replace(/\s+/g, ' ').trim() }),
+			),
+		);
+		const kinds = (shown: string) => [
+			...new Set(cells.filter((cell) => cell.shown === shown).map((cell) => cell.kind)),
+		];
+		expect(kinds('1.36 / 1.36')).toEqual(['lb-figures']);
+		expect(kinds('13.18 s')).toEqual(['lb-figures']);
+		expect(kinds('1.83 / 1.82 (packed 0.94 / 0.93)')).toEqual(['lb-figures lb-note']);
+		const figures = cells.filter((cell) => cell.kind.includes('lb-figures'));
+		expect(figures.length).toBeGreaterThan(100);
+		expect(figures.filter((cell) => cell.shown && !/^[~<>+-]?\d/.test(cell.shown))).toEqual([]);
 	});
 
 	test('a notice above the text names every correction that affects the post', () => {
 		const affected = POSTS.filter((post) => correctionsForPost(post.id).length > 0);
-		expect(affected.map((post) => post.id as string)).toEqual(['blood', 'rattle', 'six', 'goose']);
+		expect(affected.map((post) => post.id as string)).toEqual(['subrosa', 'blood', 'rattle', 'six', 'goose']);
 		for (const post of POSTS) {
-			const head = main(page(post.url)).split('<h2')[0]!;
-			const linked = [...head.matchAll(/href="\/corrections\/#([^"]+)"/g)].map((match) => match[1]!);
+			const introduction = main(page(post.url)).split('<h2')[0]!;
+			const linked = [...introduction.matchAll(/href="\/corrections\/#([^"]+)"/g)].map((match) => match[1]!);
 			const expected = correctionsForPost(post.id);
 			expect({ post: post.id, linked }).toEqual({
 				post: post.id,
 				linked: expected.map((item) => item.id),
 			});
-			for (const item of expected) expect(text(head)).toContain(item.notice);
+			for (const item of expected) expect(text(introduction)).toContain(item.notice);
 		}
 	});
 
@@ -233,16 +350,29 @@ describe('posts', () => {
 	});
 
 	test('every image of a page is in the build and has a text alternative', () => {
-		let checked = 0;
+		const checked: string[] = [];
 		for (const path of builtPaths()) {
 			for (const [tag] of main(page(path)).matchAll(/<img\b[^>]*>/g)) {
 				const source = tag.match(/\bsrc="(\/[^"]+)"/)?.[1];
 				expect(`${path} ${source && existsSync(join(dist, source))}`).toBe(`${path} true`);
 				expect(tag).toMatch(/\balt="[^"]{20,}"/);
-				checked += 1;
+				checked.push(source!);
 			}
 		}
-		expect(checked).toBe(2);
+		expect(checked.sort()).toEqual(['/img/bench-press.webp', '/img/goose-arc.svg', '/img/goose-verify.svg']);
+	});
+});
+
+describe('architecture page', () => {
+	test('shows every diagram of its source, and the Markdown copy keeps the source', () => {
+		const source = readFileSync(join(SITE, 'src/content/docs/architecture.md'), 'utf8');
+		const blocks = [...source.matchAll(/```mermaid\n[\s\S]*?```/g)].map((match) => match[0]);
+		const html = main(page('/architecture/'));
+		expect(blocks.length).toBeGreaterThan(8);
+		expect([...html.matchAll(/<figure class="lb-diagram"/g)].length).toBe(blocks.length);
+		expect([...html.matchAll(/<svg [^>]*role="img" aria-label="[^"]+"/g)].length).toBe(blocks.length);
+		const markdown = read('architecture/index.md');
+		expect(blocks.filter((block) => !markdown.includes(block))).toEqual([]);
 	});
 });
 
@@ -253,7 +383,7 @@ describe('environment page', () => {
 			[...row[0].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) => text(cell[1]!)),
 		);
 		const expected = documentVersions().sort((a, b) => a[0]!.localeCompare(b[0]!, 'en-GB'));
-		expect(expected.length).toBe(7);
+		expect(expected.length).toBe(8);
 		expect(rows).toEqual(expected);
 	});
 
@@ -270,22 +400,23 @@ describe('environment page', () => {
 
 describe('data endpoint', () => {
 	test('serves the generated data, without a timing for a benched cell', () => {
-		const served = JSON.parse(read('data/substrate.json')) as SiteData;
+		const served = parseJson(read('data/substrate.json'), 'data/substrate.json') as SiteData;
 		expect(served).toEqual(data());
 		const cells = served.sessions.flatMap((session) => session.rows.flatMap((row) => row.cells));
 		const benched = cells.filter((cell) => cell.benched);
-		expect(benched.length).toBe(40);
+		expect(benched.length).toBe(56);
 		for (const cell of benched) expect(Object.keys(cell).sort()).toEqual(['benched', 'port']);
 	});
 });
 
 describe('llms.txt', () => {
-	test('lists every built page, and every link on this host exists', () => {
+	test('links the Markdown of every built page, and every link on this host exists', () => {
 		const links = [...read('llms.txt').matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]!);
 		const paths = links
 			.filter((link) => link.startsWith(`${ORIGIN}/`))
 			.map((link) => link.slice(ORIGIN.length));
-		expect(paths.filter((path) => path.endsWith('/')).sort()).toEqual(builtPaths());
+		const pages = paths.filter((path) => path.endsWith('/index.md'));
+		expect(pages.map((path) => path.slice(0, -'index.md'.length)).sort()).toEqual(builtPaths());
 		const missing = paths.filter(
 			(path) => !existsSync(join(dist, path.endsWith('/') ? `${path}index.html` : path)),
 		);
@@ -318,7 +449,7 @@ describe('rss.xml', () => {
 		].join('\n');
 		const { code, out, err } = await run(['python3', '-c', script, join(dist, 'rss.xml')], REPO);
 		if (code !== 0) throw new Error(err);
-		const items = JSON.parse(out) as Record<string, string>[];
+		const items = parseJson(out, 'rss.xml items') as Record<string, string>[];
 		const days = items.map((item) => new Date(item.pubDate!).toISOString().slice(0, 10));
 		expect(days).toEqual([...days].sort().reverse());
 		const expected = [
@@ -332,13 +463,15 @@ describe('rss.xml', () => {
 describe('links to the repository', () => {
 	const REPO_LINK = /https:\/\/github\.com\/terraphim\/lang-bench\/(?:tree|blob)\/main\/([^"#)\s]+)/g;
 
-	test('every linked file and folder exists in this repository', () => {
+	test('every linked file and folder exists in this repository, and the link fits its kind', () => {
 		const missing: string[] = [];
 		let checked = 0;
 		for (const name of readdirSync(dist, { recursive: true, encoding: 'utf8' })) {
 			if (!/\.(html|txt|xml|json)$/.test(name)) continue;
-			for (const [, path] of read(name).matchAll(REPO_LINK)) {
-				if (!existsSync(join(REPO, path!))) missing.push(`${name}: ${path}`);
+			for (const [link, path] of read(name).matchAll(REPO_LINK)) {
+				const found = statSync(join(REPO, path!), { throwIfNoEntry: false });
+				const kind = link.includes('/lang-bench/tree/') ? 'folder' : 'file';
+				if (!found || found.isDirectory() !== (kind === 'folder')) missing.push(`${name}: ${kind} ${path}`);
 				checked += 1;
 			}
 		}
@@ -346,18 +479,221 @@ describe('links to the repository', () => {
 		expect(checked).toBeGreaterThan(6);
 	});
 
-	test('each language page links to its source, and to no other folder', () => {
+	/** Paths that a piece of HTML links to in the repository, each one once, in order. */
+	const linkedPaths = (html: string) => [
+		...new Set([...html.matchAll(REPO_LINK)].map((match) => match[1]!)),
+	];
+	const RAW = 'benchmarks/substrate/results/raw';
+	/** The raw files of a session that are in this repository. */
+	const rawFiles = (id: string) =>
+		[`${id}.json`, `${id.replace('interleave-', 'run-')}.log`]
+			.map((name) => `${RAW}/${name}`)
+			.filter((name) => existsSync(join(REPO, name)));
+
+	test('each language page links to its source, its build commands and its sessions only', () => {
 		for (const { slug, source } of Object.values(LANGUAGES)) {
 			const html = page(`/languages/${slug}/`);
-			const linked = [...html.matchAll(REPO_LINK)].map((match) => match[1]!);
 			const own = slug === 'rust-reference' ? 'reference/rust' : `ports/${slug}`;
-			expect({ slug, source, linked }).toEqual({
+			const sessions = data().sessions.filter((session) =>
+				session.ports.some((port) => port.language === slug),
+			);
+			expect({ slug, source, linked: linkedPaths(html).sort() }).toEqual({
 				slug,
 				source: `benchmarks/substrate/${own}`,
-				linked: [`benchmarks/substrate/${own}`],
+				linked: [
+					`benchmarks/substrate/${own}`,
+					'benchmarks/substrate/ENVIRONMENT.md',
+					...sessions.flatMap((session) => rawFiles(session.id)),
+				].sort(),
 			});
 			expect({ slug, says: /not published/i.test(html) }).toEqual({ slug, says: false });
 		}
+	});
+
+	test('every page with a chart or a results table links to the raw files of those sessions', () => {
+		let checked = 0;
+		for (const path of builtPaths()) {
+			const html = main(page(path));
+			const shown = new Set(
+				[...html.matchAll(/\bdata-(?:session|chart)="([^"]+)"/g)].map((match) => match[1]!),
+			);
+			const sources = [...html.matchAll(/<p[^>]*data-source="([^"]+)"[\s\S]*?<\/p>/g)];
+			expect({ path, sources: sources.map((match) => match[1]!) }).toEqual({
+				path,
+				sources: [...shown],
+			});
+			// The source line comes after the chart and the table of its session, before the next session.
+			const order = [...html.matchAll(/\bdata-(session|chart|source)="([^"]+)"/g)]
+				.map(([, kind, id]) => (kind === 'source' ? 'source ' : 'shown ') + id)
+				.filter((item, index, all) => item !== all[index - 1]);
+			expect({ path, order }).toEqual({
+				path,
+				order: [...shown].flatMap((id) => ['shown ' + id, 'source ' + id]),
+			});
+			for (const [link, id] of sources) {
+				expect(linkedPaths(link)).toEqual(rawFiles(id!));
+				expect(link).toContain('href="/reproduce/"');
+				checked += 1;
+			}
+		}
+		expect(checked).toBeGreaterThanOrEqual(12);
+	});
+
+	test('every raw session has a run log, except the Mac and the files that hold their own order and load', () => {
+		const without = data().sessions.filter((session) => rawFiles(session.id).length !== 2);
+		const selfContained = without.filter((session) => {
+			const file = join(REPO, RAW, `${session.id}.json`);
+			const raw = parseJson(readFileSync(file, 'utf8'), file);
+			if (raw.schema_version !== 1 || !(raw.config.shuffle_seed > 0)) return false;
+			const rows: { round: number; lang: string; load1: unknown; load1_after: unknown }[] = raw.rows;
+			const rounds = Array.from({ length: raw.config.rounds }, (_, round) =>
+				rows.filter((row) => row.round === round).map((row) => row.lang),
+			);
+			// Each round is one block that holds every language once, and the order changes between rounds.
+			expect(rows.map((row) => [row.round, row.lang])).toEqual(
+				rounds.flatMap((order, round) => order.map((lang) => [round, lang])),
+			);
+			const languages = [...raw.config.languages].sort();
+			expect(languages.length).toBeGreaterThanOrEqual(4);
+			for (const round of rounds) expect([...round].sort()).toEqual(languages);
+			expect(new Set(rounds.map(String)).size).toBeGreaterThan(1);
+			for (const row of rows) {
+				expect([typeof row.load1, typeof row.load1_after]).toEqual(['number', 'number']);
+			}
+			return true;
+		});
+		expect(selfContained.length).toBe(8);
+		expect(without.filter((session) => !selfContained.includes(session)).map((session) => session.id)).toEqual([
+			'interleave-macos-loaded',
+		]);
+	});
+
+	test('every post links to its code and raw data above the text, and to its commands', () => {
+		const reproduce = page('/reproduce/');
+		for (const { id, url } of POSTS) {
+			const { code, data: raw, missing } = POST_SOURCES[id];
+			expect(code.length * raw.length * missing.length).toBeGreaterThan(0);
+			const expected = [...code, ...raw].map((source) => source.path).sort();
+			const head = main(page(url)).split('<h2')[0]!;
+			expect({ id, linked: linkedPaths(head).sort() }).toEqual({ id, linked: expected });
+			expect(head).toContain(`href="/reproduce/#${id}"`);
+			const section = reproduce.match(new RegExp(`<section data-post="${id}">[\\s\\S]*?</section>`))![0];
+			expect(section).toContain(`id="${id}"`);
+			expect(linkedPaths(section).sort()).toEqual(expected);
+			for (const item of missing) expect(text(section)).toContain(item.replaceAll('`', ''));
+		}
+	});
+
+	test('a language page shows its benched sessions last', () => {
+		const headings = [...page('/languages/goose/').matchAll(/<h3 id="(interleave-[^"]+)"/g)];
+		const repaired = headings.map((match) => match[1]!.startsWith('interleave-goose-'));
+		expect(repaired).toEqual([true, true, true, true, false, false, false, false, false, false, false]);
+	});
+
+	test('each post links to the sessions that it reports', () => {
+		// Written from the text of the posts, not from POST_SOURCES.
+		const reported: Record<string, string[]> = {
+			timed: ['interleave-rattle-session1', 'interleave-rattle-session2', 'interleave-seeds-a', 'interleave-seeds-b'],
+			ports: [],
+			subrosa: [],
+			blood: ['interleave-blood-session1', 'interleave-blood-session2'],
+			rattle: ['interleave-linux-session1', 'interleave-linux-session2'],
+			six: ['interleave-linux-session1', 'interleave-linux-session2', 'interleave-macos-loaded'],
+			goose: [
+				'interleave-goose-session1',
+				'interleave-goose-session2',
+				'interleave-goose-seeds-a',
+				'interleave-goose-seeds-b',
+			],
+		};
+		for (const { id } of POSTS) {
+			const linked = POST_SOURCES[id].data.filter((source) => source.path.startsWith(RAW));
+			const ids = linked.map((source) => source.path.slice(RAW.length + 1, -'.json'.length));
+			expect({ id, ids }).toEqual({ id, ids: reported[id]! });
+			for (const [index, { label }] of linked.entries()) {
+				const rounds = label.match(/(\d+) rounds/)?.[1];
+				const session = data().sessions.find((item) => item.id === ids[index])!;
+				if (rounds) expect({ label, rounds: session.rounds }).toEqual({ label, rounds: Number(rounds) });
+			}
+		}
+	});
+
+	test('the counts of terraphim-core in the Subrosa post are those of the raw files', () => {
+		const runs = (file: string) =>
+			[
+				...readFileSync(join(REPO, 'benchmarks/subrosa/results', file), 'utf8').matchAll(
+					/^run \d: exit \d, (\d+) cases, (\d+) reused, (\d+) failed$/gm,
+				),
+			].map((match) => match.slice(1).map(Number));
+		const plain = runs('2026-12-29-terraphim-core.txt');
+		const fixed = runs('2026-12-29-terraphim-core-fixed-clock.txt');
+		expect(plain).toEqual([
+			[692, 0, 0],
+			[692, 588, 0],
+			[692, 588, 0],
+		]);
+		expect(fixed).toEqual([
+			[692, 0, 1],
+			[692, 647, 1],
+			[692, 647, 1],
+		]);
+		const post = text(main(page(POSTS.find(({ id }) => id === 'subrosa')!.url)));
+		expect(post).toContain('has 692 test cases');
+		expect(post).toContain('Subrosa reused 588 of them');
+		expect(post).toContain('The number rose to 647.');
+	});
+
+	test('every experiment folder of this repository is linked from Reproduce', () => {
+		const folders = readdirSync(join(REPO, 'benchmarks'), { withFileTypes: true })
+			.filter((entry) => entry.isDirectory())
+			.map((entry) => `benchmarks/${entry.name}/`);
+		const linked = linkedPaths(page('/reproduce/'));
+		const missing = folders.filter((folder) => !linked.some((path) => path.startsWith(folder)));
+		expect(folders.length).toBeGreaterThanOrEqual(3);
+		expect(missing).toEqual([]);
+	});
+
+	test('every link to a heading of a repository document finds that heading', () => {
+		const anchors = new Set(
+			builtPaths().flatMap((path) =>
+				[...page(path).matchAll(/lang-bench\/blob\/main\/([^"#]+\.md)#([^"]+)"/g)].map(
+					(match) => `${match[1]}#${match[2]}`,
+				),
+			),
+		);
+		expect(anchors.size).toBe(Object.keys(LANGUAGES).length);
+		for (const anchor of anchors) {
+			const [file, id] = anchor.split('#') as [string, string];
+			const ids = [...readFileSync(join(REPO, file), 'utf8').matchAll(/^#+ (.+)$/gm)].map((match) =>
+				match[1]!.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s/g, '-'),
+			);
+			expect(ids).toContain(id);
+		}
+	});
+
+	test('the seeds and the commands on Reproduce are those in the Goose README', () => {
+		const readme = readFileSync(join(REPO, 'benchmarks/substrate/ports/goose/README.md'), 'utf8');
+		const section = readme.split('## The B+ tree defect')[1]!.split('\n## ')[0]!;
+		const rows = [...section.matchAll(/^\| (default|\d+) \| (.+?) \|/gm)];
+		const table = main(page('/reproduce/')).match(/<table[\s\S]*?<\/table>/)![0];
+		const shown = [...table.matchAll(/<th scope="row"[^>]*>([\s\S]*?)<\/th>/g)].map((match) =>
+			text(match[1]!).toLowerCase(),
+		);
+		expect(shown).toEqual(rows.map((row) => row[1]!));
+		expect(rows.length).toBe(5);
+		// The page adds the folder change and names the Rust program by its variable.
+		const commands = section.match(/```sh\n([\s\S]*?)```/)![1]!.trim().replace('/path/to/bin/rust', '"$BIN/rust"');
+		expect(commands.split('\n').length).toBe(5);
+		// The copy button holds the code of its block, with U+007F between the lines.
+		const blocks = [...page('/reproduce/').matchAll(/data-code="([^"]*)"/g)].map((match) =>
+			decode(match[1]!).replaceAll('\u007f', '\n'),
+		);
+		expect(blocks.filter((block) => block.includes('old-btree')).join()).toBe(`cd benchmarks/substrate/ports/goose\n${commands}`);
+	});
+
+	test('no page repeats the wrong count of corpus cases, except the dated post and its correction', () => {
+		const wrong = builtPaths().filter((path) => /\b340\b/.test(text(main(page(path)))));
+		expect(wrong).toEqual(['/corrections/', '/posts/goose-substrate-packages-bitexact-rust-port/']);
 	});
 
 	test('every port folder in this repository has a source link', () => {

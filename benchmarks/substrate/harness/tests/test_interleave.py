@@ -5,6 +5,7 @@ Run with: python3 benchmarks/substrate/harness/tests/test_interleave.py
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -204,6 +205,26 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(self.out.read_text(encoding="utf-8"))
         self.assertEqual(payload["config"]["languages"], ["Rust", "Blood"])
+
+    def test_records_the_hash_of_every_program(self) -> None:
+        write_script(self.bin_dir, "rust", OK_BODY)
+        write_script(self.bin_dir, "blood", OK_BODY + "# another file\n")
+        args = ["--bin-dir", str(self.bin_dir), "--languages", "Rust,Blood", "--rounds", "1", "--out", str(self.out)]
+        self.assertEqual(run_harness(args).returncode, 0)
+        programs = json.loads(self.out.read_text(encoding="utf-8"))["config"]["programs"]
+        want = {name: hashlib.sha256((self.bin_dir / name).read_bytes()).hexdigest() for name in ("rust", "blood")}
+        self.assertEqual(programs, {"Rust": {"rust": want["rust"]}, "Blood": {"blood": want["blood"]}})
+        self.assertNotEqual(want["rust"], want["blood"])
+
+    def test_a_program_that_changes_during_the_session_fails(self) -> None:
+        blood = self.bin_dir / "blood"
+        write_script(self.bin_dir, "rust", OK_BODY + f"echo '# changed' >> '{blood}'\n")
+        write_script(self.bin_dir, "blood", OK_BODY)
+        args = ["--bin-dir", str(self.bin_dir), "--languages", "Rust,Blood", "--rounds", "1", "--out", str(self.out)]
+        result = run_harness(args)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("a program file changed", result.stderr)
+        self.assertFalse(self.out.exists())
 
     def test_median_and_ratio(self) -> None:
         harness = load_harness()

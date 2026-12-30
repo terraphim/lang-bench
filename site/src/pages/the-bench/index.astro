@@ -24,28 +24,53 @@ const benched = siteData.verdicts
 			records. They keep the default-seed timings that we published, below a correction notice.
 		</p>
 
-		<ul class="lb-language-list">
-			{
-				benched.map(({ verdict, port }) => (
-					<li>
-						<div class="lb-language-name">
-							<span>
-								{port.label}, {workloadLabel(verdict.workload)}
-							</span>
-							<VerdictBadge verdict={verdict.verdict} />
-						</div>
-						<p>{verdict.reason}</p>
-						<p>
-							Evidence: <a href={verdict.evidence.url}>{verdict.evidence.label}</a>
-						</p>
-					</li>
-				))
-			}
-		</ul>
+		{
+			benched.length === 0 ? (
+				<p class="lb-prose">
+					<strong>The bench is empty today.</strong>
+				</p>
+			) : (
+				<ul class="lb-language-list">
+					{benched.map(({ verdict, port }) => (
+						<li>
+							<div class="lb-language-name">
+								<span>
+									{port.label}, {workloadLabel(verdict.workload)}
+								</span>
+								<VerdictBadge verdict={verdict.verdict} />
+							</div>
+							<p>{verdict.reason}</p>
+							<p>
+								Evidence: <a href={verdict.evidence.url}>{verdict.evidence.label}</a>
+							</p>
+						</li>
+					))}
+				</ul>
+			)
+		}
 
 		<p class="lb-prose">
 			A port leaves the bench when we know the cause, the fix is in, and the output matches Rust on the
 			seed that failed as well as on the default seeds.
 		</p>
+
+		<section class="lb-section lb-prose">
+			<h2 id="back">Back from the bench</h2>
+			<p>
+				<strong>Our Goose B+ tree, benched from 26 to 29 December 2026.</strong> It matched Rust on the
+				default seeds. On three other seeds it crashed, and on a fourth it gave a wrong output.
+			</p>
+			<p>
+				The defect was in our library. When two inner nodes merged, the code copied the keys first. That
+				moved the count that it then used as the place for the child links, so the links went to the
+				wrong slots.
+			</p>
+			<p>
+				The repaired tree matches Rust on 128 combinations of seeds and removal counts. The old one
+				matched on 39. A new test makes inner nodes merge, because our recorded map operations never
+				did. <a href="/results/substrate/#interleave-goose-session1">The new timings</a> use the
+				repaired tree. <a href="/reproduce/#goose-crash">You can still make the old one fail</a>.
+			</p>
+		</section>
 	</div>
 </StarlightPage>

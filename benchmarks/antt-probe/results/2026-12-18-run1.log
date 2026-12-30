@@ -1,0 +1,216 @@
+antt build: antt 0.0.0 (build src-84206f3683e9863fa6b36ad2603925dcde76001f6a97e32112480b8f396e57ec.bid-c0beca7dff0e1a77ac0426c172b25f625576e07d)
+Fri Dec 18 21:15:25 UTC 2026
+
+### p0 control: true theorem, src
+$ <probe>/target/release/antt check p0/src
+p0/src/Lib.antt:1:18: warning: 3 names that this file's `use` lines bring in are used by nothing in it: `suc`, `zero`, `refl`: take them off those lines (`antt check p0/src/Lib.antt` says where)
+p0/src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+p0/antt-project.json: library `p0`: 1 module(s), 1 declaration(s) admitted, 0 not, with 7 module(s) of its dependencies (7 elaborated)
+p0/antt-project.json: 1 library checked together: 1 module(s), 1 declaration(s) admitted, 0 not, in 0.24 s
+EXIT: 0
+
+### p0 control: project dir (fills cache)
+$ <probe>/target/release/antt check p0
+<probe>/rattle/antt/lib/src/Quot/Lemmas.antt: 25 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Quot/FinMap.antt: 72 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Quot/Int.antt: 52 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/SetTrunc.antt: 10 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sip.antt: 18 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sip/Binary.antt: 11 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sorted.antt: 101 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sum.antt: 27 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Torus.antt: 16 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/W.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/Acc.antt: 4 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/WellFounded.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Base.antt: 3 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/InvImage.antt: 4 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/Nat.antt: 4 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/Subrelation.antt: 2 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded.antt: 13 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/PSigma.antt: 17 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Prod.antt: 14 declaration(s) admitted, 0 rejected, 0 with holes
+p0/antt-project.json: library `std`: 85 module(s), 2178 declaration(s) admitted, 0 not
+p0/src/Lib.antt:1:18: warning: 3 names that this file's `use` lines bring in are used by nothing in it: `suc`, `zero`, `refl`: take them off those lines (`antt check p0/src/Lib.antt` says where)
+p0/src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+p0/antt-project.json: library `p0`: 1 module(s), 1 declaration(s) admitted, 0 not, with 7 module(s) of its dependencies (7 elaborated)
+p0/antt-project.json: 2 libraries checked together: 86 module(s), 2179 declaration(s) admitted, 0 not, in 0.85 s
+EXIT: 0
+
+### p0 report trust
+$ <probe>/target/release/antt report p0/src
+    "modules_over_axioms_not_accepted": 0,
+    "modules_stopped_early": 0,
+    "modules_with_errors": 0,
+    "modules_with_errors_among_dependencies": 0,
+    "not_admitted": 0
+  },
+  "trust": {
+    "assumed": [],
+    "clean": false,
+    "elaboration_from_cache": [
+      "Prim.Derive",
+      "std.Path",
+      "std.HLevel",
+      "std.Logic",
+      "std.Logic.Dec",
+      "std.Logic.Iff",
+      "std.Logic.Or",
+      "std.Nat",
+      "p0"
+    ],
+    "native_extensions": [],
+    "on_trust_by_module": []
+  },
+  "verdict": "accepted"
+}
+EXIT: 0
+
+### p1 hole, plain check
+$ <probe>/target/release/antt check p1/src
+p1/src/Lib.antt: 0 declaration(s) admitted, 0 rejected, 1 with holes (1 hole)
+p1/antt-project.json: library `p1`: 1 module(s) (1 with errors), 0 declaration(s) admitted, 1 not, with 7 module(s) of its dependencies (7 elaborated); to see the goals: `--goals`, or `antt check --allow-holes` on a module's file
+p1/antt-project.json: 1 library checked together: 1 module(s), 1 with errors, 0 declaration(s) admitted, 1 not, in 0.23 s
+EXIT: 1
+
+### p1b hole, --allow-holes
+$ <probe>/target/release/antt check --allow-holes p1/src
+p1/src/Lib.antt: 0 declaration(s) admitted, 0 rejected, 1 with holes (1 hole; admitted by their signatures: --allow-holes)
+p1/antt-project.json: library `p1`: 1 module(s) (1 with holes), 0 declaration(s) admitted, 1 with holes admitted by their signatures (--allow-holes), 0 not, with 7 module(s) of its dependencies (7 elaborated); to see the goals: `--goals`, or `antt check --allow-holes` on a module's file
+p1/antt-project.json: 1 library checked together: 1 module(s), 0 declaration(s) admitted, 0 not, in 0.23 s
+EXIT: 0
+
+### p1c hole, project dir with --allow-holes (fills cache)
+$ <probe>/target/release/antt check --allow-holes p1
+<probe>/rattle/antt/lib/src/Quot.antt: 10 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Quot/Lemmas.antt: 25 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Quot/FinMap.antt: 72 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Quot/Int.antt: 52 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/SetTrunc.antt: 10 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sip.antt: 18 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sip/Binary.antt: 11 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sorted.antt: 101 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sum.antt: 27 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Torus.antt: 16 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/W.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/Acc.antt: 4 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/WellFounded.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Base.antt: 3 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/InvImage.antt: 4 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/Nat.antt: 4 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/Subrelation.antt: 2 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded.antt: 13 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/PSigma.antt: 17 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Prod.antt: 14 declaration(s) admitted, 0 rejected, 0 with holes
+p1/antt-project.json: library `std`: 85 module(s), 2178 declaration(s) admitted, 0 not
+p1/src/Lib.antt: 0 declaration(s) admitted, 0 rejected, 1 with holes (1 hole; admitted by their signatures: --allow-holes)
+p1/antt-project.json: library `p1`: 1 module(s) (1 with holes), 0 declaration(s) admitted, 1 with holes admitted by their signatures (--allow-holes), 0 not, with 7 module(s) of its dependencies (7 elaborated); to see the goals: `--goals`, or `antt check --allow-holes` on a module's file
+p1/antt-project.json: 2 libraries checked together: 86 module(s), 2178 declaration(s) admitted, 0 not, in 0.83 s
+EXIT: 0
+
+### p3 unlisted axiom
+$ <probe>/target/release/antt check p3/src
+p3/src/Lib.antt:1:18: warning: 7 names that this file's `use` lines bring in are used by nothing in it: `suc`, `zero`, `ℕ` and 4 more: take them off those lines (`antt check p3/src/Lib.antt` says where)
+p3/src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes, 1 axiom
+p3/antt-project.json: library `p3`: 1 module(s), 1 declaration(s) admitted, 0 not, with 7 module(s) of its dependencies (7 elaborated)
+p3/antt-project.json: 1 library checked together: 1 module(s), 1 over an axiom that is not accepted, 1 declaration(s) admitted, 0 not, in 0.23 s
+p3/antt-project.json: what was checked declares or rests on 1 axiom, which nothing proves:
+p3/antt-project.json: axiom: p3.bad
+p3/antt-project.json: AxiomNotAccepted: this check does not accept the axiom `p3.bad`, which the module `p3` declares or rests on. To accept it, add "p3.bad" to the list "axioms" at the top of antt-project.json, or pass `--allow-axioms p3.bad` to `antt check`
+EXIT: 1
+
+### p4 listed axiom, src
+$ <probe>/target/release/antt check p4/src
+p4/src/Lib.antt:1:18: warning: 7 names that this file's `use` lines bring in are used by nothing in it: `suc`, `zero`, `ℕ` and 4 more: take them off those lines (`antt check p4/src/Lib.antt` says where)
+p4/src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes, 1 axiom
+p4/antt-project.json: library `p4`: 1 module(s), 1 declaration(s) admitted, 0 not, with 7 module(s) of its dependencies (7 elaborated)
+p4/antt-project.json: 1 library checked together: 1 module(s), 1 over an axiom that is not accepted, 1 declaration(s) admitted, 0 not, in 0.23 s
+p4/antt-project.json: what was checked declares or rests on 1 axiom, which nothing proves:
+p4/antt-project.json: axiom: p4.bad
+p4/antt-project.json: AxiomNotAccepted: this check does not accept the axiom `p4.bad`, which the module `p4` declares or rests on. To accept it, add "p4.bad" to the list "axioms" at the top of antt-project.json, or pass `--allow-axioms p4.bad` to `antt check`
+EXIT: 1
+
+### p4 listed axiom, project dir (fills cache)
+$ <probe>/target/release/antt check p4
+<probe>/rattle/antt/lib/src/SetTrunc.antt: 10 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sip.antt: 18 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sip/Binary.antt: 11 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sorted.antt: 101 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Sum.antt: 27 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/Torus.antt: 16 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/W.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/Acc.antt: 4 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/WellFounded.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Base.antt: 3 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/InvImage.antt: 4 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/Nat.antt: 4 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs/Subrelation.antt: 2 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Defs.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded.antt: 13 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/PSigma.antt: 17 declaration(s) admitted, 0 rejected, 0 with holes
+<probe>/rattle/antt/lib/src/WellFounded/Prod.antt: 14 declaration(s) admitted, 0 rejected, 0 with holes
+p4/antt-project.json: library `std`: 85 module(s), 2178 declaration(s) admitted, 0 not
+p4/src/Lib.antt:1:18: warning: 7 names that this file's `use` lines bring in are used by nothing in it: `suc`, `zero`, `ℕ` and 4 more: take them off those lines (`antt check p4/src/Lib.antt` says where)
+p4/src/Lib.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes, 1 axiom
+p4/antt-project.json: library `p4`: 1 module(s), 1 declaration(s) admitted, 0 not, with 7 module(s) of its dependencies (7 elaborated)
+p4/antt-project.json: 2 libraries checked together: 86 module(s), 1 over an axiom that is not accepted, 2179 declaration(s) admitted, 0 not, in 0.83 s
+p4/antt-project.json: what was checked declares or rests on 1 axiom, which nothing proves:
+p4/antt-project.json: axiom: p4.bad
+p4/antt-project.json: AxiomNotAccepted: this check does not accept the axiom `p4.bad`, which the module `p4` declares or rests on. To accept it, add "p4.bad" to the list "axioms" at the top of antt-project.json, or pass `--allow-axioms p4.bad` to `antt check`
+EXIT: 1
+
+### p5 false theorem by refl
+$ <probe>/target/release/antt check p5/src
+p5/src/Lib.antt:5:9: TypeMismatch: expected type `◌≡◌ {A = ℕ} 1 0`, but this has type `◌≡◌ {A = ℕ} 1 1` (in `wrong`)
+p5/src/Lib.antt:1:29: warning: 3 names that this file's `use` lines bring in are used by nothing in it: `ℕ`, `◌+◌`, `add_comm`: take them off those lines (`antt check p5/src/Lib.antt` says where)
+p5/src/Lib.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes
+p5/antt-project.json: library `p5`: 1 module(s) (1 with errors), 0 declaration(s) admitted, 1 not, with 7 module(s) of its dependencies (7 elaborated)
+p5/antt-project.json: 1 library checked together: 1 module(s), 1 with errors, 0 declaration(s) admitted, 1 not, in 0.24 s
+EXIT: 1
+
+### p6 warm-cache run 1 (k = zero)
+$ <probe>/target/release/antt check p6/src
+p6/src/A.antt:1:24: warning: `suc` is brought in here and nothing in this file uses it: take it off the `use` line
+p6/src/A.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+p6/src/B.antt:3:15: Scope: module `p6.A` has no `k` that can be named from here: it is private to `p6.A` and the modules below it; to be named from here it wants `pub` where `p6.A` declares it or brings it in
+p6/src/B.antt:5:1: DependsOnUnadmitted: 1 declaration that depends on `k`, which was not admitted, was not checked: k_is_zero
+p6/src/B.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes; 1 error outside any declaration
+p6/src/Lib.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes
+p6/antt-project.json: library `p6`: 3 module(s) (1 with errors), 1 declaration(s) admitted, 1 not, with 7 module(s) of its dependencies (7 elaborated)
+p6/antt-project.json: 1 library checked together: 3 module(s), 1 with errors, 1 declaration(s) admitted, 1 not, in 0.25 s
+EXIT: 1
+
+### p6 warm-cache run 2 after edit (k = suc zero), same cache
+$ <probe>/target/release/antt check p6/src
+p6/src/A.antt: 1 declaration(s) admitted, 0 rejected, 0 with holes
+p6/src/B.antt:3:15: Scope: module `p6.A` has no `k` that can be named from here: it is private to `p6.A` and the modules below it; to be named from here it wants `pub` where `p6.A` declares it or brings it in
+p6/src/B.antt:5:1: DependsOnUnadmitted: 1 declaration that depends on `k`, which was not admitted, was not checked: k_is_zero
+p6/src/B.antt: 0 declaration(s) admitted, 1 rejected, 0 with holes; 1 error outside any declaration
+p6/src/Lib.antt: 0 declaration(s) admitted (unchanged since it was last checked, and nothing that it uses has changed; its cached file was not opened, so its 0 kernel item(s) were not checked again)
+p6/antt-project.json: library `p6`: 3 module(s) (1 with errors; 1 unchanged, loaded from the cache (elaboration taken from it)), 1 declaration(s) admitted, 1 not, with 7 module(s) of its dependencies (7 loaded from the cache (elaboration taken from it)); 1081 kernel item(s) of the loaded modules admitted on trust, not checked again (--no-cache checks everything); 3 of the unchanged module(s) not opened: this run's kernel saw none of their 75 item(s) (--no-cache checks everything)
+p6/antt-project.json: 1 library checked together: 3 module(s), 1 with errors, 1 declaration(s) admitted, 1 not, in 0.03 s
+EXIT: 1
+P0C=<probe>/caches/tmp.VYq928Wo0j P1C=<probe>/caches/tmp.yLDNaKHIcZ P4C=<probe>/caches/tmp.jaSdVvXht0 P6C=<probe>/caches/tmp.CDaQP6Q7ab
+<probe>/caches/tmp.VYq928Wo0j:
+judged
+p0.oantt
+records
+std.Algebra.Int.oantt
+std.Algebra.Ring.oantt
+std.Algebra.oantt
+std.Binary.oantt
+std.Bool.Negation.oantt
+std.Bool.oantt
+std.Circle.LoopSpace.oantt
+std.Circle.Winding.oantt
+std.Circle.oantt
+std.Equiv.oantt
+std.Fin.oantt
+std.Former.oantt
+std.HLevel.Hierarchy.oantt
+std.HLevel.oantt
+std.HProp.oantt
+std.HubSpoke.oantt
+Fri Dec 18 21:15:29 UTC 2026

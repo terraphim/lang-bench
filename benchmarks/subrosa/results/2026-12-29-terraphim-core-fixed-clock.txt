@@ -1,0 +1,50 @@
+core-fixed: commit 53f23cd290d4dc544e2b6aaea4b593e2f2b4dea3, 7 changed files, rustc 1.99.0 (b940084d7 2026-09-28)
+run 1: exit 1, 692 cases, 0 reused, 1 failed
+run 2: exit 1, 692 cases, 647 reused, 1 failed
+run 3: exit 1, 692 cases, 647 reused, 1 failed
+== not reused in run 3
+failed terraphim_types terraphim_types procedure::tests::test_captured_procedure_record_execution
+ignored terraphim_automata terraphim_automata crates/terraphim_automata/src/matcher.rs - matcher::compute_concepts_matched (line 218)
+ignored terraphim_automata terraphim_automata crates/terraphim_automata/src/matcher.rs - matcher::thesaurus_from_terms (line 249)
+ignored terraphim_automata terraphim_automata tests::test_load_thesaurus_from_url
+ignored terraphim_rolegraph terraphim_rolegraph tests::test_is_all_terms_connected_by_path_true
+passed terraphim_librarian librarian a_gate_report_for_another_base_does_not_count
+passed terraphim_librarian librarian a_lost_head_swap_and_a_changed_file_are_detected
+passed terraphim_librarian librarian an_audit_write_that_fails_after_the_commit_names_the_new_revision
+passed terraphim_librarian librarian apply_by_commits_the_approved_record_chain
+passed terraphim_librarian librarian apply_gates_again_with_the_current_sources
+passed terraphim_librarian librarian apply_reads_records_and_takes_no_states_from_the_caller
+passed terraphim_librarian librarian apply_refuses_an_approved_set_that_raises_new_alarms
+passed terraphim_librarian librarian apply_refuses_while_a_revision_is_off_the_head_chain
+passed terraphim_librarian librarian records_round_trip_and_a_layer_without_them_keeps_its_keys
+passed terraphim_librarian librarian revisions_commit_load_and_refuse_a_stale_parent
+passed terraphim_librarian librarian states_waits_on_needs_and_apply_commits_one_revision
+passed terraphim-markdown-parser limits_lossless mixed_line_endings_accepted
+passed terraphim-markdown-parser limits_lossless recovering_preserves_plain_paragraphs
+passed terraphim-markdown-parser limits_lossless recovering_reports_complete_for_valid_document
+passed terraphim-markdown-parser limits_lossless strict_accepts_input_at_limit_boundary
+passed terraphim-markdown-parser limits_lossless strict_never_returns_partial_output_on_error
+passed terraphim-markdown-parser limits_lossless strict_parses_valid_document
+passed terraphim-markdown-parser limits_lossless strict_rejects_oversized_output
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_composite_ids
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_multiple_chapters
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_nested_headings
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_preserves_block_ulids
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_single_chapter
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_token_count
+passed terraphim-markdown-parser terraphim-markdown-parser chunk::tests::chunk_with_section_types
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::build_heading_tree_all_levels
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::build_heading_tree_attaches_blocks
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::build_heading_tree_empty
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::build_heading_tree_simple
+passed terraphim-markdown-parser terraphim-markdown-parser heading::tests::classify_sections_applies_config
+passed terraphim-markdown-parser terraphim-markdown-parser tests::inserts_list_item_inline_ids
+passed terraphim-markdown-parser terraphim-markdown-parser tests::inserts_paragraph_ids
+passed terraphim-markdown-parser terraphim-markdown-parser tests::iterative_normalization_stabilizes
+passed terraphim-markdown-parser terraphim-markdown-parser tests::normalize_returns_blocks
+passed terraphim_rolegraph perf_golden perf_scenario_outputs_match_golden
+passed terraphim_rolegraph terraphim_rolegraph tests::test_graph_stats_serialization
+passed terraphim_rolegraph terraphim_rolegraph tests::test_rolegraph
+passed terraphim_rolegraph terraphim_rolegraph tests::test_rolegraph_serialization
+passed terraphim_rolegraph terraphim_rolegraph tests::test_rolegraph_sync_serialization
+passed terraphim_rolegraph terraphim_rolegraph tests::test_serialization_edge_cases

@@ -1,9 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import diagrams from './src/integrations/diagrams';
+import markdownPages from './src/integrations/markdown-pages';
+import markdownTables from './src/integrations/scroll-tables';
 import substrateData from './src/integrations/substrate-data';
 import { sidebar } from './src/data/pages';
-import { REPO_URL, SITE_URL } from './src/data/repo';
+import { BANNER_ALT, REPO_URL, SITE_URL } from './src/data/repo';
+
+const previewImage = `${SITE_URL}/img/bench-press-social.jpg`;
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,6 +17,8 @@ export default defineConfig({
 	compressHTML: true,
 	integrations: [
 		substrateData(),
+		markdownTables(),
+		diagrams(),
 		starlight({
 			title: 'lang-bench',
 			description:
@@ -23,17 +30,27 @@ export default defineConfig({
 				},
 			},
 			components: {
+				Footer: './src/components/Footer.astro',
 				PageTitle: './src/components/PageTitle.astro',
 				SiteTitle: './src/components/SiteTitle.astro',
 			},
 			customCss: [
-				'@fontsource-variable/onest',
-				'@fontsource-variable/space-grotesk',
-				'@fontsource-variable/jetbrains-mono',
+				'@fontsource-variable/inter',
+				'@fontsource-variable/geist-mono',
 				'./src/styles/theme.css',
 			],
 			expressiveCode: {
 				themes: ['github-dark-high-contrast', 'github-light-high-contrast'],
+				styleOverrides: {
+					borderWidth: '0',
+					borderRadius: '0.625rem',
+					codeBackground: 'var(--lb-card)',
+					codeFontSize: '0.8125rem',
+					codeLineHeight: '1.4375rem',
+					codePaddingBlock: '0.875rem',
+					codePaddingInline: '1rem',
+					frames: { frameBoxShadowCssValue: 'none' },
+				},
 			},
 			social: [{ icon: 'github', label: 'GitHub', href: REPO_URL }],
 			head: [
@@ -47,13 +64,22 @@ export default defineConfig({
 					},
 				},
 				...Object.entries({
-					'og:image': `${SITE_URL}/og.png`,
+					'og:image': previewImage,
+					'og:image:type': 'image/jpeg',
 					'og:image:width': '1200',
 					'og:image:height': '630',
-					'og:image:alt': 'lang-bench: Same bits, or no score.',
+					'og:image:alt': BANNER_ALT,
 				}).map(([property, content]) => ({
 					tag: /** @type {const} */ ('meta'),
 					attrs: { property, content },
+				})),
+				...Object.entries({
+					'twitter:card': 'summary_large_image',
+					'twitter:image': previewImage,
+					'twitter:image:alt': BANNER_ALT,
+				}).map(([name, content]) => ({
+					tag: /** @type {const} */ ('meta'),
+					attrs: { name, content },
 				})),
 			],
 			pagination: false,
@@ -61,5 +87,6 @@ export default defineConfig({
 			disable404Route: true,
 			sidebar: sidebar(),
 		}),
+		markdownPages(),
 	],
 });

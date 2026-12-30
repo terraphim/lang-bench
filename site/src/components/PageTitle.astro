@@ -1,7 +1,8 @@
 ---
-/** The page title. A post also gets its subtitle, date, author and corrections. */
+/** The page title. A post also gets its subtitle, date, author, corrections, code and data. */
 import { correctionsForPost } from '../data/corrections';
 import { displayDate, postByPath } from '../data/posts';
+import PostSources from './PostSources.astro';
 
 const { entry } = Astro.locals.starlightRoute;
 const post = postByPath(Astro.url.pathname);
@@ -9,11 +10,11 @@ const corrections = post ? correctionsForPost(post.id) : [];
 ---
 
 {/* Starlight links "Overview" in the table of contents to this id. */}
-<h1 id="_top" class:list={{ 'lb-post-title': post }}>{entry.data.title}</h1>
+<h1 id="_top" style={post && `view-transition-name: post-${post.id}`}>{entry.data.title}</h1>
 {
 	post && (
 		<div class="lb-post-head">
-			<p class="lb-post-subtitle">{post.subtitle}</p>
+			<p>{post.subtitle}</p>
 			<p class="lb-note">
 				Dr Alexander Mikhalev, <time datetime={post.date}>{displayDate(post.date)}</time>
 			</p>
@@ -31,6 +32,12 @@ const corrections = post ? correctionsForPost(post.id) : [];
 					</ul>
 				</aside>
 			)}
+			<aside class="lb-post-sources" aria-label="Code and raw data of this post">
+				<PostSources id={post.id} />
+				<p>
+					<a href={`/reproduce/#${post.id}`}>How to reproduce this post</a>
+				</p>
+			</aside>
 		</div>
 	)
 }

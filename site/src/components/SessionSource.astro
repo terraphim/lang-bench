@@ -1,0 +1,33 @@
+---
+/** Links from a chart or a table to the raw files of its session. */
+import { sessionSources, sourceUrl } from '../data/reproduce';
+import { repairedSince } from '../data/site';
+
+interface Props {
+	id: string;
+}
+
+const { id } = Astro.props;
+const repaired = repairedSince(id);
+---
+
+{
+	repaired && (
+		<p class="lb-note" data-repaired={id}>
+			This session timed the old Goose B+ tree, so its map cells stay benched. <a
+				href="/results/substrate/#interleave-goose-session1">A new session</a
+			> times the repaired tree.
+		</p>
+	)
+}
+
+<p class="lb-note lb-source" data-source={id}>
+	Source: {
+		sessionSources(id).map((source, index) => (
+			<>
+				{index > 0 && ' and '}
+				<a href={sourceUrl(source)}>{source.label}</a>
+			</>
+		))
+	} on GitHub. <a href="/reproduce/">How to reproduce it</a>
+</p>

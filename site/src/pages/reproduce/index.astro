@@ -1,0 +1,147 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import InlineText from '../../components/InlineText.astro';
+import PostSources from '../../components/PostSources.astro';
+import TextTable from '../../components/TextTable.astro';
+import { POSTS } from '../../data/posts';
+import { REPO_URL, repoFile } from '../../data/repo';
+import { POST_SOURCES } from '../../data/reproduce';
+
+const CLONE = `git clone ${REPO_URL}
+cd lang-bench`;
+
+const TABLES = `python3 benchmarks/substrate/results/summarize.py
+python3 benchmarks/subrosa/summarize.py \\
+  benchmarks/subrosa/results/ripgrep-rounds-11-15.txt`;
+
+const RUST = `export BIN=$HOME/lang-bench-bin
+mkdir -p "$BIN"
+(cd benchmarks/substrate/reference/rust &&
+  cargo build --release --locked --bin bench &&
+  cp target/release/bench "$BIN/rust")`;
+
+const SESSION = `python3 benchmarks/substrate/harness/interleave.py \\
+  --bin-dir "$BIN" --languages Rust,Goose,Goose-pure \\
+  --rounds 11 --seed 12345 --out my-session.json`;
+
+const CRASH = `cd benchmarks/substrate/ports/goose
+git show df17c73:./libs/bbtree/bbtree.goose > libs/bbtree/bbtree.goose
+goose build -o old-btree bench/bench_btree.goose
+git checkout libs/bbtree/bbtree.goose
+BT_SEED=42 ./old-btree
+BT_SEED=42 "$BIN/rust" | grep bt_sink`;
+
+// Source: benchmarks/substrate/ports/goose/README.md, "The B+ tree defect".
+const seeds = [
+	['Default', 'The same output as Rust'],
+	['42', 'Stops: index -1 out of bounds, exit code 1'],
+	['987654321', 'Stops at the same place'],
+	['7', 'Stops at the same place'],
+	['1', 'Exit code 0, and a wrong output'],
+];
+
+const headings = [
+	{ depth: 2, slug: 'tables', text: 'Make our tables again' },
+	{ depth: 2, slug: 'outputs', text: 'Check the outputs and time them' },
+	{ depth: 2, slug: 'goose-crash', text: 'Make the old Goose B+ tree fail' },
+	{ depth: 2, slug: 'posts', text: 'Code and data for each post' },
+	...POSTS.map((post) => ({ depth: 3, slug: post.id, text: post.title })),
+	{ depth: 2, slug: 'checked', text: 'What we checked ourselves' },
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Reproduce',
+		description: 'The code, the raw data and the commands behind every result on this site.',
+	}}
+	headings={headings}
+>
+	<div class="lb-page">
+		<div class="lb-prose">
+			<p>
+				The code and the raw data are in <a href={REPO_URL}>one public repository</a>. Start here:
+			</p>
+			<Code code={CLONE} lang="sh" frame="none" />
+		</div>
+
+		<section class="lb-section lb-prose">
+			<h2 id="tables">Make our tables again</h2>
+			<p>
+				This takes seconds, and needs only Python. It reads our raw files and must give the published
+				numbers exactly.
+			</p>
+			<Code code={TABLES} lang="sh" frame="none" />
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="outputs">Check the outputs and time them</h2>
+			<p>First build the Rust reference:</p>
+			<Code code={RUST} lang="sh" frame="none" />
+			<p>
+				Then build the ports that you want. <a
+					href={repoFile('benchmarks/substrate/ENVIRONMENT.md')}>The build commands</a
+				> name the compiler version of each language. This example runs Rust and both Goose builds:
+			</p>
+			<Code code={SESSION} lang="sh" frame="none" />
+			<p>
+				The harness compares every output with Rust. On a difference it stops, and writes no file. So
+				the outputs must match ours, but the times will not. They depend on your processor, your
+				compiler and the load.
+			</p>
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="goose-crash">Make the old Goose B+ tree fail</h2>
+			<p>
+				Until 29 December 2026 our Goose B+ tree failed when the seed changed. <a href="/the-bench/"
+					>The bench</a
+				> has the cause. These commands build the old tree from the history of the repository. You need
+				the Goose compiler and the Rust reference:
+			</p>
+			<Code code={CRASH} lang="sh" frame="none" />
+			<TextTable
+				label="Old Goose B+ tree results by seed"
+				columns={['Seed', 'What the old tree does']}
+				rows={seeds}
+			/>
+			<p>
+				Rust completes with every seed. The repaired tree gives the same output as Rust for each of
+				them. If you find a seed where it does not, <a href={`${REPO_URL}/issues`}>open an issue</a>.
+			</p>
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="posts">Code and data for each post</h2>
+			{
+				POSTS.map((post) => (
+					<section data-post={post.id}>
+						<h3 id={post.id}>{post.title}</h3>
+						<PostSources id={post.id} />
+						<p>Not in the repository:</p>
+						<ul>
+							{POST_SOURCES[post.id].missing.map((item) => (
+								<li>
+									<InlineText text={item} />
+								</li>
+							))}
+						</ul>
+						<p>
+							<a href={post.url}>Read the post</a>
+						</p>
+					</section>
+				))
+			}
+		</section>
+
+		<section class="lb-section lb-prose">
+			<h2 id="checked">What we checked ourselves</h2>
+			<p>
+				On 28 December 2026 we worked through these steps from the public files. We have not rebuilt
+				the Blood, Cleverlang and V ports from them.
+				<a href={repoFile('PROVENANCE.md')}>The provenance file</a> lists what we ran and what we did not.
+			</p>
+		</section>
+	</div>
+</StarlightPage>

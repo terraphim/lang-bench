@@ -22,4 +22,4 @@ The harness runs the binary as `v bench`.
 
 - Seeds are fixed at the reference defaults; there are no seed options or environment variables.
 - `workload.v` performs one untimed Aho-Corasick scan before the timed scans.
-- `v verify` expects `testdata/*.tsv` fixture files under the current directory. Those fixtures are not part of this repository; the harness sink check against Rust is the bit-exact gate here.
+- `v verify` replays the files in `benchmarks/substrate/testdata/`. Run it from `benchmarks/substrate`, after you write the random vectors with the commands in [the testdata README](../../testdata/README.md). We have not run it again since we published those files.

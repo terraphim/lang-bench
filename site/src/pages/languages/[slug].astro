@@ -4,15 +4,17 @@ import InlineText from '../../components/InlineText.astro';
 import LanguageProof from '../../components/LanguageProof.astro';
 import RatioChart from '../../components/RatioChart.astro';
 import ResultsTable from '../../components/ResultsTable.astro';
+import SessionSource from '../../components/SessionSource.astro';
 import VerdictBadge from '../../components/VerdictBadge.astro';
 import { LANGUAGES, LANGUAGE_ORDER } from '../../data/languages';
-import { repoTree } from '../../data/repo';
+import { repoFile, repoTree } from '../../data/repo';
 import {
 	filterSessionForLanguage,
 	sessionsForLanguage,
 	verdictsForLanguage,
 	workloadLabel,
 } from '../../data/site';
+import type { SessionTable } from '../../data/types';
 
 export function getStaticPaths() {
 	return LANGUAGE_ORDER.map((slug) => ({ params: { slug } }));
@@ -21,9 +23,12 @@ export function getStaticPaths() {
 const slug = Astro.params.slug as keyof typeof LANGUAGES;
 const language = LANGUAGES[slug];
 const verdicts = verdictsForLanguage(language.slug);
-const sessions = sessionsForLanguage(language.slug).map((session) =>
-	filterSessionForLanguage(session, language.slug),
-);
+const hasBenched = (session: SessionTable) =>
+	session.rows.some((row) => row.cells.some((cell) => cell.benched));
+// Sessions without a benched cell of this language come first. The sort keeps the order in each group.
+const sessions = sessionsForLanguage(language.slug)
+	.map((session) => filterSessionForLanguage(session, language.slug))
+	.sort((a, b) => Number(hasBenched(a)) - Number(hasBenched(b)));
 const headings = [
 	{ depth: 2, slug: 'what-we-found', text: 'What we found' },
 	{ depth: 2, slug: 'the-port', text: 'The port' },
@@ -70,7 +75,10 @@ const headings = [
 					))}
 			</ul>
 			<p>
-				<a href={repoTree(language.source)}>Source on GitHub</a>
+				<a href={repoTree(language.source)}>Source on GitHub</a> and <a
+					href={`${repoFile('benchmarks/substrate/ENVIRONMENT.md')}#${language.slug}`}
+					>its build commands</a
+				>
 			</p>
 		</section>
 
@@ -130,6 +138,7 @@ const headings = [
 						)}
 						<RatioChart session={session} showRule={false} />
 						<ResultsTable session={session} showRule={false} />
+						<SessionSource id={session.id} />
 						</section>
 					))}
 				</section>
@@ -169,7 +178,7 @@ const headings = [
 
 		<section class="lb-section">
 			<h2 id="posts">Posts</h2>
-			<ul class="lb-rows">
+			<ul class="lb-rows lb-marked">
 				{
 					language.articles.map((article) => (
 						<li>

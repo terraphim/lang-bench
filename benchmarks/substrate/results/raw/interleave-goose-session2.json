@@ -1,0 +1,1441 @@
+{
+ "schema_version": 1,
+ "config": {
+  "rounds": 11,
+  "shuffle_seed": 20270102,
+  "pin_cpu": 12,
+  "load_gate": null,
+  "timeout_s": 600.0,
+  "languages": [
+   "Rust",
+   "Blood",
+   "Goose",
+   "Goose-pure"
+  ],
+  "allow_missing": false,
+  "seed_env": {},
+  "commands": {
+   "Rust": [
+    [
+     "rust"
+    ]
+   ],
+   "Blood": [
+    [
+     "blood"
+    ]
+   ],
+   "Goose": [
+    [
+     "goose-ac"
+    ],
+    [
+     "goose-hash"
+    ],
+    [
+     "goose-btree"
+    ]
+   ],
+   "Goose-pure": [
+    [
+     "goose-ac_pure"
+    ],
+    [
+     "goose-hash_pure"
+    ],
+    [
+     "goose-btree"
+    ]
+   ]
+  },
+  "programs": {
+   "Rust": {
+    "rust": "69c469120f86c7f70691270b90f721dd076bc1de40495176998df1b5477a03e1"
+   },
+   "Blood": {
+    "blood": "ecd97bd8640c7be670769cc3745838db07a6ad195056ee30fc49fe4825f568bb"
+   },
+   "Goose": {
+    "goose-ac": "7c344bd8af4ede5b075ce03bd38c8e3f3d6ba95d603e55b2478d847d1ca52075",
+    "goose-hash": "917e047142fc3b7971dcfcc86578027df133e327e490d22efe1d9f9c219bfe41",
+    "goose-btree": "e9e18137635352c4a9641a9609cb8493fa734e01a3945ae4e0e9d687f4ca55f5"
+   },
+   "Goose-pure": {
+    "goose-ac_pure": "551b332cae0d2ba0af407cab1a99a7edf32fe46a75df88bdd9a87ff56718db30",
+    "goose-hash_pure": "993f4287f3ae4dcd99edf7ab85ddc95cfd5a9fa1673206b68f5f248a8d475b43",
+    "goose-btree": "e9e18137635352c4a9641a9609cb8493fa734e01a3945ae4e0e9d687f4ca55f5"
+   }
+  }
+ },
+ "environment": {
+  "platform": "linux",
+  "machine": "x86_64",
+  "python": "3.12.3"
+ },
+ "rows": [
+  {
+   "round": 0,
+   "lang": "Blood",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 501456,
+    "ac_scan_ns": 37808482,
+    "ahash_ns": 2109999,
+    "fxhash_ns": 2190416,
+    "bt_insert_ns": 18379403,
+    "bt_get_ns": 14825195,
+    "bt_remove_ns": 8903163,
+    "bt_iter_ns": 133972
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 0,
+   "lang": "Rust",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 417826,
+    "ac_scan_ns": 45921415,
+    "ahash_ns": 2689029,
+    "fxhash_ns": 2547173,
+    "bt_insert_ns": 24293754,
+    "bt_get_ns": 16877627,
+    "bt_remove_ns": 9001565,
+    "bt_iter_ns": 467417
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 0,
+   "lang": "Goose",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 9134205,
+    "ac_scan_ns": 81607433,
+    "ac_packed_ns": 43770234,
+    "ahash_ns": 2146622,
+    "fxhash_ns": 1578417,
+    "bt_insert_ns": 17701516,
+    "bt_get_ns": 14401287,
+    "bt_remove_ns": 7773712,
+    "bt_iter_ns": 118056
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 0,
+   "lang": "Goose-pure",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 8637331,
+    "ac_scan_ns": 82285873,
+    "ac_packed_ns": 82285873,
+    "ahash_ns": 5017933,
+    "fxhash_ns": 4387717,
+    "bt_insert_ns": 17750325,
+    "bt_get_ns": 14504869,
+    "bt_remove_ns": 7730811,
+    "bt_iter_ns": 117614
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 1,
+   "lang": "Goose",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 8496226,
+    "ac_scan_ns": 78872379,
+    "ac_packed_ns": 43197262,
+    "ahash_ns": 2225332,
+    "fxhash_ns": 1625052,
+    "bt_insert_ns": 17983493,
+    "bt_get_ns": 14548649,
+    "bt_remove_ns": 7931707,
+    "bt_iter_ns": 128201
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 1,
+   "lang": "Goose-pure",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 8535089,
+    "ac_scan_ns": 81713963,
+    "ac_packed_ns": 81713963,
+    "ahash_ns": 5030114,
+    "fxhash_ns": 4413214,
+    "bt_insert_ns": 17483499,
+    "bt_get_ns": 14253067,
+    "bt_remove_ns": 7792201,
+    "bt_iter_ns": 128342
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 1,
+   "lang": "Blood",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 437121,
+    "ac_scan_ns": 38126012,
+    "ahash_ns": 2029642,
+    "fxhash_ns": 2256918,
+    "bt_insert_ns": 18326676,
+    "bt_get_ns": 14807858,
+    "bt_remove_ns": 9084115,
+    "bt_iter_ns": 144801
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 1,
+   "lang": "Rust",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 422063,
+    "ac_scan_ns": 45597437,
+    "ahash_ns": 2598888,
+    "fxhash_ns": 2536183,
+    "bt_insert_ns": 22760336,
+    "bt_get_ns": 16615832,
+    "bt_remove_ns": 8752471,
+    "bt_iter_ns": 423862
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 2,
+   "lang": "Goose",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 8840955,
+    "ac_scan_ns": 80362996,
+    "ac_packed_ns": 43275067,
+    "ahash_ns": 2064542,
+    "fxhash_ns": 1670356,
+    "bt_insert_ns": 17770065,
+    "bt_get_ns": 14596477,
+    "bt_remove_ns": 7754688,
+    "bt_iter_ns": 117357
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 2,
+   "lang": "Rust",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 413185,
+    "ac_scan_ns": 45523339,
+    "ahash_ns": 2606848,
+    "fxhash_ns": 2537990,
+    "bt_insert_ns": 22910926,
+    "bt_get_ns": 16205624,
+    "bt_remove_ns": 8654600,
+    "bt_iter_ns": 430527
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 2,
+   "lang": "Blood",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 510158,
+    "ac_scan_ns": 38090705,
+    "ahash_ns": 2018059,
+    "fxhash_ns": 2170699,
+    "bt_insert_ns": 17985400,
+    "bt_get_ns": 14708648,
+    "bt_remove_ns": 8383301,
+    "bt_iter_ns": 90877
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 2,
+   "lang": "Goose-pure",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 8760464,
+    "ac_scan_ns": 83461878,
+    "ac_packed_ns": 83461878,
+    "ahash_ns": 4985127,
+    "fxhash_ns": 4372096,
+    "bt_insert_ns": 17620110,
+    "bt_get_ns": 14452555,
+    "bt_remove_ns": 7776360,
+    "bt_iter_ns": 117940
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 3,
+   "lang": "Goose",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 8639467,
+    "ac_scan_ns": 80842980,
+    "ac_packed_ns": 44213363,
+    "ahash_ns": 2216750,
+    "fxhash_ns": 1808160,
+    "bt_insert_ns": 17829703,
+    "bt_get_ns": 14732010,
+    "bt_remove_ns": 8169117,
+    "bt_iter_ns": 137566
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 3,
+   "lang": "Blood",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 463353,
+    "ac_scan_ns": 39298756,
+    "ahash_ns": 2057041,
+    "fxhash_ns": 2195065,
+    "bt_insert_ns": 18021230,
+    "bt_get_ns": 14855947,
+    "bt_remove_ns": 8333874,
+    "bt_iter_ns": 88859
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 3,
+   "lang": "Rust",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 422446,
+    "ac_scan_ns": 46003654,
+    "ahash_ns": 2682160,
+    "fxhash_ns": 2550893,
+    "bt_insert_ns": 23655286,
+    "bt_get_ns": 16925924,
+    "bt_remove_ns": 9000522,
+    "bt_iter_ns": 465419
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 3,
+   "lang": "Goose-pure",
+   "load1": 4.038086,
+   "load1_after": 4.038086,
+   "metrics_ns": {
+    "ac_build_ns": 9177737,
+    "ac_scan_ns": 87385905,
+    "ac_packed_ns": 87385905,
+    "ahash_ns": 4931419,
+    "fxhash_ns": 4304193,
+    "bt_insert_ns": 17555980,
+    "bt_get_ns": 14361654,
+    "bt_remove_ns": 7809326,
+    "bt_iter_ns": 130096
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 4,
+   "lang": "Goose",
+   "load1": 4.038086,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 11016697,
+    "ac_scan_ns": 84805903,
+    "ac_packed_ns": 43039568,
+    "ahash_ns": 1997643,
+    "fxhash_ns": 1592520,
+    "bt_insert_ns": 17522659,
+    "bt_get_ns": 14458953,
+    "bt_remove_ns": 7849726,
+    "bt_iter_ns": 117932
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 4,
+   "lang": "Rust",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 414080,
+    "ac_scan_ns": 45676780,
+    "ahash_ns": 3116410,
+    "fxhash_ns": 3017291,
+    "bt_insert_ns": 23685134,
+    "bt_get_ns": 16678912,
+    "bt_remove_ns": 8820212,
+    "bt_iter_ns": 436649
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 4,
+   "lang": "Goose-pure",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 9114147,
+    "ac_scan_ns": 82205580,
+    "ac_packed_ns": 82205580,
+    "ahash_ns": 5004504,
+    "fxhash_ns": 4429626,
+    "bt_insert_ns": 17669834,
+    "bt_get_ns": 14428849,
+    "bt_remove_ns": 7893851,
+    "bt_iter_ns": 116140
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 4,
+   "lang": "Blood",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 458594,
+    "ac_scan_ns": 38402424,
+    "ahash_ns": 2143463,
+    "fxhash_ns": 2305227,
+    "bt_insert_ns": 18708075,
+    "bt_get_ns": 15018052,
+    "bt_remove_ns": 8387005,
+    "bt_iter_ns": 88030
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 5,
+   "lang": "Blood",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 500513,
+    "ac_scan_ns": 38840207,
+    "ahash_ns": 2003527,
+    "fxhash_ns": 2156242,
+    "bt_insert_ns": 17972874,
+    "bt_get_ns": 15035153,
+    "bt_remove_ns": 8417890,
+    "bt_iter_ns": 86005
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 5,
+   "lang": "Goose-pure",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 8915475,
+    "ac_scan_ns": 84345016,
+    "ac_packed_ns": 84345016,
+    "ahash_ns": 5079379,
+    "fxhash_ns": 4415457,
+    "bt_insert_ns": 18122586,
+    "bt_get_ns": 14639604,
+    "bt_remove_ns": 7950855,
+    "bt_iter_ns": 128791
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 5,
+   "lang": "Rust",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 420702,
+    "ac_scan_ns": 45852584,
+    "ahash_ns": 2704949,
+    "fxhash_ns": 2598209,
+    "bt_insert_ns": 23638643,
+    "bt_get_ns": 16615701,
+    "bt_remove_ns": 8743944,
+    "bt_iter_ns": 431642
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 5,
+   "lang": "Goose",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 9272087,
+    "ac_scan_ns": 81295100,
+    "ac_packed_ns": 43653397,
+    "ahash_ns": 2187447,
+    "fxhash_ns": 1699173,
+    "bt_insert_ns": 17747363,
+    "bt_get_ns": 14621735,
+    "bt_remove_ns": 7878656,
+    "bt_iter_ns": 129831
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 6,
+   "lang": "Goose",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 8950847,
+    "ac_scan_ns": 85997294,
+    "ac_packed_ns": 43787544,
+    "ahash_ns": 2124919,
+    "fxhash_ns": 1642354,
+    "bt_insert_ns": 17831820,
+    "bt_get_ns": 14621653,
+    "bt_remove_ns": 7963979,
+    "bt_iter_ns": 129967
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 6,
+   "lang": "Goose-pure",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 9470073,
+    "ac_scan_ns": 90073293,
+    "ac_packed_ns": 90073293,
+    "ahash_ns": 5036343,
+    "fxhash_ns": 4408468,
+    "bt_insert_ns": 17819508,
+    "bt_get_ns": 14613357,
+    "bt_remove_ns": 7917412,
+    "bt_iter_ns": 131010
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 6,
+   "lang": "Blood",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 457688,
+    "ac_scan_ns": 38784358,
+    "ahash_ns": 2052711,
+    "fxhash_ns": 2234741,
+    "bt_insert_ns": 18539892,
+    "bt_get_ns": 15042974,
+    "bt_remove_ns": 8696461,
+    "bt_iter_ns": 108391
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 6,
+   "lang": "Rust",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 427148,
+    "ac_scan_ns": 45899568,
+    "ahash_ns": 2638890,
+    "fxhash_ns": 2473100,
+    "bt_insert_ns": 23848344,
+    "bt_get_ns": 16655686,
+    "bt_remove_ns": 8881940,
+    "bt_iter_ns": 471487
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 7,
+   "lang": "Goose-pure",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 9283170,
+    "ac_scan_ns": 87837761,
+    "ac_packed_ns": 87837761,
+    "ahash_ns": 5142437,
+    "fxhash_ns": 4490202,
+    "bt_insert_ns": 18068376,
+    "bt_get_ns": 14638525,
+    "bt_remove_ns": 7786655,
+    "bt_iter_ns": 126984
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 7,
+   "lang": "Goose",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 8620806,
+    "ac_scan_ns": 83821649,
+    "ac_packed_ns": 43503995,
+    "ahash_ns": 2179522,
+    "fxhash_ns": 1647661,
+    "bt_insert_ns": 17503456,
+    "bt_get_ns": 14383456,
+    "bt_remove_ns": 7796873,
+    "bt_iter_ns": 127413
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 7,
+   "lang": "Rust",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 408222,
+    "ac_scan_ns": 44736983,
+    "ahash_ns": 2674584,
+    "fxhash_ns": 2569486,
+    "bt_insert_ns": 23220143,
+    "bt_get_ns": 16626506,
+    "bt_remove_ns": 8832271,
+    "bt_iter_ns": 459977
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 7,
+   "lang": "Blood",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 499399,
+    "ac_scan_ns": 38547104,
+    "ahash_ns": 2131900,
+    "fxhash_ns": 2309505,
+    "bt_insert_ns": 18708327,
+    "bt_get_ns": 14787056,
+    "bt_remove_ns": 8195577,
+    "bt_iter_ns": 94899
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 8,
+   "lang": "Rust",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 421932,
+    "ac_scan_ns": 45175657,
+    "ahash_ns": 2678655,
+    "fxhash_ns": 2599992,
+    "bt_insert_ns": 23248296,
+    "bt_get_ns": 16629951,
+    "bt_remove_ns": 8889685,
+    "bt_iter_ns": 458071
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 8,
+   "lang": "Goose-pure",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 9054043,
+    "ac_scan_ns": 87217077,
+    "ac_packed_ns": 87217077,
+    "ahash_ns": 4941385,
+    "fxhash_ns": 4349722,
+    "bt_insert_ns": 17514724,
+    "bt_get_ns": 14263516,
+    "bt_remove_ns": 7783326,
+    "bt_iter_ns": 127524
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 8,
+   "lang": "Goose",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 8570733,
+    "ac_scan_ns": 83663878,
+    "ac_packed_ns": 43290296,
+    "ahash_ns": 2218480,
+    "fxhash_ns": 1624636,
+    "bt_insert_ns": 17719286,
+    "bt_get_ns": 14564128,
+    "bt_remove_ns": 7875143,
+    "bt_iter_ns": 128949
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 8,
+   "lang": "Blood",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 448260,
+    "ac_scan_ns": 38520134,
+    "ahash_ns": 2003063,
+    "fxhash_ns": 2265525,
+    "bt_insert_ns": 18245036,
+    "bt_get_ns": 14665756,
+    "bt_remove_ns": 8228485,
+    "bt_iter_ns": 90667
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 9,
+   "lang": "Goose-pure",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 8906676,
+    "ac_scan_ns": 86277217,
+    "ac_packed_ns": 86277217,
+    "ahash_ns": 5023438,
+    "fxhash_ns": 4470545,
+    "bt_insert_ns": 17664029,
+    "bt_get_ns": 14312018,
+    "bt_remove_ns": 7684127,
+    "bt_iter_ns": 118043
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 9,
+   "lang": "Goose",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 8536582,
+    "ac_scan_ns": 80288561,
+    "ac_packed_ns": 43268816,
+    "ahash_ns": 2200451,
+    "fxhash_ns": 1703033,
+    "bt_insert_ns": 17962851,
+    "bt_get_ns": 14510284,
+    "bt_remove_ns": 7842712,
+    "bt_iter_ns": 118323
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 9,
+   "lang": "Blood",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 459375,
+    "ac_scan_ns": 38150934,
+    "ahash_ns": 2014068,
+    "fxhash_ns": 2190230,
+    "bt_insert_ns": 18248978,
+    "bt_get_ns": 14824004,
+    "bt_remove_ns": 8258095,
+    "bt_iter_ns": 85410
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 9,
+   "lang": "Rust",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 423288,
+    "ac_scan_ns": 46290257,
+    "ahash_ns": 2652669,
+    "fxhash_ns": 2560385,
+    "bt_insert_ns": 23739174,
+    "bt_get_ns": 16521849,
+    "bt_remove_ns": 8941535,
+    "bt_iter_ns": 467994
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 10,
+   "lang": "Rust",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 429089,
+    "ac_scan_ns": 45831867,
+    "ahash_ns": 2998570,
+    "fxhash_ns": 2668444,
+    "bt_insert_ns": 24185640,
+    "bt_get_ns": 17037798,
+    "bt_remove_ns": 9002849,
+    "bt_iter_ns": 469732
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 10,
+   "lang": "Goose",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 9676336,
+    "ac_scan_ns": 85386215,
+    "ac_packed_ns": 42986333,
+    "ahash_ns": 2067569,
+    "fxhash_ns": 1608470,
+    "bt_insert_ns": 17692442,
+    "bt_get_ns": 14541525,
+    "bt_remove_ns": 7729205,
+    "bt_iter_ns": 116391
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 10,
+   "lang": "Goose-pure",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 8418440,
+    "ac_scan_ns": 81619206,
+    "ac_packed_ns": 81619206,
+    "ahash_ns": 4955612,
+    "fxhash_ns": 4352951,
+    "bt_insert_ns": 17276854,
+    "bt_get_ns": 14187638,
+    "bt_remove_ns": 8248700,
+    "bt_iter_ns": 116125
+   },
+   "sinks": {
+    "ac_hits": [
+     841350,
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  },
+  {
+   "round": 10,
+   "lang": "Blood",
+   "load1": 3.874512,
+   "load1_after": 3.874512,
+   "metrics_ns": {
+    "ac_build_ns": 449683,
+    "ac_scan_ns": 37669112,
+    "ahash_ns": 1981931,
+    "fxhash_ns": 2114491,
+    "bt_insert_ns": 17478890,
+    "bt_get_ns": 14191046,
+    "bt_remove_ns": 8042208,
+    "bt_iter_ns": 85045
+   },
+   "sinks": {
+    "ac_hits": [
+     841350
+    ],
+    "hash_sink": [
+     11301470468987156445,
+     564254278625338495
+    ],
+    "bt_sink": [
+     44189,
+     20760,
+     1993056232726732516
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+BENCH_DEPS = [
+    "//ac",
+    "//btree",
+    "//hash",
+    "//lcg",
+    "@rattle//library/std",
+]
+
+rattle_binary(
+    name = "bench_unproved",
+    srcs = ["src/main.rs"],
+    root = "src/main.rs",
+    deps = BENCH_DEPS,
+    o3 = True,
+    proved = False,
+)
+
+rattle_binary(
+    name = "bench_proved",
+    srcs = ["src/main.rs"],
+    root = "src/main.rs",
+    deps = BENCH_DEPS,
+    o3 = True,
+)

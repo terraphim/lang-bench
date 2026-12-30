@@ -3,7 +3,9 @@ import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { SESSIONS } from '../data/sessions';
+import { checkRepairedPrograms } from '../data/programs';
 import { checkOutputs, checkVerdicts, parseSession, publish, summarise } from '../data/summarise';
+import type { BenchmarkSession } from '../data/summarise';
 import { PORTS, VERDICTS } from '../data/verdicts';
 import type { SessionTable, SiteData } from '../data/types';
 
@@ -30,6 +32,7 @@ export async function buildSubstrateData(siteRoot: string): Promise<SiteData> {
 	}
 	checkVerdicts(VERDICTS, PORTS, jsonFiles, SESSIONS);
 
+	const parsed: BenchmarkSession[] = [];
 	const sessions: SessionTable[] = [];
 	for (const file of jsonFiles) {
 		const id = basename(file, '.json');
@@ -40,6 +43,7 @@ export async function buildSubstrateData(siteRoot: string): Promise<SiteData> {
 		const text = await readFile(join(rawDir, file), 'utf8');
 		const session = parseSession(id, text);
 		checkOutputs(session, PORTS, VERDICTS, info);
+		parsed.push(session);
 		const summary = summarise(session);
 		sessions.push(
 			publish({
@@ -50,9 +54,11 @@ export async function buildSubstrateData(siteRoot: string): Promise<SiteData> {
 				summary,
 				ports: PORTS,
 				verdicts: VERDICTS,
+				benched: info.benched,
 			}),
 		);
 	}
+	checkRepairedPrograms(parsed, PORTS, VERDICTS, SESSIONS);
 	const platformOrder = { linux: 0, macos: 1 } as const;
 	sessions.sort(
 		(a, b) => platformOrder[a.platform] - platformOrder[b.platform] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),

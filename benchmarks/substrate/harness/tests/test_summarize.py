@@ -5,8 +5,10 @@ Run with: python3 benchmarks/substrate/harness/tests/test_summarize.py
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -78,6 +80,21 @@ class SummarizeTests(unittest.TestCase):
             rendered = self.mod.render(path)
             self.assertIn(rendered, results_text, f"RESULTS.md out of sync with {path.name}")
 
+    def test_every_recorded_hash_is_the_hash_of_its_file(self) -> None:
+        repo = SUBSTRATE.parents[1]
+        rows = re.findall(r"^\| `([^`]+)` \| `([0-9a-f]{64})` \|$", (repo / "PROVENANCE.md").read_text(encoding="utf-8"), re.M)
+        listed = {}
+        for name, recorded in rows:
+            base = repo / "benchmarks" if name.split("/")[0] in ("subrosa", "antt-probe", "search-ports") else SUBSTRATE
+            with self.subTest(name):
+                self.assertNotIn(name, listed)
+                self.assertEqual(hashlib.sha256((base / name).read_bytes()).hexdigest(), recorded)
+            listed[name] = recorded
+        sessions = re.findall(r"^\| `(raw/[^`]+)` \|.*\| `([0-9a-f]{64})` \|$", RESULTS_MD.read_text(encoding="utf-8"), re.M)
+        self.assertEqual({name for name, _ in sessions}, {f"raw/{path.name}" for path in RAW_DIR.glob("*.json")})
+        for name, recorded in sessions:
+            self.assertEqual(listed[f"results/{name}"], recorded)
+
     def test_spread_includes_min_max_range(self) -> None:
         session = self.root / "s.json"
         rows = [
@@ -117,6 +134,50 @@ class SummarizeTests(unittest.TestCase):
         # --no-check-sinks bypasses verification when explicitly requested.
         out = self.mod.render(session, check_sinks=False)
         self.assertIn("### bad.json", out)
+
+    def render_changed(self, change) -> str:
+        rows = [make_row(r, lang, 1) for r in range(2) for lang in ("Rust", "Blood")]
+        session = make_schema_v1_session(rows)
+        change(session)
+        path = self.root / "changed.json"
+        path.write_text(json.dumps(session), encoding="utf-8")
+        return self.mod.render(path)
+
+    def test_rejects_malformed_sinks(self) -> None:
+        def every(sink, value):
+            def change(session):
+                for row in session["rows"]:
+                    row["sinks"] = {**row["sinks"], sink: value}
+            return change
+
+        def one(sink, value):
+            return lambda session: session["rows"][1].update(sinks={**session["rows"][1]["sinks"], sink: value})
+
+        self.assertIn("### changed.json", self.render_changed(lambda session: None))
+        for change in (
+            every("bt_sink", []),
+            every("hash_sink", ["10", "20"]),
+            every("bt_sink", [1, 2, -3]),
+            one("ac_hits", [841350] * 3),
+            one("ac_hits", [841350] * 2),
+        ):
+            with self.assertRaises(SystemExit) as ctx:
+                self.render_changed(change)
+            self.assertIn("malformed", str(ctx.exception))
+
+    def test_rejects_incomplete_or_invalid_runs(self) -> None:
+        for change, message in (
+            (lambda s: s["rows"].pop(), "Blood has 0 runs in round 1"),
+            (lambda s: s["rows"].append(s["rows"][1]), "Blood has 2 runs in round 0"),
+            (lambda s: s["config"].update(rounds=3), "expected 3 from 0"),
+            (lambda s: s["config"].update(languages=["Rust", "V"]), "are not the declared"),
+            (lambda s: s["rows"][1]["metrics_ns"].update(bt_remove_ns=-10), "bt_remove_ns of Blood round 0 is -10"),
+            (lambda s: s["rows"][1]["metrics_ns"].pop("bt_get_ns"), "bt_get_ns of Blood round 0 is None"),
+            (lambda s: s["rows"][1]["metrics_ns"].update(ac_packed_ns=5), "ac_packed_ns of Blood round 1 is None"),
+        ):
+            with self.assertRaises(SystemExit) as ctx:
+                self.render_changed(change)
+            self.assertIn(message, str(ctx.exception))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+port	change	result	rows_that_fail
+Goose	none (control)	pass
+Goose	gaps: only the first step	fail	fff_score.typos.003 fff_score.match_types.001 fff_score.match_types.002 fff_score.match_types.005 fff_score.match_types.007 fff_score.match_types.008 fff_score.match_types.011 fff_score.match_types.014
+Goose	lane width: always 8	fail	fff_score.match_types.014
+Rattle	none (control)	pass
+Rattle	gaps: only the first step	fail	the port stops at the first wrong value, so it does not list the rows
+Rattle	lane width: always 8	fail	1 of 74 rows
+Blood	none (control)	pass
+Blood	gaps: only the first step	fail	8 tests
+Blood	lane width: always 8	fail	fff_score.match_types.014

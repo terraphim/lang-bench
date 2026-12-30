@@ -14,6 +14,7 @@ import {
 	writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { checkLlmsMarkdown } from '../scripts/check-llms-md';
 import { BUILD_TIMEOUT, REPO, SITE, build, htmlFiles, run } from './helpers';
 
 const RESULTS = 'benchmarks/substrate/results';
@@ -105,8 +106,11 @@ async function expectedFromPython(): Promise<Map<string, string>> {
 	return expected;
 }
 
-const isBenched = (cell: { metric: string; port: string }) =>
-	cell.port.startsWith('Goose') && cell.metric.startsWith('bt_');
+/** The sessions named interleave-goose-* timed the repaired B+ tree. All older ones timed the defect. */
+const isBenched = (cell: { session: string; metric: string; port: string }) =>
+	cell.port.startsWith('Goose') &&
+	cell.metric.startsWith('bt_') &&
+	!cell.session.startsWith('interleave-goose-');
 
 describe('built site', () => {
 	const dist = join(SITE, 'dist');
@@ -120,8 +124,8 @@ describe('built site', () => {
 	}, BUILD_TIMEOUT);
 
 	test('the results page shows every cell of summarize.py, and benched cells show no number', () => {
-		// Five sessions, eight metrics: Rust plus 3, 3, 6, 6 and 7 ports.
-		expect(expected.size).toBe(8 * (4 + 4 + 7 + 7 + 8));
+		// Thirteen sessions, eight metrics: Rust plus 3, 3, 6, 6, 7, 5, 5, 3, 3 and four times 3 ports.
+		expect(expected.size).toBe(8 * (4 + 4 + 7 + 7 + 8 + 6 + 6 + 4 + 4 + 4 * 4));
 		const cells = tableCells(readFileSync(join(dist, 'results/substrate/index.html'), 'utf8'));
 		const shown = new Map(cells.map((c) => [`${c.session}/${c.metric}/${c.port}`, c.text]));
 		expect(cells.length).toBe(expected.size);
@@ -177,7 +181,7 @@ describe('built site', () => {
 					const dot = row.match(/lb-chart-dot"[^>]*left: ([\d.]+)%/)?.[1];
 					const key = `${session}/${metric}/${port}`;
 					if (file.endsWith('results/substrate/index.html')) onResults += 1;
-					if (isBenched({ metric, port })) {
+					if (isBenched({ session, metric, port })) {
 						expect(`${file} ${key} ${shown} ${dot}`).toBe(`${file} ${key} benched undefined`);
 						continue;
 					}
@@ -188,8 +192,14 @@ describe('built site', () => {
 				}
 			}
 		}
-		// Eight metrics for the 3, 3, 6, 6 and 7 ports of the five sessions.
-		expect(onResults).toBe(8 * 25);
+		// Eight metrics for the 41 ports of the nine older sessions and the 12 of the four Goose sessions.
+		expect(onResults).toBe(8 * (41 + 12));
+	});
+
+	test('every page has a Markdown version that llms.txt links', async () => {
+		expect(await checkLlmsMarkdown(dist)).toEqual([]);
+		const linked = readFileSync(join(dist, 'llms.txt'), 'utf8').match(/index\.md\)/g) ?? [];
+		expect(linked.length).toBe(htmlFiles(dist).length - 1);
 	});
 
 	test('pages load nothing from another host', () => {
@@ -207,6 +217,51 @@ describe('built site', () => {
 			external.push(...loads.map((match) => `${name}: ${match[0]}`));
 		}
 		expect(external).toEqual([]);
+	});
+
+	test('every parent address has a page or a redirect to one', () => {
+		const rules = new Map(
+			readFileSync(join(dist, '_redirects'), 'utf8')
+				.split('\n')
+				.filter((line) => line.startsWith('/'))
+				.map((line) => line.split(' ') as [string, string, string])
+				.map(([from, to, status]) => {
+					// A browser keeps a 301, so a page that we add here later would stay hidden.
+					expect({ from, status }).toEqual({ from, status: '302' });
+					return [from, to];
+				}),
+		);
+		const hasPage = (path: string) => existsSync(join(dist, path, 'index.html'));
+		for (const [from, to] of rules) {
+			expect({ from, page: hasPage(from) }).toEqual({ from, page: false });
+			expect({ to, page: hasPage(to) }).toEqual({ to, page: true });
+		}
+		const parents = htmlFiles(dist)
+			.filter((file) => file.endsWith('/index.html'))
+			.map((file) => file.slice(dist.length, -'/index.html'.length).replace(/[^/]+$/, ''))
+			.filter((path) => path !== '' && !hasPage(path));
+		expect(new Set(parents)).toEqual(new Set(['/results/', '/compared/']));
+		for (const path of parents) {
+			expect(rules.has(path)).toBe(true);
+			expect(rules.has(path.slice(0, -1))).toBe(true);
+		}
+	});
+
+	test('every table that can scroll is a named region with keyboard focus', () => {
+		let tables = 0;
+		for (const file of htmlFiles(dist)) {
+			const html = readFileSync(file, 'utf8');
+			for (const match of html.matchAll(/<table\b/g)) {
+				const before = html.slice(0, match.index).trimEnd();
+				const region = before.slice(before.lastIndexOf('<'));
+				expect(`${file} ${region}`).toMatch(/ class="lb-table-wrap[ "]/);
+				expect(`${file} ${region}`).toMatch(/ tabindex="0"/);
+				expect(`${file} ${region}`).toMatch(/ role="region"/);
+				expect(`${file} ${region}`).toMatch(/ aria-label="[^"]{4,}"/);
+				tables += 1;
+			}
+		}
+		expect(tables).toBeGreaterThan(40);
 	});
 
 	test('internal links reach a page that exists', () => {

@@ -1,0 +1,60 @@
+r11 cargo cold passed=1388
+r11 cargo repeat passed=1388
+r11 cargo second passed=1388
+r11 cargo edit passed=1388
+r11 mbx cold passed=1388
+r11 mbx repeat passed=1388
+r11 mbx second passed=1388
+r11 mbx edit passed=1388
+r11 sr cold test         passed   19.99s  102 units compiled · 1 unit reused · 1388 tests passed, 3 ignored
+r11 sr repeat test         passed    235ms  103 units reused · 1388 tests passed (1384 reused from this machine), 3 ignored
+r11 sr second test         passed    7.30s  1 unit compiled · 102 units reused · 1388 tests passed, 3 ignored
+r11 sr edit test         passed    5.22s  18 units compiled · 85 units reused · 1388 tests passed (811 reused from this machine), 3 ignored
+r12 cargo cold passed=1388
+r12 cargo repeat passed=1388
+r12 cargo second passed=1388
+r12 cargo edit passed=1388
+r12 mbx cold passed=1388
+r12 mbx repeat passed=1388
+r12 mbx second passed=1388
+r12 mbx edit passed=1388
+r12 sr cold test         passed   18.00s  102 units compiled · 1 unit reused · 1388 tests passed, 3 ignored
+r12 sr repeat test         passed    221ms  103 units reused · 1388 tests passed (1384 reused from this machine), 3 ignored
+r12 sr second test         passed    6.94s  1 unit compiled · 102 units reused · 1388 tests passed, 3 ignored
+r12 sr edit test         passed    4.65s  18 units compiled · 85 units reused · 1388 tests passed (811 reused from this machine), 3 ignored
+r13 cargo cold passed=1388
+r13 cargo repeat passed=1388
+r13 cargo second passed=1388
+r13 cargo edit passed=1388
+r13 mbx cold passed=1388
+r13 mbx repeat passed=1388
+r13 mbx second passed=1388
+r13 mbx edit passed=1388
+r13 sr cold test         passed   19.53s  102 units compiled · 1 unit reused · 1388 tests passed, 3 ignored
+r13 sr repeat test         passed    183ms  103 units reused · 1388 tests passed (1384 reused from this machine), 3 ignored
+r13 sr second test         passed    6.11s  1 unit compiled · 102 units reused · 1388 tests passed, 3 ignored
+r13 sr edit test         passed    4.34s  18 units compiled · 85 units reused · 1388 tests passed (811 reused from this machine), 3 ignored
+r14 cargo cold passed=1388
+r14 cargo repeat passed=1388
+r14 cargo second passed=1388
+r14 cargo edit passed=1388
+r14 mbx cold passed=1388
+r14 mbx repeat passed=1388
+r14 mbx second passed=1388
+r14 mbx edit passed=1388
+r14 sr cold test         passed   37.16s  102 units compiled · 1 unit reused · 1388 tests passed, 3 ignored
+r14 sr repeat test         passed    405ms  103 units reused · 1388 tests passed (1384 reused from this machine), 3 ignored
+r14 sr second test         passed   14.97s  1 unit compiled · 102 units reused · 1388 tests passed, 3 ignored
+r14 sr edit test         passed    9.79s  18 units compiled · 85 units reused · 1388 tests passed (811 reused from this machine), 3 ignored
+r15 cargo cold passed=1388
+r15 cargo repeat passed=1388
+r15 cargo second passed=1388
+r15 cargo edit passed=1388
+r15 mbx cold passed=1388
+r15 mbx repeat passed=1388
+r15 mbx second passed=1388
+r15 mbx edit passed=1388
+r15 sr cold test         passed   29.31s  102 units compiled · 1 unit reused · 1388 tests passed, 3 ignored
+r15 sr repeat test         passed    321ms  103 units reused · 1388 tests passed (1384 reused from this machine), 3 ignored
+r15 sr second test         passed   11.56s  1 unit compiled · 102 units reused · 1388 tests passed, 3 ignored
+r15 sr edit test         passed    6.51s  18 units compiled · 85 units reused · 1388 tests passed (811 reused from this machine), 3 ignored
