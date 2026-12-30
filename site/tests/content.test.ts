@@ -281,6 +281,51 @@ describe('pages', () => {
 		}
 	});
 
+	test('the corrections of 30 December 2026 give the ranges of the raw runs', () => {
+		const runs = (id: string) => {
+			const file = join(REPO, `benchmarks/substrate/results/raw/${id}.json`);
+			return parseJson(readFileSync(file, 'utf8'), file) as Record<string, string | number>[];
+		};
+		const middle = (values: number[]) => values.toSorted((a, b) => a - b)[values.length >> 1]!;
+		const ratios = ['interleave-blood-session1', 'interleave-blood-session2'].flatMap((id) => {
+			const rows = runs(id);
+			const times = (lang: string, key: string) =>
+				rows.filter((row) => row.lang === lang).map((row) => Number(row[key]));
+			const keys = Object.keys(rows.find((row) => row.lang === 'Rust')!).filter((key) => key.endsWith('_ns'));
+			expect(keys.length).toBe(8);
+			return ['Goose', 'Goose-pure'].flatMap((lang) =>
+				keys.map((key) => {
+					expect(times(lang, key).length % 2).toBe(1);
+					return middle(times(lang, key)) / middle(times('Rust', key));
+				}),
+			);
+		});
+		const notice = (id: string) => CORRECTIONS.find((item) => item.id === id)!.notice;
+		expect(notice('blood-goose-range')).toContain(
+			`from ${Math.min(...ratios).toFixed(2)}x to ${Math.max(...ratios).toFixed(2)}x`,
+		);
+		const loads = runs('interleave-macos-loaded').map((row) => Number(row.load1));
+		expect(notice('six-languages-mac-load')).toContain(
+			`between ${Math.min(...loads).toFixed(1)} and ${Math.max(...loads).toFixed(1)},`,
+		);
+	});
+
+	test('the search tools page gives the times of the Goose port that compiles at each start', () => {
+		const medians = ['one-core', 'two-cores'].flatMap((id) => {
+			const file = join(REPO, `benchmarks/search-ports/results/speed-${id}.json`);
+			const { summary } = parseJson(readFileSync(file, 'utf8'), file) as {
+				summary: Record<string, { median_ms: number }>;
+			};
+			return Object.entries(summary)
+				.filter(([name]) => name.endsWith('| Goose, compiled on each run'))
+				.map(([, value]) => value.median_ms);
+		});
+		expect(medians.length).toBe(18);
+		expect(text(main(page('/results/search-tools/')))).toContain(
+			`Its medians are ${Math.min(...medians).toFixed(0)} to ${Math.max(...medians).toFixed(0)} ms`,
+		);
+	});
+
 	test('the search tools page names the three tools and shows the medians of the raw runs', () => {
 		const html = main(page('/results/search-tools/'));
 		for (const tool of ['fff-search 0.11.0', 'ripgrep 14.1.0', 'terraphim-grep 3.1.3']) {

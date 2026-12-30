@@ -12,6 +12,9 @@ rg --files -g '*QUERY*' FOLDER`;
 
 const FOLDERS: Record<string, string> = { small: 'Small', large: 'Large' };
 const KINDS = { content: 'content', names: 'file names' };
+const compiledEachRun = SEARCH_SESSIONS.flatMap((session) => session.compiledEachRun);
+const slowest = Math.max(...compiledEachRun).toFixed(0);
+const fastest = Math.min(...compiledEachRun).toFixed(0);
 const programs = [
 	[
 		'terraphim-grep 3.1.3',
@@ -20,6 +23,10 @@ const programs = [
 	[
 		'Goose port',
 		'The same program, ported to Goose and compiled before the run. In every run it gave the same results and exit code as the original.',
+	],
+	[
+		'Goose port, compiled at each start',
+		`The same source, but the Goose compiler runs at every start. Its medians are ${fastest} to ${slowest} ms over the same searches. It has no column, because its times include the compiler.`,
 	],
 	[
 		'ripgrep 14.1.0',
