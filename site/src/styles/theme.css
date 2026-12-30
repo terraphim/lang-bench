@@ -1371,11 +1371,11 @@ body {
 }
 
 @media (hover: hover) {
-	.lb-table-wrap tbody tr {
+	.lb-table-wrap tr {
 		transition: background 0.15s;
 	}
 
-	.lb-table-wrap tbody tr:hover {
+	.lb-table-wrap tr:hover {
 		background: var(--lb-ink-soft);
 	}
 }
