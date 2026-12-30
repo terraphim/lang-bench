@@ -20,7 +20,18 @@ export const PROGRAMS = [
 	{ raw: 'ripgrep', name: 'ripgrep' },
 ] as const;
 
-const FILES = '--files ';
+/** The searches of each session, in the order of the page. `names` is a search for file names. */
+const CASES = [
+	{ tree: 'small', kind: 'content', query: 'error' },
+	{ tree: 'small', kind: 'content', query: 'fn' },
+	{ tree: 'small', kind: 'content', query: 'needle' },
+	{ tree: 'small', kind: 'names', query: 'error' },
+	{ tree: 'small', kind: 'names', query: 'needle' },
+	{ tree: 'large', kind: 'content', query: 'allocator' },
+	{ tree: 'large', kind: 'content', query: 'error' },
+	{ tree: 'large', kind: 'content', query: 'fn' },
+	{ tree: 'large', kind: 'names', query: 'parser' },
+] as const;
 
 function median(values: number[]): number {
 	const sorted = values.toSorted((a, b) => a - b);
@@ -30,33 +41,23 @@ function median(values: number[]): number {
 
 function session(id: string, title: string, raw: typeof oneCore) {
 	const runs: Run[] = raw.rows;
-	// A case that is lost from the runs as a whole is still in the summary.
-	const timed = new Set(runs.map((run) => `${run.tree} | ${run.query} | ${run.program}`));
-	const lost = Object.keys(raw.summary).filter((key) => !timed.has(key));
-	if (lost.length > 0) throw new Error(`${id}: no runs of ${lost.join(', ')}`);
-	const cases = [...new Set(runs.map((run) => `${run.tree}\t${run.query}`))]
-		.map((key) => key.split('\t') as [string, string])
-		// The small folder first, and content before file names. The rest is in alphabetical order.
-		.sort(
-			([treeA, a], [treeB, b]) =>
-				treeB.localeCompare(treeA) ||
-				Number(a.startsWith(FILES)) - Number(b.startsWith(FILES)) ||
-				a.localeCompare(b, 'en-GB'),
-		);
-	const rows = cases.map(([tree, query]) => ({
-		tree,
-		kind: query.startsWith(FILES) ? ('names' as const) : ('content' as const),
-		query: query.replace(FILES, ''),
-		ms: PROGRAMS.map((program) => {
+	const timed = new Set(runs.map((run) => `${run.tree} ${run.query}`));
+	if (timed.size !== CASES.length) {
+		throw new Error(`${id}: ${timed.size} searches in the raw file, not ${CASES.length}`);
+	}
+	const rows = CASES.map(({ tree, kind, query }) => {
+		const rawQuery = kind === 'names' ? `--files ${query}` : query;
+		const ms = PROGRAMS.map((program) => {
 			const times = runs
-				.filter((run) => run.program === program.raw && run.tree === tree && run.query === query)
+				.filter((run) => run.program === program.raw && run.tree === tree && run.query === rawQuery)
 				.map((run) => run.ns / 1e6);
 			if (times.length !== raw.rounds) {
-				throw new Error(`${id}: ${times.length} runs of ${program.raw} for ${tree} ${query}`);
+				throw new Error(`${id}: ${times.length} runs of ${program.raw} for ${tree} ${rawQuery}`);
 			}
 			return median(times);
-		}),
-	}));
+		});
+		return { tree, kind, query, ms };
+	});
 	return {
 		id,
 		title,
