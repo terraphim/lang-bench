@@ -1592,7 +1592,6 @@ body {
 
 /* The code and the data of a post look like a table of two rows. */
 :is(.lb-post-head, .sl-markdown-content) .lb-sources {
-	overflow: clip;
 	margin-block: 0 0.75rem;
 	border-radius: var(--lb-radius);
 	background: var(--lb-card);
@@ -1612,6 +1611,15 @@ body {
 :is(.lb-post-head, .sl-markdown-content) .lb-sources > div + div {
 	margin-top: 0;
 	border-top: 1px solid var(--lb-rule);
+}
+
+/* The hover shade follows the round corners. A clip on the card would cut the focus outline of a link. */
+.lb-sources > div:first-child {
+	border-radius: var(--lb-radius) var(--lb-radius) 0 0;
+}
+
+.lb-sources > div:last-child {
+	border-radius: 0 0 var(--lb-radius) var(--lb-radius);
 }
 
 .lb-sources dd {
