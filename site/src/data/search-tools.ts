@@ -20,6 +20,9 @@ export const PROGRAMS = [
 	{ raw: 'ripgrep', name: 'ripgrep' },
 ] as const;
 
+/** The Goose port again, but compiled at every start. The page gives its range and no column. */
+const COMPILED_EACH_RUN = 'Goose, compiled on each run';
+
 /** The searches of each session, in the order of the page. `names` is a search for file names. */
 const CASES = [
 	{ tree: 'small', kind: 'content', query: 'error' },
@@ -45,25 +48,27 @@ function session(id: string, title: string, raw: typeof oneCore) {
 	if (timed.size !== CASES.length) {
 		throw new Error(`${id}: ${timed.size} searches in the raw file, not ${CASES.length}`);
 	}
-	const rows = CASES.map(({ tree, kind, query }) => {
+	const medianOf = (program: string, { tree, kind, query }: (typeof CASES)[number]) => {
 		const rawQuery = kind === 'names' ? `--files ${query}` : query;
-		const ms = PROGRAMS.map((program) => {
-			const times = runs
-				.filter((run) => run.program === program.raw && run.tree === tree && run.query === rawQuery)
-				.map((run) => run.ns / 1e6);
-			if (times.length !== raw.rounds) {
-				throw new Error(`${id}: ${times.length} runs of ${program.raw} for ${tree} ${rawQuery}`);
-			}
-			return median(times);
-		});
-		return { tree, kind, query, ms };
-	});
+		const times = runs
+			.filter((run) => run.program === program && run.tree === tree && run.query === rawQuery)
+			.map((run) => run.ns / 1e6);
+		if (times.length !== raw.rounds) {
+			throw new Error(`${id}: ${times.length} runs of ${program} for ${tree} ${rawQuery}`);
+		}
+		return median(times);
+	};
+	const rows = CASES.map((item) => ({
+		...item,
+		ms: PROGRAMS.map((program) => medianOf(program.raw, item)),
+	}));
 	return {
 		id,
 		title,
 		rounds: raw.rounds,
 		load: { start: raw.load_start[0]!, end: raw.load_end[0]! },
 		rows,
+		compiledEachRun: CASES.map((item) => medianOf(COMPILED_EACH_RUN, item)),
 		path: `benchmarks/search-ports/results/speed-${id}.json`,
 	};
 }

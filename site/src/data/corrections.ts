@@ -18,6 +18,26 @@ export interface Correction {
 /** Every correction, newest first. */
 export const CORRECTIONS: readonly Correction[] = [
 	{
+		id: 'blood-goose-range',
+		date: '2026-12-30',
+		post: 'blood',
+		notice: 'The summary range for Goose is too narrow. Its cells run from 0.30x to 22.69x of Rust.',
+		said: 'Measured here: 0.66x to 21.7x of Rust across these eight cells.',
+		actual:
+			'Goose took 0.30x on the ordered walk in both sessions, and 22.69x on the matcher build in session 2. The results table in the same post shows both values. The ordered walk is a time of the old Goose B+ tree, which another correction on this page describes.',
+		changed: 'A notice at the top of the post names the error. The text of the post is not changed.',
+	},
+	{
+		id: 'six-languages-mac-load',
+		date: '2026-12-30',
+		post: 'six',
+		notice: 'The load of the published Mac session was between 32.0 and 44.9, not between 11 and 39.',
+		said: 'This was a working developer machine with a load average between 11 and 39.',
+		actual:
+			'The one Mac session that we published recorded a load between 32.0 and 44.9. Some ranges in the Mac table of the post are wider than this session. They include runs that we have not published, so a reader cannot check them.',
+		changed: 'A notice at the top of the post names the error. The text of the post is not changed.',
+	},
+	{
 		id: 'subrosa-open-workspace',
 		date: '2026-12-29',
 		post: 'subrosa',
