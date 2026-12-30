@@ -390,6 +390,61 @@ describe('posts', () => {
 		}
 	});
 
+	test('a component table marks its columns of figures and their headings, and no text', () => {
+		const marks = (path: string, index: number) => {
+			const table = [...main(page(path)).matchAll(/<table[\s\S]*?<\/table>/g)][index]![0];
+			return [...table.matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map(([row]) =>
+				[...row.matchAll(/<t[hd]\b([^>]*)>/g)].map((cell) => cell[1]!.includes('lb-figures')),
+			);
+		};
+		for (const index of [1, 2]) {
+			const rows = marks('/results/search-tools/', index);
+			expect(rows.length).toBe(10);
+			for (const row of rows) expect(row).toEqual([false, true, true, true]);
+		}
+		for (const path of ['/environment/', '/compared/rattle/', '/data/', '/reproduce/']) {
+			expect(marks(path, 0).flat()).not.toContain(true);
+		}
+	});
+
+	test('the heading of a port keeps the name of its build on one line', () => {
+		const html = main(page('/results/substrate/'));
+		for (const build of ['-O2', '-O3', 'pure', 'with C', 'without proofs', 'inlined']) {
+			expect(html).toContain(`<span class="lb-build">${build}</span>`);
+		}
+	});
+
+	test('a results table prints a ratio in bold exactly when it is below 1.00', () => {
+		let bold = 0;
+		let plain = 0;
+		for (const path of ['/', '/results/substrate/', '/languages/goose/']) {
+			for (const [, cell] of main(page(path)).matchAll(/<td data-port="[^"]*">([\s\S]*?)<\/td>/g)) {
+				const ratio = Number(cell!.replace(/<[^>]*>/g, '').trim());
+				expect(ratio).toBeGreaterThan(0);
+				expect(/^\s*<b>[\d.]+<\/b>\s*$/.test(cell!)).toBe(ratio < 1);
+				if (ratio < 1) bold += 1;
+				else plain += 1;
+			}
+		}
+		expect(bold).toBeGreaterThan(0);
+		expect(plain).toBeGreaterThan(0);
+	});
+
+	test('a results table leaves a gap before the first row of each workload', () => {
+		const tables = [
+			...main(page('/results/substrate/')).matchAll(
+				/<table class="lb-results-table"[\s\S]*?<\/table>/g,
+			),
+		];
+		expect(tables.length).toBeGreaterThan(0);
+		for (const [table] of tables) {
+			const groups = [...table.matchAll(/<tr\b([^>]*\blb-group\b[^>]*)>/g)].map(
+				(row) => row[1]!.match(/data-metric="([^"]*)"/)?.[1],
+			);
+			expect(groups).toEqual(['ahash_ns', 'bt_insert_ns']);
+		}
+	});
+
 	test('a column of a post table is marked as figures only when every cell is one', () => {
 		const cells = POSTS.flatMap((post) =>
 			[...main(page(post.url)).matchAll(/<td(?: class="([^"]*)")?>([\s\S]*?)<\/td>/g)].map(

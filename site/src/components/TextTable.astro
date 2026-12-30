@@ -14,6 +14,10 @@ interface Props extends HTMLAttributes<'table'> {
 const { label, caption, columns, rows, ...attrs } = Astro.props;
 /** Two columns with short row names fit on a phone, so this table keeps its columns there. */
 const short = columns.length === 2 && rows.every(([name]) => name!.length <= 12);
+/** A column of plain numbers lines up on the right, with its heading. */
+const figures = columns.map(
+	(_, index) => index > 0 && rows.every((row) => /^\d[\d.,]*$/.test(row[index]!)),
+);
 ---
 
 {/* On phones the CSS stacks the cells. That drops the table roles in some browsers, so they are explicit. */}
@@ -22,7 +26,11 @@ const short = columns.length === 2 && rows.every(([name]) => name!.length <= 12)
 		{caption && <caption>{caption}</caption>}
 		<thead role="rowgroup">
 			<tr role="row">
-				{columns.map((column) => <th scope="col" role="columnheader">{column}</th>)}
+				{columns.map((column, index) => (
+					<th scope="col" role="columnheader" class:list={{ 'lb-figures': figures[index] }}>
+						{column}
+					</th>
+				))}
 			</tr>
 		</thead>
 		<tbody role="rowgroup">
@@ -33,7 +41,11 @@ const short = columns.length === 2 && rows.every(([name]) => name!.length <= 12)
 							<InlineText text={name!} />
 						</th>
 						{cells.map((cell, index) => (
-							<td role="cell" data-label={columns.length > 2 ? columns[index + 1] : undefined}>
+							<td
+								role="cell"
+								class:list={{ 'lb-figures': figures[index + 1] }}
+								data-label={columns.length > 2 ? columns[index + 1] : undefined}
+							>
 								<InlineText text={cell} />
 							</td>
 						))}
