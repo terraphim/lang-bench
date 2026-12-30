@@ -132,7 +132,7 @@ Agents wrote all three ports between 25 and 28 December 2026. Every token record
 
 Only Goose has a program that we can time beside the original. We ran 31 rounds in a shuffled order. In every run, the Goose program gave the same output and exit code as the Rust program. Times are medians in milliseconds, on one core / on two cores. The raw files name the cores.
 
-| Folder and query | Rust | Goose | ripgrep |
+| Folder and query | terraphim-grep (Rust) | terraphim-grep (Goose) | ripgrep |
 |---|---|---|---|
 | small, content: `needle` | 5.5 / 5.4 | 4.4 / 4.5 | 2.8 / 3.8 |
 | small, content: `error` | 7.0 / 6.7 | 5.4 / 5.3 | 4.2 / 5.3 |
