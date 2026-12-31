@@ -56,6 +56,7 @@ LANGUAGES = {
     "Blood": [["blood"]],
     "Rattle": [["rattle"]],
     "Rattle-unproved": [["rattle-unproved"]],
+    "Dewdrop": [["dewdrop"]],
     "Goose": [["goose-ac"], ["goose-hash"], ["goose-btree"]],
     "Goose-pure": [["goose-ac_pure"], ["goose-hash_pure"], ["goose-btree"]],
     "V": [["v", "bench"]],

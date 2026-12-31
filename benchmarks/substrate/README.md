@@ -14,6 +14,7 @@ benchmarks/substrate/
   ports/
     blood/              six .blood sources, standard library only
     cleverlang/         bench.clvr
+    dewdrop/            six .dew sources, unit tests and two Rust programs for its Rust front end
     goose/              five .goose benchmarks and the libraries they import
     osprey/             three .osp sources, a C bridge and a Lean proof
     rattle/             five .rs files and the Bazel build, standard library only
@@ -41,6 +42,7 @@ The harness resolves binaries by name inside the directory given to `--bin-dir`.
 | `Blood` | `ports/blood` | `blood` | same four environment variables |
 | `Rattle` | `ports/rattle` | `rattle` | same four environment variables |
 | `Rattle-unproved` | `ports/rattle` | `rattle-unproved` (the same source, built without proofs) | same four environment variables |
+| `Dewdrop` | `ports/dewdrop` | `dewdrop` | same four environment variables |
 | `Goose` | `ports/goose` | `goose-ac`, `goose-hash`, `goose-btree` | same four environment variables |
 | `Goose-pure` | `ports/goose` | `goose-ac_pure`, `goose-hash_pure`, `goose-btree` | same four environment variables |
 | `V` | `ports/v` | `v` (run with `bench`) | fixed default seeds |
@@ -87,11 +89,11 @@ Behaviour:
 - For Goose and Goose-pure, `ac_hits` is printed as `dense:packed`; the harness requires the dense count to equal Rust and the packed count to equal the dense count.
 - The JSON contains the configuration, shuffle seed, seed variables, per-row timings, load averages and the SHA-256 of every program file. The site uses the hashes: a repaired port must run the same files with the default seeds as with the other seeds. It contains no absolute paths or host names. See `harness/schema.json`.
 
-Alternate seeds: set the seed variables in the environment of the harness. Rust, Blood, Rattle and Goose accept all four. Strata and Strata-inlined receive `WORD_SEED_MUL`, `AC_HAY_SEED` and `BT_SEED` as command-line options, and have no option for `RM_ITERS`. Fixed-seed ports intentionally fail the sink check under alternate seeds; run e.g. `--languages Rust,Blood,Rattle,Goose,Goose-pure` for an alternate-seed session.
+Alternate seeds: set the seed variables in the environment of the harness. Rust, Blood, Rattle, Dewdrop and Goose accept all four. Strata and Strata-inlined receive `WORD_SEED_MUL`, `AC_HAY_SEED` and `BT_SEED` as command-line options, and have no option for `RM_ITERS`. Fixed-seed ports intentionally fail the sink check under alternate seeds; run e.g. `--languages Rust,Blood,Rattle,Dewdrop,Goose,Goose-pure` for an alternate-seed session.
 
 ## Results
 
-`results/raw/` holds nine recorded sessions:
+`results/raw/` holds 17 recorded sessions:
 
 - `interleave-blood-session1.json` and `interleave-blood-session2.json`: the two Linux sessions behind the Blood against Goose article (Rust, Blood, Goose, Goose-pure; 31 and 11 rounds).
 - `interleave-linux-session1.json` and `interleave-linux-session2.json`: the two Linux sessions behind the six-language article (Rust, Goose, Goose-pure, V, Osprey, Cleverlang, Cleverlang-O2; 11 rounds each).
@@ -99,6 +101,8 @@ Alternate seeds: set the seed variables in the environment of the harness. Rust,
 - `interleave-seeds-a.json` and `interleave-seeds-b.json`: the same host with seed sets A and B of [METHOD.md](METHOD.md) (Rust, Blood, Rattle, Rattle-unproved; 11 rounds each).
 - `interleave-goose-session1.json` and `interleave-goose-session2.json`: the two Linux sessions with the repaired Goose B+ tree (Rust, Blood, Goose, Goose-pure; 31 and 11 rounds).
 - `interleave-goose-seeds-a.json` and `interleave-goose-seeds-b.json`: the same ports with seed sets A and B of [METHOD.md](METHOD.md) (11 rounds each).
+- `interleave-dewdrop-session1.json` and `interleave-dewdrop-session2.json`: the two Linux sessions behind the Dewdrop timings (Rust, Blood, Rattle, Dewdrop; 31 and 11 rounds).
+- `interleave-dewdrop-seeds-a.json` and `interleave-dewdrop-seeds-b.json`: the same programs with seed sets A and B (11 rounds each).
 - `interleave-macos-loaded.json`: an earlier seven-round session on a loaded Mac, kept for Strata (macOS arm64 only), with load averages between 32 and 45. Treat it as indicative only.
 
 Run `python3 results/summarize.py` to verify sinks and regenerate the median and ratio tables from the raw files (pass `--spread` to include `[min-max]` ranges). Do not edit raw files; add new sessions next to them.

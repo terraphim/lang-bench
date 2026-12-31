@@ -97,7 +97,7 @@ flowchart TB
   %% title: The parts of the search building blocks suite
   subgraph suite["benchmarks/substrate"]
     corpus["Vector writer<br/>corpus"] --> vectors["Test vectors<br/>testdata"]
-    vectors --> ports["Seven ports<br/>ports"]
+    vectors --> ports["Eight ports<br/>ports"]
     reference["Rust reference<br/>reference/rust"] --> harness["Timing harness<br/>harness/interleave.py"]
     ports --> harness
     harness --> raw["Session files<br/>results/raw"]
@@ -223,7 +223,7 @@ flowchart TB
 | Module | Language | Needs |
 |---|---|---|
 | `benchmarks/substrate/reference/rust` | Rust | Three pinned crates |
-| `benchmarks/substrate/ports` | Seven languages | The compiler of each language |
+| `benchmarks/substrate/ports` | Eight languages | The compiler of each language |
 | `benchmarks/substrate/harness` | Python | The standard library |
 | `benchmarks/search-ports/reference` | Rust | The two original crates |
 | `benchmarks/subrosa` | Shell and Rust | Linux, Subrosa and mbx |

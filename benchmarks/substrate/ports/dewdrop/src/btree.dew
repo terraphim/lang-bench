@@ -1,0 +1,462 @@
+// Flat B+ tree with fanout 64. Node `n` has its keys and values at `n * 65`
+// and its children at `n * 66`. The leaves are linked in key order.
+
+const BT_FAN: U32 = 64u32
+const BT_LEAF_MIN: U32 = 32u32
+const BT_INTERIOR_MIN: U32 = 31u32
+const BT_KS: U32 = 65u32
+const BT_CS: U32 = 66u32
+const BT_NIL: U32 = 0xffffffffu32
+
+struct Tree {
+    keys: Array<I64>
+    vals: Array<U64>
+    kids: Array<U32>
+    cnt: Array<U32>
+    leaf: Array<Bool>
+    next: Array<U32>
+    prev: Array<U32>
+    parent: Array<U32>
+    mut root: U32
+    mut size: U32
+}
+
+fn tree_empty() -> Tree {
+    Tree::{
+        keys: []
+        vals: []
+        kids: []
+        cnt: []
+        leaf: []
+        next: []
+        prev: []
+        parent: []
+        root: 0u32
+        size: 0u32
+    }
+}
+
+fn tree_node(t: &Tree, is_leaf: Bool, parent: U32) -> U32 {
+    let id = t.cnt.len
+    var i = 0u32
+    while i < BT_KS {
+        t.keys.push(0i64)
+        t.vals.push(0u64)
+        i = i + 1u32
+    }
+    push_u32s(&t.kids, BT_CS, 0u32)
+    t.cnt.push(0u32)
+    t.leaf.push(is_leaf)
+    t.next.push(BT_NIL)
+    t.prev.push(BT_NIL)
+    t.parent.push(parent)
+    id
+}
+
+// Empties the tree and gives it its first leaf.
+fn tree_init(t: &Tree) -> Unit {
+    t.keys.clear()
+    t.vals.clear()
+    t.kids.clear()
+    t.cnt.clear()
+    t.leaf.clear()
+    t.next.clear()
+    t.prev.clear()
+    t.parent.clear()
+    t.size = 0u32
+    t.root = tree_node(t, true, BT_NIL)
+}
+
+fn tree_leftmost(t: &Tree) -> U32 {
+    var id = t.root
+    while !t.leaf[id] {
+        id = t.kids[id * BT_CS]
+    }
+    id
+}
+
+fn tree_leaf_for(t: &Tree, k: I64) -> U32 {
+    tree_descend(&t.keys, &t.kids, &t.cnt, &t.leaf, t.root, k)
+}
+
+fn tree_descend(keys: &Array<I64>, kids: &Array<U32>, cnt: &Array<U32>, leaf: &Array<Bool>, root: U32, k: I64) -> U32 {
+    var id = root
+    while !leaf[id] {
+        let b = id * BT_KS
+        let c = cnt[id]
+        var i = 0u32
+        while i < c && k >= keys[b + i] {
+            i = i + 1u32
+        }
+        id = kids[id * BT_CS + i]
+    }
+    id
+}
+
+// Index of the first key of node `id` that is not below `k`.
+fn tree_lower_bound(t: &Tree, id: U32, k: I64) -> U32 {
+    keys_lower_bound(&t.keys, id * BT_KS, t.cnt[id], k)
+}
+
+fn keys_lower_bound(keys: &Array<I64>, b: U32, c: U32, k: I64) -> U32 {
+    var i = 0u32
+    while i < c && keys[b + i] < k {
+        i = i + 1u32
+    }
+    i
+}
+
+fn tree_get(t: &Tree, k: I64) -> Option<U64> {
+    let id = tree_leaf_for(t, k)
+    let i = tree_lower_bound(t, id, k)
+    if i < t.cnt[id] && t.keys[id * BT_KS + i] == k {
+        return Option::Some(t.vals[id * BT_KS + i])
+    }
+    Option::None
+}
+
+// Moves `n` key and value pairs from slot `from` to slot `to`, lowest first.
+fn tree_move_pairs(t: &Tree, from: U32, to: U32, n: U32) -> Unit {
+    move_i64s(&t.keys, from, to, n)
+    move_u64s(&t.vals, from, to, n)
+}
+
+// Opens a gap of one slot at `at` in a run of pairs that ends before `end`.
+fn tree_open_pair(t: &Tree, at: U32, end: U32) -> Unit {
+    open_i64(&t.keys, at, end)
+    open_u64(&t.vals, at, end)
+}
+
+fn open_i64(a: &Array<I64>, at: U32, end: U32) -> Unit {
+    var j = end
+    while j > at {
+        a[j] = a[j - 1u32]
+        j = j - 1u32
+    }
+}
+
+fn open_u64(a: &Array<U64>, at: U32, end: U32) -> Unit {
+    var j = end
+    while j > at {
+        a[j] = a[j - 1u32]
+        j = j - 1u32
+    }
+}
+
+fn open_u32(a: &Array<U32>, at: U32, end: U32) -> Unit {
+    var j = end
+    while j > at {
+        a[j] = a[j - 1u32]
+        j = j - 1u32
+    }
+}
+
+fn move_i64s(a: &Array<I64>, from: U32, to: U32, n: U32) -> Unit {
+    var j = 0u32
+    while j < n {
+        a[to + j] = a[from + j]
+        j = j + 1u32
+    }
+}
+
+fn move_u64s(a: &Array<U64>, from: U32, to: U32, n: U32) -> Unit {
+    var j = 0u32
+    while j < n {
+        a[to + j] = a[from + j]
+        j = j + 1u32
+    }
+}
+
+fn move_u32s(a: &Array<U32>, from: U32, to: U32, n: U32) -> Unit {
+    var j = 0u32
+    while j < n {
+        a[to + j] = a[from + j]
+        j = j + 1u32
+    }
+}
+
+// Moves `n` children to another node and tells them their new parent.
+fn tree_adopt(t: &Tree, from: U32, to: U32, n: U32, parent: U32) -> Unit {
+    adopt_kids(&t.kids, &t.parent, from, to, n, parent)
+}
+
+fn adopt_kids(kids: &Array<U32>, parents: &Array<U32>, from: U32, to: U32, n: U32, parent: U32) -> Unit {
+    var j = 0u32
+    while j < n {
+        let kid = kids[from + j]
+        kids[to + j] = kid
+        parents[kid] = parent
+        j = j + 1u32
+    }
+}
+
+// Position of child `id` in its parent `p`.
+fn tree_child_index(t: &Tree, p: U32, id: U32) -> U32 {
+    kid_position(&t.kids, p * BT_CS, id)
+}
+
+fn kid_position(kids: &Array<U32>, base: U32, id: U32) -> U32 {
+    var i = 0u32
+    while kids[base + i] != id {
+        i = i + 1u32
+    }
+    i
+}
+
+// Puts `sep` and the new node `right` after `left`. Splits full parents
+// on the way up and adds a new root when the old one is full.
+fn tree_parent_insert(t: &Tree, first_left: U32, first_sep: I64, first_right: U32) -> Unit {
+    var left = first_left
+    var sep = first_sep
+    var right = first_right
+    while true {
+        if left == t.root {
+            let top = tree_node(t, false, BT_NIL)
+            t.keys[top * BT_KS] = sep
+            t.kids[top * BT_CS] = left
+            t.kids[top * BT_CS + 1u32] = right
+            t.cnt[top] = 1u32
+            t.parent[left] = top
+            t.parent[right] = top
+            t.root = top
+            return
+        }
+        let p = t.parent[left]
+        let pk = p * BT_KS
+        let pc = p * BT_CS
+        let ci = tree_child_index(t, p, left)
+        let n = t.cnt[p]
+        open_i64(&t.keys, pk + ci, pk + n)
+        open_u32(&t.kids, pc + ci + 1u32, pc + n + 1u32)
+        t.keys[pk + ci] = sep
+        t.kids[pc + ci + 1u32] = right
+        t.parent[right] = p
+        t.cnt[p] = n + 1u32
+        if n + 1u32 <= BT_FAN - 1u32 {
+            return
+        }
+        let half = tree_node(t, false, t.parent[p])
+        let mid = BT_FAN / 2u32
+        let up = t.keys[pk + mid]
+        let moved = BT_FAN - mid - 1u32
+        move_i64s(&t.keys, pk + mid + 1u32, half * BT_KS, moved)
+        tree_adopt(t, pc + mid + 1u32, half * BT_CS, moved + 1u32, half)
+        t.cnt[half] = moved
+        t.cnt[p] = mid
+        left = p
+        sep = up
+        right = half
+    }
+}
+
+// Returns true when the key is new. An old key gets the new value.
+fn tree_insert(t: &Tree, k: I64, v: U64) -> Bool {
+    let id = tree_leaf_for(t, k)
+    let b = id * BT_KS
+    let i = tree_lower_bound(t, id, k)
+    let n = t.cnt[id]
+    if i < n && t.keys[b + i] == k {
+        t.vals[b + i] = v
+        return false
+    }
+    tree_open_pair(t, b + i, b + n)
+    t.keys[b + i] = k
+    t.vals[b + i] = v
+    t.cnt[id] = n + 1u32
+    t.size = t.size + 1u32
+    if n + 1u32 <= BT_FAN {
+        return true
+    }
+    let right = tree_node(t, true, t.parent[id])
+    let half = BT_FAN / 2u32
+    let moved = BT_FAN + 1u32 - half
+    tree_move_pairs(t, b + half, right * BT_KS, moved)
+    t.cnt[right] = moved
+    t.cnt[id] = half
+    let after = t.next[id]
+    t.next[right] = after
+    t.prev[right] = id
+    t.next[id] = right
+    if after != BT_NIL {
+        t.prev[after] = right
+    }
+    tree_parent_insert(t, id, t.keys[right * BT_KS], right)
+    true
+}
+
+// Drops key `i` and child `i + 1` of an interior node.
+fn tree_interior_delete(t: &Tree, s: U32, i: U32) -> Unit {
+    let sk = s * BT_KS + i
+    let sc = s * BT_CS + i + 1u32
+    let n = t.cnt[s]
+    move_i64s(&t.keys, sk + 1u32, sk, n - i - 1u32)
+    move_u32s(&t.kids, sc + 1u32, sc, n - i - 1u32)
+    t.cnt[s] = n - 1u32
+}
+
+// Refills leaf `s`. Returns true when two leaves merged, so that the parent lost a child.
+fn tree_refill_leaf(t: &Tree, s: U32, p: U32, ci: U32, ls: U32, rs: U32) -> Bool {
+    let sk = s * BT_KS
+    let pk = p * BT_KS
+    let n = t.cnt[s]
+    if ls != BT_NIL && t.cnt[ls] > BT_LEAF_MIN {
+        let last = ls * BT_KS + t.cnt[ls] - 1u32
+        tree_open_pair(t, sk, sk + n)
+        t.keys[sk] = t.keys[last]
+        t.vals[sk] = t.vals[last]
+        t.cnt[ls] = t.cnt[ls] - 1u32
+        t.cnt[s] = n + 1u32
+        t.keys[pk + ci - 1u32] = t.keys[sk]
+        return false
+    }
+    if rs != BT_NIL && t.cnt[rs] > BT_LEAF_MIN {
+        let rk = rs * BT_KS
+        t.keys[sk + n] = t.keys[rk]
+        t.vals[sk + n] = t.vals[rk]
+        t.cnt[s] = n + 1u32
+        tree_move_pairs(t, rk + 1u32, rk, t.cnt[rs] - 1u32)
+        t.cnt[rs] = t.cnt[rs] - 1u32
+        t.keys[pk + ci] = t.keys[rk]
+        return false
+    }
+    // Merge the right one of the two leaves into the left one.
+    let into = if ls != BT_NIL { ls } else { s }
+    let from = if ls != BT_NIL { s } else { rs }
+    let sep = if ls != BT_NIL { ci - 1u32 } else { ci }
+    tree_move_pairs(t, from * BT_KS, into * BT_KS + t.cnt[into], t.cnt[from])
+    t.cnt[into] = t.cnt[into] + t.cnt[from]
+    let after = t.next[from]
+    t.next[into] = after
+    if after != BT_NIL {
+        t.prev[after] = into
+    }
+    tree_interior_delete(t, p, sep)
+    true
+}
+
+// Refills interior node `s`. Returns true when two nodes merged.
+fn tree_refill_interior(t: &Tree, s: U32, p: U32, ci: U32, ls: U32, rs: U32) -> Bool {
+    let sk = s * BT_KS
+    let sc = s * BT_CS
+    let pk = p * BT_KS
+    let n = t.cnt[s]
+    if ls != BT_NIL && t.cnt[ls] > BT_INTERIOR_MIN {
+        let ln = t.cnt[ls]
+        open_i64(&t.keys, sk, sk + n)
+        open_u32(&t.kids, sc, sc + n + 1u32)
+        t.keys[sk] = t.keys[pk + ci - 1u32]
+        let kid = t.kids[ls * BT_CS + ln]
+        t.kids[sc] = kid
+        t.parent[kid] = s
+        t.keys[pk + ci - 1u32] = t.keys[ls * BT_KS + ln - 1u32]
+        t.cnt[ls] = ln - 1u32
+        t.cnt[s] = n + 1u32
+        return false
+    }
+    if rs != BT_NIL && t.cnt[rs] > BT_INTERIOR_MIN {
+        let rk = rs * BT_KS
+        let rc = rs * BT_CS
+        let rn = t.cnt[rs]
+        t.keys[sk + n] = t.keys[pk + ci]
+        let kid = t.kids[rc]
+        t.kids[sc + n + 1u32] = kid
+        t.parent[kid] = s
+        t.cnt[s] = n + 1u32
+        t.keys[pk + ci] = t.keys[rk]
+        move_i64s(&t.keys, rk + 1u32, rk, rn - 1u32)
+        move_u32s(&t.kids, rc + 1u32, rc, rn)
+        t.cnt[rs] = rn - 1u32
+        return false
+    }
+    let into = if ls != BT_NIL { ls } else { s }
+    let from = if ls != BT_NIL { s } else { rs }
+    let sep = if ls != BT_NIL { ci - 1u32 } else { ci }
+    let a = t.cnt[into]
+    let b = t.cnt[from]
+    t.keys[into * BT_KS + a] = t.keys[pk + sep]
+    move_i64s(&t.keys, from * BT_KS, into * BT_KS + a + 1u32, b)
+    tree_adopt(t, from * BT_CS, into * BT_CS + a + 1u32, b + 1u32, into)
+    t.cnt[into] = a + b + 1u32
+    tree_interior_delete(t, p, sep)
+    true
+}
+
+// Restores the smallest allowed size of node `first`, then of its parents.
+fn tree_rebalance(t: &Tree, first: U32) -> Unit {
+    var s = first
+    while true {
+        if s == t.root {
+            if !t.leaf[s] && t.cnt[s] == 0u32 {
+                let only = t.kids[s * BT_CS]
+                t.root = only
+                t.parent[only] = BT_NIL
+            }
+            return
+        }
+        let is_leaf = t.leaf[s]
+        let least = if is_leaf { BT_LEAF_MIN } else { BT_INTERIOR_MIN }
+        if t.cnt[s] >= least {
+            return
+        }
+        let p = t.parent[s]
+        let ci = tree_child_index(t, p, s)
+        let pc = p * BT_CS
+        let ls = if ci > 0u32 { t.kids[pc + ci - 1u32] } else { BT_NIL }
+        let rs = if ci < t.cnt[p] { t.kids[pc + ci + 1u32] } else { BT_NIL }
+        let merged = if is_leaf {
+            tree_refill_leaf(t, s, p, ci, ls, rs)
+        } else {
+            tree_refill_interior(t, s, p, ci, ls, rs)
+        }
+        if !merged {
+            return
+        }
+        s = p
+    }
+}
+
+fn tree_remove(t: &Tree, k: I64) -> Bool {
+    let id = tree_leaf_for(t, k)
+    let b = id * BT_KS
+    let i = tree_lower_bound(t, id, k)
+    let n = t.cnt[id]
+    if i >= n || t.keys[b + i] != k {
+        return false
+    }
+    tree_move_pairs(t, b + i + 1u32, b + i, n - i - 1u32)
+    t.cnt[id] = n - 1u32
+    t.size = t.size - 1u32
+    if id == t.root {
+        return true
+    }
+    if n > 1u32 && i == 0u32 {
+        let p = t.parent[id]
+        let child = tree_child_index(t, p, id)
+        if child > 0u32 {
+            t.keys[p * BT_KS + child - 1u32] = t.keys[b]
+        }
+    }
+    tree_rebalance(t, id)
+    true
+}
+
+// Wrapping sum of `key ^ value` in key order.
+fn tree_walk_sum(t: &Tree) -> U64 {
+    walk_leaves(&t.keys, &t.vals, &t.cnt, &t.next, tree_leftmost(t))
+}
+
+fn walk_leaves(keys: &Array<I64>, vals: &Array<U64>, cnt: &Array<U32>, next: &Array<U32>, first: U32) -> U64 {
+    var sum = 0u64
+    var id = first
+    while id != BT_NIL {
+        let b = id * BT_KS
+        let n = cnt[id]
+        var i = 0u32
+        while i < n {
+            sum = sum + (reinterpret::<U64>(keys[b + i]) ^ vals[b + i])
+            i = i + 1u32
+        }
+        id = next[id]
+    }
+    sum
+}

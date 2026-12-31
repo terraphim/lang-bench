@@ -1,0 +1,220 @@
+// Byte-class Aho-Corasick automaton with every overlapping match.
+//
+// The automaton is four arrays, which the caller owns:
+//
+// - `classes`: the byte class of each byte value.
+// - `trans`: the low half of an entry is the next row, the high half is the
+//   output descriptor of that row. Descriptor 0 means no output.
+// - `spans`: descriptor `d` has the outputs `spans[2 * d] .. spans[2 * d + 1]`.
+//   Descriptor 0 is free, so `spans[0]` holds the descriptor of the root.
+// - `outs`: output `k` is pattern `outs[2 * k]` with length `outs[2 * k + 1]`.
+
+const AC_NONE: U32 = 0xffffffffu32
+const AC_NO_ROW: U64 = 0xffffffffu64
+
+struct AcHit {
+    pat: U32
+    start: U32
+    stop: U32
+}
+
+fn push_u32s(out: &Array<U32>, count: U32, value: U32) -> Unit {
+    var i = 0u32
+    while i < count {
+        out.push(value)
+        i = i + 1u32
+    }
+}
+
+fn push_u64s(out: &Array<U64>, count: U32, value: U64) -> Unit {
+    var i = 0u32
+    while i < count {
+        out.push(value)
+        i = i + 1u32
+    }
+}
+
+// Fills four empty arrays. Pattern `i` is `pats[off[i] .. off[i + 1]]`.
+fn ac_build(
+    classes: &Array<U32>,
+    trans: &Array<U64>,
+    spans: &Array<U32>,
+    outs: &Array<U32>,
+    pats: &Array<U8>,
+    off: &Array<U32>
+) -> Unit {
+    let npat = off.len - 1u32
+    push_u32s(classes, 256u32, 0u32)
+    var class_count = 1u32
+    for b in pats {
+        let v = u32_from_u8(b)
+        if classes[v] == 0u32 {
+            classes[v] = class_count
+            class_count = class_count + 1u32
+        }
+    }
+
+    // Trie. A row index is a state number times `class_count`.
+    push_u64s(trans, class_count, AC_NO_ROW)
+    let own_head: Array<U32> = [AC_NONE]
+    let own_tail: Array<U32> = [AC_NONE]
+    let own_next: Array<U32> = []
+    push_u32s(&own_next, npat, AC_NONE)
+    var id = 0u32
+    while id < npat {
+        var row = 0u32
+        var j = off[id]
+        let end = off[id + 1u32]
+        while j < end {
+            let index = row + classes[u32_from_u8(pats[j])]
+            if trans[index] == AC_NO_ROW {
+                trans[index] = u64_from_u32(trans.len)
+                push_u64s(trans, class_count, AC_NO_ROW)
+                own_head.push(AC_NONE)
+                own_tail.push(AC_NONE)
+            }
+            row = u32_low(trans[index])
+            j = j + 1u32
+        }
+        let st = row / class_count
+        if own_head[st] == AC_NONE {
+            own_head[st] = id
+        } else {
+            own_next[own_tail[st]] = id
+        }
+        own_tail[st] = id
+        id = id + 1u32
+    }
+    let nstates = own_head.len
+
+    // Breadth first: failure links, full transitions and inherited outputs.
+    let failure: Array<U32> = []
+    let out_start: Array<U32> = []
+    let out_count: Array<U32> = []
+    push_u32s(&failure, nstates, 0u32)
+    push_u32s(&out_start, nstates, 0u32)
+    push_u32s(&out_count, nstates, 0u32)
+    let out_buf: Array<U32> = []
+    let queue: Array<U32> = []
+    var own = own_head[0u32]
+    while own != AC_NONE {
+        out_buf.push(own)
+        own = own_next[own]
+    }
+    out_count[0u32] = out_buf.len
+    var c = 0u32
+    while c < class_count {
+        let child = trans[c]
+        if child == AC_NO_ROW {
+            trans[c] = 0u64
+        } else {
+            queue.push(u32_low(child));
+        }
+        c = c + 1u32
+    }
+    var head = 0u32
+    while head < queue.len {
+        let row = queue[head]
+        head = head + 1u32
+        let state = row / class_count
+        let fallback_row = failure[state]
+        let fallback_state = fallback_row / class_count
+        let first = out_buf.len
+        out_start[state] = first
+        own = own_head[state]
+        while own != AC_NONE {
+            out_buf.push(own)
+            own = own_next[own]
+        }
+        var k = out_start[fallback_state]
+        let k_end = k + out_count[fallback_state]
+        while k < k_end {
+            out_buf.push(out_buf[k])
+            k = k + 1u32
+        }
+        out_count[state] = out_buf.len - first
+        c = 0u32
+        while c < class_count {
+            let child = trans[row + c]
+            let fallback = trans[fallback_row + c]
+            if child == AC_NO_ROW {
+                trans[row + c] = fallback
+            } else {
+                failure[u32_low(child) / class_count] = u32_low(fallback)
+                queue.push(u32_low(child));
+            }
+            c = c + 1u32
+        }
+    }
+
+    // Output spans, then the packed transitions.
+    let descriptors: Array<U32> = []
+    push_u32s(spans, 2u32, 0u32)
+    var state = 0u32
+    while state < nstates {
+        let count = out_count[state]
+        if count == 0u32 {
+            descriptors.push(0u32)
+        } else {
+            descriptors.push(spans.len / 2u32)
+            spans.push(outs.len / 2u32)
+            var k = out_start[state]
+            let k_end = k + count
+            while k < k_end {
+                let pat = out_buf[k]
+                outs.push(pat)
+                outs.push(off[pat + 1u32] - off[pat])
+                k = k + 1u32
+            }
+            spans.push(outs.len / 2u32)
+        }
+        state = state + 1u32
+    }
+    spans[0u32] = descriptors[0u32]
+    var t = 0u32
+    let entries = trans.len
+    while t < entries {
+        let row = u32_low(trans[t])
+        trans[t] = u32_pair(row, descriptors[row / class_count])
+        t = t + 1u32
+    }
+}
+
+// Appends the matches of output descriptor `d` that end at `stop`.
+//
+// This is apart from the byte loop on purpose. With the `push` inside that loop,
+// Dewdrop 0.8.0 read `classes` and `trans` through a runtime call for each byte.
+fn ac_record(spans: &Array<U32>, outs: &Array<U32>, d: U32, stop: U32, hits: &Array<AcHit>) -> Unit {
+    var k = spans[2u32 * d]
+    let k_end = spans[2u32 * d + 1u32]
+    while k < k_end {
+        hits.push(AcHit::{ pat: outs[2u32 * k]; start: stop - outs[2u32 * k + 1u32]; stop: stop })
+        k = k + 1u32
+    }
+}
+
+// Appends every overlapping match, in the order of its end.
+fn ac_scan_overlap(
+    classes: &Array<U32>,
+    trans: &Array<U64>,
+    spans: &Array<U32>,
+    outs: &Array<U32>,
+    text: &Array<U8>,
+    hits: &Array<AcHit>
+) -> Unit {
+    // Only an empty pattern gives an output before the first byte.
+    if spans[0u32] != 0u32 {
+        ac_record(spans, outs, spans[0u32], 0u32, hits)
+    }
+    var row = 0u32
+    var i = 0u32
+    let n = text.len
+    while i < n {
+        let next = trans[row + classes[u32_from_u8(text[i])]]
+        row = u32_low(next)
+        i = i + 1u32
+        if u32_high(next) != 0u32 {
+            ac_record(spans, outs, u32_high(next), i, hits)
+        }
+    }
+}

@@ -30,6 +30,20 @@ const { slug } = Astro.props;
 	)
 }
 {
+	slug === 'dewdrop' && (
+		<Fragment>
+			{/* Source: benchmarks/substrate/ports/dewdrop/README.md */}
+			<p>We make no proof claim for this port. It has no proof statement.</p>
+			{/* Source: benchmarks/substrate/ports/dewdrop/README.md */}
+			<p>
+				<code>dew build --prove</code> builds it, and the report from <code>--prove-report json</code> lists only functions of the standard library. <code>dew build --prove-strict</code> refuses it, because a function without a proof statement counts as unproven.
+			</p>
+			{/* Source: benchmarks/substrate/ports/dewdrop/README.md */}
+			<p>The checks are the output comparison, six unit tests and the test vectors.</p>
+		</Fragment>
+	)
+}
+{
 	slug === 'goose' && (
 		<Fragment>
 			{/* Source: benchmarks/substrate/ports/goose/README.md */}
@@ -58,6 +72,16 @@ const { slug } = Astro.props;
 			</p>
 			{/* Source: benchmarks/substrate/ports/osprey/proof/README.md */}
 			<p>Oracle replay exercises the compiled tree separately.</p>
+		</Fragment>
+	)
+}
+{
+	slug === 'rattle' && (
+		<Fragment>
+			{/* Source: benchmarks/substrate/ports/rattle/README.md */}
+			<p>The build with proofs fails if a proof fails. The proofs cover memory safety only.</p>
+			{/* Source: benchmarks/substrate/ports/rattle/README.md */}
+			<p>The outputs, the unit tests and the test vectors check that the results are right.</p>
 		</Fragment>
 	)
 }

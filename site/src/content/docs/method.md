@@ -31,7 +31,7 @@ Each port has one verdict for each workload.
 
 ## Seeds
 
-The Rust reference and the Blood, Rattle and Goose ports read the four seed environment variables. V, Osprey and Cleverlang use fixed default seeds.
+The Rust reference and the Blood, Dewdrop, Goose and Rattle ports read the four seed environment variables. V, Osprey and Cleverlang use fixed default seeds.
 
 Strata accepts three of the seed values as command-line options. The harness sets them from the environment variables. Strata has no option for the number of removals.
 

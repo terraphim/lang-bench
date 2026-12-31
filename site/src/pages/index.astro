@@ -10,7 +10,7 @@ import { POSTS, displayDate } from '../data/posts';
 import { BANNER_ALT } from '../data/repo';
 
 const session = sessionById('interleave-linux-session1');
-const newSession = sessionById('interleave-rattle-session1');
+const newSession = sessionById('interleave-dewdrop-session1');
 const homePorts = ['Cleverlang', 'Goose', 'Osprey', 'V'];
 const otherBuilds = session.ports.filter((port) => !homePorts.includes(port.id));
 const humanList = (items: string[]) =>
@@ -97,13 +97,13 @@ const gooseMap = verdictsForLanguage('goose').find((verdict) => verdict.workload
 		</section>
 
 		<section class="lb-section">
-			<h2 id="rattle">{newSession.title}</h2>
+			<h2 id="newer-languages">{newSession.title}</h2>
 			<p class="lb-prose">
-				Blood and Rattle came later, so they ran in their own sessions, on the same host. The pages of <a
+				Blood, Rattle and Dewdrop came later, so they ran in their own sessions, on the same host. The pages of <a
 					href="/languages/blood/">Blood</a
-				> and <a href="/languages/rattle/">Rattle</a> have all of them.
+				>, <a href="/languages/rattle/">Rattle</a> and <a href="/languages/dewdrop/">Dewdrop</a> have all of them.
 			</p>
-			<RatioChart session={newSession} ports={['Blood', 'Goose', 'Rattle']} showRule={false} />
+			<RatioChart session={newSession} showRule={false} />
 			<SessionSource id={newSession.id} />
 		</section>
 	</div>

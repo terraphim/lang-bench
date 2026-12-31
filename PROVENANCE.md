@@ -16,6 +16,7 @@ The first version of this repository was made on 28 December 2026 from a private
 | Osprey port, C bridge and Lean proof | Written for this project | None in the code. We changed the paths in the proof README |
 | Strata port | Written for this project | None in the code |
 | Rattle port | Written for this project by a coding agent on 28 December 2026 | None in the code. The README replaces the notes of the agent |
+| Dewdrop port | Written for this project by a coding agent on 31 December 2026 | None |
 | Test vectors, `testdata/` | Written by `corpus/` with the real Rust crates | None. We did not keep the program that wrote `fuzz_btree_nodel.tsv` |
 | Test vector program, `corpus/` | Written for this project. `ac_tests.rs` is a copy of the test tables of the aho-corasick crate | Removed the parts that do not belong to these ports |
 | Subrosa scripts, `benchmarks/subrosa/` | Written for this project | Merged and cleaned. The folder README names the changes |
@@ -29,6 +30,7 @@ The first version of this repository was made on 28 December 2026 from a private
 | Harness | Written for this repository | It replaces the two scripts that recorded the first five sessions |
 | Raw session files of Rattle and of the other seeds | Recorded by the harness on 28 December 2026 | Renamed. The content is as recorded |
 | Raw session files of the repaired Goose tree | Recorded by the harness on 30 December 2026 | None |
+| Raw session files of Dewdrop | Recorded by the harness on 31 December 2026 | None |
 | The other raw session files | Recorded by those two scripts in December 2026 | Renamed. The content is byte for byte the recorded content |
 
 The ports follow the behaviour of these Rust crates: aho-corasick 1.1.3, ahash 0.8.12 and rustc-hash 2.1.3. [THIRD_PARTY.md](THIRD_PARTY.md) lists their licences.
@@ -66,11 +68,21 @@ On Linux x86-64, with the Goose compiler at the pinned commit:
 - **All five Goose programs.** They matched Rust on seed sets A and B in every round of the new sessions.
 - **The commands for the old tree.** On a fresh clone the old tree stops on three of the four seeds and prints a wrong result on the fourth.
 
+## Checked on 31 December 2026
+
+On Linux x86-64, with Dewdrop 0.8.0 from its release archive:
+
+- **Dewdrop port, outputs.** It matched Rust on the default seeds, on seed sets A and B, and on four more seed sets.
+- **Dewdrop port, vectors.** All rows of the four published files passed, except 89 rows with text keys, which the port skips. All 37,349 rows of the random files passed too.
+- **Dewdrop port, build.** A second build gave the same file, byte for byte.
+- **Planted faults.** We planted five faults in copies of the port. The unit tests found four, and the vectors found the fifth.
+- **Rust front end of Dewdrop.** The port README has the commands and the output.
+
 ## Not checked
 
-- We have not recorded a Linux timing session from a fresh clone of this repository. The Rattle sessions used the harness and the ports of this repository, on a private copy.
+- We have not recorded a Linux timing session from a fresh clone of this repository. The Rattle and Dewdrop sessions used the harness and the ports of this repository, on a private copy.
 - We have not run the `verify` modes of the V and Osprey ports with the published test vectors.
-- Only Blood, Goose and Rattle have raw files with other seeds. The files of all other ports cover the default seeds only.
+- Only Blood, Dewdrop, Goose and Rattle have raw files with other seeds. The files of all other ports cover the default seeds only.
 - We did not build the Blood, Cleverlang and V ports again on 28 December 2026.
 
 ## File hashes
@@ -256,3 +268,16 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `results/raw/interleave-goose-seeds-a.json` | `f09bd8f7f678c41747c424278bee72dddf280b5d8fd2ad4a9e1c9520116855bb` |
 | `results/raw/interleave-goose-seeds-b.json` | `372cafbb351cefe7434e725cccfe1dbecc44e31ef13f33105ce3421aa14ab8c9` |
 | `ports/goose/libs/bbtree/test_btree_merge.goose` | `3d2655dc5f192945a198325970e88f285dd8b56fa6fa18cb34542b794d713b19` |
+| `ports/dewdrop/rust-front-end/check.rs` | `804d4d41c9c33f267f278e354c7fd8441860c60cb167957aa09b0e3c46761a0c` |
+| `ports/dewdrop/rust-front-end/newtype.rs` | `5dccdbc2e9c30baf975d1ee5cd59ae8773367a09fcb65503b1abe48b66839ea8` |
+| `ports/dewdrop/src/ac.dew` | `62b2bdedb179425fb11164d4971d4bb0f25d514fb6532770f486aad0be21f135` |
+| `ports/dewdrop/src/btree.dew` | `4a270d7ebd96c6b79b9ce2693ea3f653262dbc19e6ea5dc248340c9728859201` |
+| `ports/dewdrop/src/hash.dew` | `4c4171e4ec446cea7c374434ef6049fb35c0fabc94f4b4a9fd9507c67c4a3297` |
+| `ports/dewdrop/src/lcg.dew` | `6b1dd46db988cd108faced44f2a3db253aceb1492aeb068a9bbe171a69632ad2` |
+| `ports/dewdrop/src/main.dew` | `6a9fedbc2a5f495496e4313927a4be0e4de02458da77725db4e0b767a91683d9` |
+| `ports/dewdrop/src/verify.dew` | `05eef30e6a3e834d029e1b8d1ba7a9195873cd84cff5a4d8a1408da115375478` |
+| `ports/dewdrop/tests/port_test.dew` | `01b1c6291804a468bfe8908127df04cde2b04672816c40b177613efcfb538ad4` |
+| `results/raw/interleave-dewdrop-seeds-a.json` | `0e2fdf4a65c0c5e57e1063f20848e9501ae1f6a7697f1d835f8b3d4a867ceb77` |
+| `results/raw/interleave-dewdrop-seeds-b.json` | `864df5fa75642c771d6c21ebbd24f989ed4e64d2198fcb3b04106e675704ef80` |
+| `results/raw/interleave-dewdrop-session1.json` | `194221e7dde8ab6981c7d0b8ea1f285822b43438771db388cdc01a3504b80412` |
+| `results/raw/interleave-dewdrop-session2.json` | `bbf5d0fdbfad8fa1a3248d43a7263dea3791ba7b9d75f10ed53c39c61a2f1023` |

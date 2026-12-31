@@ -18,6 +18,17 @@ const postUrl = (slug: string) => `/posts/${slug}/`;
 /** Every post of the series, newest first. No other file repeats a short title, URL or date. */
 export const POSTS = [
 	{
+		id: 'dewdrop',
+		title: 'Dewdrop, timed',
+		subtitle:
+			'Dewdrop compiles six languages without LLVM. We ported the four workloads to its own language, Dew, and timed them beside Rust, Blood and Rattle. Then we gave our Rust reference to its Rust front end.',
+		url: postUrl('dewdrop-timed'),
+		date: '2026-12-31',
+		finding:
+			'Dew code takes 0.18 to 1.75 times as long as our Rust reference, and longer on seven of eight workloads. The port builds in about 30 ms. The Rust front end built parts of our reference without an error, and they gave wrong results.',
+		summary: 'The four workloads in Dew on three seed sets, and our Rust reference through Dewdrop.',
+	},
+	{
 		id: 'specs',
 		title: '747 requirements for three search tools',
 		subtitle:

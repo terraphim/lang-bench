@@ -11,9 +11,9 @@ The first suite measures four **building blocks of a search tool**: Aho-Corasick
 | Path | Content |
 |---|---|
 | `benchmarks/substrate/reference/rust/` | The Rust reference that defines the expected output |
-| `benchmarks/substrate/ports/` | Source of the Blood, Cleverlang, Goose, Osprey, Rattle, Strata and V ports, each with a build note |
+| `benchmarks/substrate/ports/` | Source of the Blood, Cleverlang, Dewdrop, Goose, Osprey, Rattle, Strata and V ports, each with a build note |
 | `benchmarks/substrate/harness/` | The timing harness, its schema and its tests. Python standard library only |
-| `benchmarks/substrate/results/` | Nine recorded sessions, their run logs and the script that makes the tables |
+| `benchmarks/substrate/results/` | 17 recorded sessions, their run logs and the script that makes the tables |
 | `benchmarks/substrate/METHOD.md` | Workloads, output checks, ratio definition and port differences |
 | `benchmarks/substrate/ENVIRONMENT.md` | Tool versions and build commands |
 | `benchmarks/substrate/testdata/`, `benchmarks/substrate/corpus/` | Test vectors from the real Rust crates, and the program that writes them |

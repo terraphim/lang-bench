@@ -87,6 +87,7 @@ CANONICAL_LANGUAGES = (
     "Osprey",
     "Rattle",
     "Rattle-unproved",
+    "Dewdrop",
     "Cleverlang",
     "Cleverlang-O2",
     "Strata",

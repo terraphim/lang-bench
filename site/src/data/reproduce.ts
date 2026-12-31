@@ -67,6 +67,28 @@ export const POST_SOURCES: Record<PostId, PostSources> = {
 		],
 		missing: ['The program carnage.', 'The full logs of each step. We kept excerpts of them.'],
 	},
+	dewdrop: {
+		code: [
+			port('dewdrop', 'Dewdrop'),
+			{ label: 'Programs for the Rust front end', path: 'benchmarks/substrate/ports/dewdrop/rust-front-end' },
+			port('blood', 'Blood'),
+			port('rattle', 'Rattle'),
+			REFERENCE,
+			HARNESS,
+			BUILD,
+		],
+		data: [
+			session('interleave-dewdrop-session1', 'Session 1, 31 rounds'),
+			session('interleave-dewdrop-session2', 'Session 2, 11 rounds'),
+			session('interleave-dewdrop-seeds-a', 'Seed set A, 11 rounds'),
+			session('interleave-dewdrop-seeds-b', 'Seed set B, 11 rounds'),
+		],
+		missing: [
+			'The five sessions that failed the control.',
+			'The copies of the port with planted faults. The README of the port names each fault.',
+			'The two halves of the Rust reference. The README of the port says what each one printed.',
+		],
+	},
 	timed: {
 		code: [
 			port('rattle', 'Rattle'),
