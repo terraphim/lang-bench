@@ -1,0 +1,183 @@
+// The four workloads, their seeds and the command line.
+
+// Value of a seed variable, or `default` when it is not set. A value that is
+// not a decimal U64 adds one entry to `bad`.
+fn seed_or(name: String, default: U64, bad: &Array<U32>) -> U64 {
+    let text: Array<U8> = []
+    if !env_get(name, &text) {
+        return default
+    }
+    match parse_u64_decimal_bytes(&text) {
+        Some(value) => value
+        None => {
+            bad.push(1u32)
+            default
+        }
+    }
+}
+
+fn put_line(w: &Writer, key: String, value: U64) -> Unit {
+    let _a = w.write_str(key)
+    let _b = w.write_dec_u64(value)
+    let _c = w.write_str("\n")
+}
+
+fn bench_ac(w: &Writer, word_seed_mul: U64, hay_seed: U64) -> Unit {
+    let pats: Array<U8> = []
+    let off: Array<U32> = [0u32]
+    var i = 0u32
+    while i < 500u32 {
+        append_word(u64_from_u32(i), 4u32 + i % 12u32, word_seed_mul, &pats)
+        off.push(pats.len)
+        i = i + 1u32
+    }
+
+    let build_from = monotonic_nanos()
+    let classes: Array<U32> = []
+    let trans: Array<U64> = []
+    let spans: Array<U32> = []
+    let outs: Array<U32> = []
+    ac_build(&classes, &trans, &spans, &outs, &pats, &off)
+    let build_ns = monotonic_nanos() - build_from
+
+    let hay: Array<U8> = []
+    var state = hay_seed
+    while hay.len < 1048576u32 {
+        state = lcg_step(state)
+        if lcg_word(state) % 4u64 == 0u64 {
+            state = lcg_step(state)
+            let p = u32_low(lcg_word(state) % 500u64)
+            var j = off[p]
+            let end = off[p + 1u32]
+            while j < end {
+                hay.push(pats[j])
+                j = j + 1u32
+            }
+        } else {
+            hay.push(b'x');
+        }
+    }
+
+    var total = 0u64
+    let hits: Array<AcHit> = []
+    let scan_from = monotonic_nanos()
+    var round = 0u32
+    while round < 10u32 {
+        hits.clear()
+        ac_scan_overlap(&classes, &trans, &spans, &outs, &hay, &hits)
+        total = total + u64_from_u32(hits.len)
+        round = round + 1u32
+    }
+    let scan_ns = monotonic_nanos() - scan_from
+
+    put_line(w, "ac_build_ns,", build_ns)
+    put_line(w, "ac_scan_ns,", scan_ns)
+    put_line(w, "ac_hits,", total)
+}
+
+fn bench_hash(w: &Writer, word_seed_mul: U64) -> Unit {
+    let keys: Array<U8> = []
+    let lengths: Array<U32> = []
+    var i = 0u32
+    while i < 1000000u32 {
+        let n = 8u32 + i % 24u32
+        append_word(u64_from_u32(i), n, word_seed_mul, &keys)
+        lengths.push(n)
+        i = i + 1u32
+    }
+
+    let ah_from = monotonic_nanos()
+    let ah_sink = ahash_batch(&keys, &lengths)
+    let ah_ns = monotonic_nanos() - ah_from
+    let fx_from = monotonic_nanos()
+    let fx_sink = fxhash_batch(&keys, &lengths)
+    let fx_ns = monotonic_nanos() - fx_from
+
+    put_line(w, "ahash_ns,", ah_ns)
+    put_line(w, "fxhash_ns,", fx_ns)
+    let _a = w.write_str("hash_sink,")
+    let _b = w.write_dec_u64(ah_sink)
+    put_line(w, ":", fx_sink)
+}
+
+fn bench_btree(w: &Writer, seed: U64, removals: U64) -> Unit {
+    let n = 200000u32
+    let range = 800000u64
+    let tree = tree_empty()
+    tree_init(&tree)
+    var state = seed
+
+    let insert_from = monotonic_nanos()
+    var i = 0u32
+    while i < n {
+        state = lcg_step(state)
+        let key = reinterpret::<I64>(lcg_word(state) % range)
+        state = lcg_step(state)
+        let _new = tree_insert(&tree, key, lcg_word(state))
+        i = i + 1u32
+    }
+    let insert_ns = monotonic_nanos() - insert_from
+
+    var found = 0u64
+    let get_from = monotonic_nanos()
+    i = 0u32
+    while i < n {
+        state = lcg_step(state)
+        if tree_get(&tree, reinterpret::<I64>(lcg_word(state) % range)) is Option::Some(_v) {
+            found = found + 1u64
+        }
+        i = i + 1u32
+    }
+    let get_ns = monotonic_nanos() - get_from
+
+    var removed = 0u64
+    let remove_from = monotonic_nanos()
+    var r = 0u64
+    while r < removals {
+        state = lcg_step(state)
+        if tree_remove(&tree, reinterpret::<I64>(lcg_word(state) % range)) {
+            removed = removed + 1u64
+        }
+        r = r + 1u64
+    }
+    let remove_ns = monotonic_nanos() - remove_from
+
+    let walk_from = monotonic_nanos()
+    let sum = tree_walk_sum(&tree)
+    let walk_ns = monotonic_nanos() - walk_from
+
+    put_line(w, "bt_insert_ns,", insert_ns)
+    put_line(w, "bt_get_ns,", get_ns)
+    put_line(w, "bt_remove_ns,", remove_ns)
+    put_line(w, "bt_iter_ns,", walk_ns)
+    let _a = w.write_str("bt_sink,")
+    let _b = w.write_dec_u64(found)
+    let _c = w.write_str(":")
+    let _d = w.write_dec_u64(removed)
+    put_line(w, ":", sum)
+}
+
+fn run_bench(w: &Writer) -> U32 {
+    let bad: Array<U32> = []
+    let word_seed_mul = seed_or("WORD_SEED_MUL", 2654435761u64, &bad)
+    let hay_seed = seed_or("AC_HAY_SEED", 7u64, &bad)
+    let bt_seed = seed_or("BT_SEED", 11400714819323198485u64, &bad)
+    let rm_iters = seed_or("RM_ITERS", 100000u64, &bad)
+    if bad.len > 0u32 {
+        let _a = w.write_str("a seed is not a decimal U64\n")
+        return 2u32
+    }
+    bench_ac(w, word_seed_mul, hay_seed)
+    bench_hash(w, word_seed_mul)
+    bench_btree(w, bt_seed, rm_iters)
+    0u32
+}
+
+pub fn main() -> U32 {
+    let w = Writer::stdout()
+    let status = if args_count() == 1u32 { run_bench(&w) } else { run_verify(&w) }
+    if w.flush() is Result::Err(_e) {
+        return 1u32
+    }
+    status
+}

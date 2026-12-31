@@ -3,8 +3,8 @@
 ## Timing host used for the published Linux sessions
 
 - Intel i9-12900K, Ubuntu 24.04, Linux kernel 6.8, CPU governor `performance`.
-- Every benchmark process pinned to one core with `taskset`: CPU 10 in the four sessions of the first posts, and CPU 12 in the Rattle sessions, the sessions with other seeds and the Goose sessions of 30 December 2026. CPU 12 is one of two cores that the host keeps free for benchmarks.
-- One-minute load average stayed between 1.0 and 1.4 in the Blood session 1, 1.4 and 1.6 in the Blood session 2, 3.16 and 3.30 in the six-language session 1, and 3.67 and 4.00 in the six-language session 2 (gate 4). It was between 3.91 and 4.55 in the Rattle sessions and between 4.08 and 4.17 in the sessions with other seeds, from work on other cores (no gate). It was between 1.69 and 7.94 in the Goose sessions of 30 December 2026. A control decided which of those sessions count: see [RESULTS.md](results/RESULTS.md).
+- Every benchmark process pinned to one core with `taskset`: CPU 10 in the four sessions of the first posts, and CPU 12 in the Rattle sessions, the sessions with other seeds, the Goose sessions of 30 December 2026 and the Dewdrop sessions of 31 December 2026. CPU 12 is one of two cores that the host keeps free for benchmarks.
+- One-minute load average stayed between 1.0 and 1.4 in the Blood session 1, 1.4 and 1.6 in the Blood session 2, 3.16 and 3.30 in the six-language session 1, and 3.67 and 4.00 in the six-language session 2 (gate 4). It was between 3.91 and 4.55 in the Rattle sessions and between 4.08 and 4.17 in the sessions with other seeds, from work on other cores (no gate). It was between 1.69 and 7.94 in the Goose sessions of 30 December 2026, and between 7.31 and 13.46 in the Dewdrop sessions. A control decided which of those sessions count: see [RESULTS.md](results/RESULTS.md).
 - The macOS session (`results/raw/interleave-macos-loaded.json`) ran on an Apple Silicon Mac with load averages 32 to 45; it is kept because Strata 0.5.8 ships for macOS arm64 only.
 
 ## Toolchain versions
@@ -14,6 +14,7 @@
 | Rust | rustc and cargo 1.99.0 | release profile, no LTO; crates pinned in `reference/rust/Cargo.lock` |
 | Blood | 0.0.20, build `#46d1449e` on Linux | the December timing sessions; the article also records `#9858feae` on macOS. A clean build of this tree was checked with 0.0.23, build `#d1b78d0b`, on macOS arm64 |
 | Rattle | commit `3237c149` | built from source with Bazel, 1 hour 56 minutes on 20 threads; x86-64 Linux only |
+| Dewdrop | 0.8.0, commit `f3488c99088d0a06550117cc831f30ed58cc9069` | release archive for x86-64 Linux; no LLVM, no libc and no linker needed |
 | Goose | v2026.5, commit `3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22` | built with CMake and clang; set `GOOSE_STDLIB` to the Goose checkout's `stdlib` |
 | V | 0.5.2, commit `76042b0c152d387ee9e26f8e42758b5412eb033c` | `v -prod` |
 | Osprey | 0.31.1, commit `71781d3a` | release tarball for the host platform; clang builds the C bridge |
@@ -32,6 +33,7 @@ Put the built binaries in one directory and pass it as `--bin-dir`. Names and ar
 | `Blood` | `blood` |
 | `Rattle` | `rattle` |
 | `Rattle-unproved` | `rattle-unproved` |
+| `Dewdrop` | `dewdrop` |
 | `Goose` | `goose-ac`, `goose-hash`, `goose-btree` |
 | `Goose-pure` | `goose-ac_pure`, `goose-hash_pure`, `goose-btree` |
 | `V` | `v bench` |
@@ -79,6 +81,17 @@ bazel build --jobs=8 //:bench_unproved //:bench_proved
 cp -L bazel-bin/bench_proved "$BIN/rattle"
 cp -L bazel-bin/bench_unproved "$BIN/rattle-unproved"
 ```
+
+## Dewdrop
+
+```sh
+cd benchmarks/substrate/ports/dewdrop
+dew test
+cd src
+dew build -o "$BIN/dewdrop" main.dew lcg.dew hash.dew ac.dew btree.dew verify.dew
+```
+
+The compiler optimises by default. `--opt release` gives the same file.
 
 ## Goose
 
@@ -142,4 +155,4 @@ Strata 0.5.8 stores code as binary syntax-tree modules: `main.strata` is the pac
 ## Other requirements
 
 - Harness: Python 3.9 or later, POSIX system, standard library only, no network. `--pin-cpu` needs Linux and `taskset`. `--load-gate` uses the POSIX one-minute load average.
-- Optional seed variables: `WORD_SEED_MUL`, `AC_HAY_SEED`, `BT_SEED`, `RM_ITERS` are parsed by the Rust reference and the Blood, Goose and Rattle ports. The harness forwards them to every child process and refuses non-decimal values.
+- Optional seed variables: `WORD_SEED_MUL`, `AC_HAY_SEED`, `BT_SEED`, `RM_ITERS` are parsed by the Rust reference and the Blood, Dewdrop, Goose and Rattle ports. The harness forwards them to every child process and refuses non-decimal values.

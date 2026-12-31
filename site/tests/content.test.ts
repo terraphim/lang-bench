@@ -564,7 +564,7 @@ describe('environment page', () => {
 			[...row[0].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) => text(cell[1]!)),
 		);
 		const expected = documentVersions().sort((a, b) => a[0]!.localeCompare(b[0]!, 'en-GB'));
-		expect(expected.length).toBe(8);
+		expect(expected.length).toBe(9);
 		expect(rows).toEqual(expected);
 	});
 
@@ -743,7 +743,7 @@ describe('links to the repository', () => {
 			}
 			return true;
 		});
-		expect(selfContained.length).toBe(8);
+		expect(selfContained.length).toBe(12);
 		expect(without.filter((session) => !selfContained.includes(session)).map((session) => session.id)).toEqual([
 			'interleave-macos-loaded',
 		]);
@@ -765,6 +765,14 @@ describe('links to the repository', () => {
 		}
 	});
 
+	test('every language page says what was proved or checked', () => {
+		for (const slug of Object.keys(LANGUAGES)) {
+			const section = page(`/languages/${slug}/`).split('<h2 id="proof-and-checking">')[1]!.split('<h2')[0]!;
+			const shown = text(section.split('</h2>')[1]!).trim();
+			expect({ slug, empty: shown === '' }).toEqual({ slug, empty: false });
+		}
+	});
+
 	test('a language page shows its benched sessions last', () => {
 		const headings = [...page('/languages/goose/').matchAll(/<h3 id="(interleave-[^"]+)"/g)];
 		const repaired = headings.map((match) => match[1]!.startsWith('interleave-goose-'));
@@ -775,6 +783,12 @@ describe('links to the repository', () => {
 		// Written from the text of the posts, not from POST_SOURCES.
 		const reported: Record<string, string[]> = {
 			'bloodrust-carnage': [],
+			dewdrop: [
+				'interleave-dewdrop-session1',
+				'interleave-dewdrop-session2',
+				'interleave-dewdrop-seeds-a',
+				'interleave-dewdrop-seeds-b',
+			],
 			timed: ['interleave-rattle-session1', 'interleave-rattle-session2', 'interleave-seeds-a', 'interleave-seeds-b'],
 			ports: [],
 			subrosa: [],

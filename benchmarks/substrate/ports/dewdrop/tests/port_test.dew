@@ -1,0 +1,181 @@
+// Unit tests. Run `dew test` in the port directory.
+
+fn bytes_of(text: String, out: &Array<U8>) -> Unit {
+    out.clear()
+    var i = 0u32
+    while i < text.len {
+        out.push(text[i])
+        i = i + 1u32
+    }
+}
+
+test "lcg gives the word stream of the reference" {
+    // 0 -> 1442695040888963407, whose output is that number shifted by 11.
+    assert(lcg_step(0u64) == 1442695040888963407u64)
+    assert(lcg_word(lcg_step(0u64)) == 704440937934064u64)
+    let word: Array<U8> = []
+    append_word(0u64, 5u32, 2654435761u64, &word)
+    assert(word.len == 5u32)
+    for b in &word {
+        assert(b >= b'a' && b <= b'z')
+    }
+}
+
+test "hashes match the reference crates" {
+    let b: Array<U8> = []
+    assert(ah_finish(ah_bytes_state(&b, 0u32, 0u32)) == 0x6354fdac89c66b55u64)
+    assert(fx_finish(fx_bytes_state(&b, 0u32, 0u32)) == 0xf456d26876d72d91u64)
+    bytes_of("a", &b)
+    assert(ah_finish(ah_bytes_state(&b, 0u32, b.len)) == 0x95ae82a40cabb40cu64)
+    assert(fx_finish(fx_bytes_state(&b, 0u32, b.len)) == 0xbd8e8067b4be2f50u64)
+    bytes_of("abc", &b)
+    assert(ah_finish(ah_bytes_state(&b, 0u32, b.len)) == 0x1bff0f3ca9f77d5fu64)
+    assert(fx_finish(fx_bytes_state(&b, 0u32, b.len)) == 0xe7cfbde76661213fu64)
+    bytes_of("abcdefghi", &b)
+    assert(ah_finish(ah_bytes_state(&b, 0u32, b.len)) == 0xaf5361795d4b7efdu64)
+    assert(fx_finish(fx_bytes_state(&b, 0u32, b.len)) == 0x6befd93faaa65dc3u64)
+}
+
+test "a hash does not depend on the place of the key in the buffer" {
+    let one: Array<U8> = []
+    let shifted: Array<U8> = [1u8, 2u8, 3u8]
+    append_word(3u64, 40u32, 99991u64, &one)
+    append_word(3u64, 40u32, 99991u64, &shifted)
+    var n = 0u32
+    while n <= 40u32 {
+        assert(ah_bytes_state(&one, 0u32, n) == ah_bytes_state(&shifted, 3u32, n))
+        assert(fx_bytes_state(&one, 0u32, n) == fx_bytes_state(&shifted, 3u32, n))
+        n = n + 1u32
+    }
+}
+
+test "the matcher reports overlapping matches and their order" {
+    // he, she, his, hers in "ushers"
+    let pats: Array<U8> = []
+    bytes_of("heshehishers", &pats)
+    let off: Array<U32> = [0u32, 2u32, 5u32, 8u32, 12u32]
+    let classes: Array<U32> = []
+    let trans: Array<U64> = []
+    let spans: Array<U32> = []
+    let outs: Array<U32> = []
+    ac_build(&classes, &trans, &spans, &outs, &pats, &off)
+    let text: Array<U8> = []
+    bytes_of("ushers", &text)
+    let hits: Array<AcHit> = []
+    ac_scan_overlap(&classes, &trans, &spans, &outs, &text, &hits)
+    assert(hits.len == 3u32)
+    assert(hits[0u32].pat == 1u32 && hits[0u32].start == 1u32 && hits[0u32].stop == 4u32)
+    assert(hits[1u32].pat == 0u32 && hits[1u32].start == 2u32 && hits[1u32].stop == 4u32)
+    assert(hits[2u32].pat == 3u32 && hits[2u32].start == 2u32 && hits[2u32].stop == 6u32)
+}
+
+// Checks sizes, key order, parents and leaf links of the whole tree.
+fn tree_is_sound(t: &Tree) -> Bool {
+    let queue: Array<U32> = [t.root]
+    var at = 0u32
+    var last_leaf = BT_NIL
+    var seen = 0u32
+    while at < queue.len {
+        let id = queue[at]
+        at = at + 1u32
+        let n = t.cnt[id]
+        if n > BT_FAN || (!t.leaf[id] && n > BT_FAN - 1u32) {
+            return false
+        }
+        if id != t.root && n < (if t.leaf[id] { BT_LEAF_MIN } else { BT_INTERIOR_MIN }) {
+            return false
+        }
+        var i = 1u32
+        while i < n {
+            if t.keys[id * BT_KS + i - 1u32] >= t.keys[id * BT_KS + i] {
+                return false
+            }
+            i = i + 1u32
+        }
+        if t.leaf[id] {
+            seen = seen + n
+            if t.prev[id] != last_leaf || (last_leaf != BT_NIL && t.next[last_leaf] != id) {
+                return false
+            }
+            last_leaf = id
+        } else {
+            i = 0u32
+            while i <= n {
+                let kid = t.kids[id * BT_CS + i]
+                if t.parent[kid] != id {
+                    return false
+                }
+                queue.push(kid)
+                i = i + 1u32
+            }
+        }
+    }
+    seen == t.size && t.next[last_leaf] == BT_NIL
+}
+
+test "the map agrees with a table through growth and shrinking" {
+    // `model[k]` is the value of key `k` plus one, or zero when it is absent.
+    let model: Array<U64> = []
+    push_u64s(&model, 9000u32, 0u64)
+    let tree = tree_empty()
+    tree_init(&tree)
+    var state = 77u64
+    var step = 0u32
+    while step < 60000u32 {
+        state = lcg_step(state)
+        let key = u32_low(lcg_word(state) % 9000u64)
+        state = lcg_step(state)
+        // Two thirds inserts in the first half, then mostly removals.
+        let grow = if step < 30000u32 { lcg_word(state) % 3u64 != 0u64 } else { lcg_word(state) % 8u64 == 0u64 }
+        let had = model[key] != 0u64
+        if grow {
+            let value = lcg_word(state)
+            assert(tree_insert(&tree, reinterpret::<I64>(u64_from_u32(key)), value) != had)
+            model[key] = value + 1u64
+        } else {
+            assert(tree_remove(&tree, reinterpret::<I64>(u64_from_u32(key))) == had)
+            model[key] = 0u64
+        }
+        if step % 1000u32 == 0u32 {
+            assert(tree_is_sound(&tree))
+        }
+        step = step + 1u32
+    }
+    assert(tree_is_sound(&tree))
+    var k = 0u32
+    var count = 0u32
+    while k < 9000u32 {
+        let found = match tree_get(&tree, reinterpret::<I64>(u64_from_u32(k))) {
+            Some(value) => value + 1u64
+            None => 0u64
+        }
+        assert(found == model[k])
+        if found != 0u64 {
+            count = count + 1u32
+        }
+        k = k + 1u32
+    }
+    assert(count == tree.size)
+}
+
+test "the map can become empty and grow again" {
+    let tree = tree_empty()
+    tree_init(&tree)
+    var round = 0u32
+    while round < 2u32 {
+        var k = 0i64
+        while k < 5000i64 {
+            assert(tree_insert(&tree, k - 2500i64, reinterpret::<U64>(k)))
+            k = k + 1i64
+        }
+        assert(tree_is_sound(&tree))
+        k = 0i64
+        while k < 5000i64 {
+            assert(tree_remove(&tree, k - 2500i64))
+            k = k + 1i64
+        }
+        assert(tree.size == 0u32)
+        assert(tree_is_sound(&tree))
+        round = round + 1u32
+    }
+}

@@ -1,0 +1,526 @@
+// Replay of the reference vector files: `verify ac|hash|btree FILE`.
+
+const BAD_ARGUMENT: U32 = 2u32
+const NO_HIT: U32 = 0xffffffffu32
+
+// One line of a file. Field `i` is `text[bounds[2 * i] .. bounds[2 * i + 1]]`.
+struct Row {
+    text: Array<U8>
+    bounds: Array<U32>
+}
+
+fn row_from(row: &Row, file: &Array<U8>, from: U32, to: U32) -> Unit {
+    row.text.clear()
+    row.bounds.clear()
+    row.bounds.push(0u32)
+    var i = from
+    while i < to {
+        if file[i] == b'\t' {
+            row.bounds.push(row.text.len)
+            row.bounds.push(row.text.len + 1u32)
+        }
+        row.text.push(file[i])
+        i = i + 1u32
+    }
+    row.bounds.push(row.text.len)
+}
+
+fn row_fields(row: &Row) -> U32 {
+    row.bounds.len / 2u32
+}
+
+fn field_is(row: &Row, field: U32, want: String) -> Bool {
+    let from = row.bounds[2u32 * field]
+    let to = row.bounds[2u32 * field + 1u32]
+    if to - from != want.len {
+        return false
+    }
+    var i = 0u32
+    while i < want.len {
+        if row.text[from + i] != want[i] {
+            return false
+        }
+        i = i + 1u32
+    }
+    true
+}
+
+fn field_eq_bytes(row: &Row, field: U32, want: &Array<U8>) -> Bool {
+    let from = row.bounds[2u32 * field]
+    let to = row.bounds[2u32 * field + 1u32]
+    if to - from != want.len {
+        return false
+    }
+    var i = 0u32
+    while i < want.len {
+        if row.text[from + i] != want[i] {
+            return false
+        }
+        i = i + 1u32
+    }
+    true
+}
+
+fn field_copy(row: &Row, field: U32, out: &Array<U8>) -> Unit {
+    out.clear()
+    var i = row.bounds[2u32 * field]
+    while i < row.bounds[2u32 * field + 1u32] {
+        out.push(row.text[i])
+        i = i + 1u32
+    }
+}
+
+// Value of a lowercase hexadecimal digit, or 16 for any other byte.
+fn hex_value(b: U8) -> U32 {
+    let v = u32_from_u8(b)
+    if v >= 48u32 && v <= 57u32 {
+        return v - 48u32
+    }
+    if v >= 97u32 && v <= 102u32 {
+        return v - 87u32
+    }
+    16u32
+}
+
+fn hex_digit(v: U32) -> U8 {
+    if v < 10u32 { u8_from_u32_trunc(48u32 + v) } else { u8_from_u32_trunc(87u32 + v) }
+}
+
+fn push_hex_u64(out: &Array<U8>, value: U64) -> Unit {
+    var shift = 64u64
+    while shift > 0u64 {
+        shift = shift - 4u64
+        out.push(hex_digit(u32_low((value >> shift) & 15u64)))
+    }
+}
+
+fn push_decimal(out: &Array<U8>, value: U32) -> Unit {
+    var scale = 1u32
+    while value / scale >= 10u32 {
+        scale = scale * 10u32
+    }
+    while scale > 0u32 {
+        out.push(u8_from_u32_trunc(48u32 + (value / scale) % 10u32))
+        scale = scale / 10u32
+    }
+}
+
+// Appends the bytes that `text[from .. to]` spells in hexadecimal.
+fn decode_hex(text: &Array<U8>, from: U32, to: U32, out: &Array<U8>) -> Bool {
+    if (to - from) % 2u32 != 0u32 {
+        return false
+    }
+    var i = from
+    while i < to {
+        let high = hex_value(text[i])
+        let low = hex_value(text[i + 1u32])
+        if high > 15u32 || low > 15u32 {
+            return false
+        }
+        out.push(u8_from_u32_trunc(high * 16u32 + low))
+        i = i + 2u32
+    }
+    true
+}
+
+fn field_hex_bytes(row: &Row, field: U32, out: &Array<U8>) -> Bool {
+    decode_hex(&row.text, row.bounds[2u32 * field], row.bounds[2u32 * field + 1u32], out)
+}
+
+fn field_hex_u64(row: &Row, field: U32) -> Option<U64> {
+    let from = row.bounds[2u32 * field]
+    let to = row.bounds[2u32 * field + 1u32]
+    if to - from != 16u32 {
+        return Option::None
+    }
+    var value = 0u64
+    var i = from
+    while i < to {
+        let digit = hex_value(row.text[i])
+        if digit > 15u32 {
+            return Option::None
+        }
+        value = (value << 4u64) | u64_from_u32(digit)
+        i = i + 1u32
+    }
+    Option::Some(value)
+}
+
+fn field_hex_i64(row: &Row, field: U32) -> Option<I64> {
+    match field_hex_u64(row, field) {
+        Some(value) => Option::Some(reinterpret::<I64>(value))
+        None => Option::None
+    }
+}
+
+// Match rules of the reference crate.
+enum MatchRule {
+    Standard
+    LeftmostFirst
+    LeftmostLongest
+    Overlapping
+}
+
+// True when `a` wins over `b` under a rule that reports one match at a time.
+fn hit_before(rule: MatchRule, a: AcHit, b: AcHit) -> Bool {
+    match rule {
+        MatchRule::LeftmostFirst => {
+            if a.start != b.start {
+                return a.start < b.start
+            }
+            a.pat < b.pat
+        }
+        MatchRule::LeftmostLongest => {
+            if a.start != b.start {
+                return a.start < b.start
+            }
+            if a.stop != b.stop {
+                return a.stop > b.stop
+            }
+            a.pat < b.pat
+        }
+        _ => {
+            if a.stop != b.stop {
+                return a.stop < b.stop
+            }
+            if a.start != b.start {
+                return a.start < b.start
+            }
+            a.pat < b.pat
+        }
+    }
+}
+
+// Picks the matches of a rule out of the list of all overlapping matches.
+fn select_hits(all: &Array<AcHit>, text_len: U32, rule: MatchRule, anchored: Bool, out: &Array<AcHit>) -> Unit {
+    if rule is MatchRule::Overlapping {
+        for hit in all {
+            out.push(hit)
+        }
+        return
+    }
+    var at = 0u32
+    var last_stop = NO_HIT
+    while at <= text_len {
+        var best = NO_HIT
+        var i = 0u32
+        while i < all.len {
+            let start = all[i].start
+            let allowed = if anchored { start == at } else { start >= at }
+            if allowed && (best == NO_HIT || hit_before(rule, all[i], all[best])) {
+                best = i
+            }
+            i = i + 1u32
+        }
+        if best == NO_HIT {
+            return
+        }
+        let stop = all[best].stop
+        if all[best].start == stop && stop == last_stop {
+            // An empty match may not touch the match before it.
+            at = at + 1u32
+            last_stop = NO_HIT
+        } else {
+            out.push(all[best])
+            at = stop
+            last_stop = stop
+        }
+    }
+}
+
+fn lower_ascii(bytes: &Array<U8>) -> Unit {
+    var i = 0u32
+    while i < bytes.len {
+        let v = u32_from_u8(bytes[i])
+        if v >= 65u32 && v <= 90u32 {
+            bytes[i] = u8_from_u32_trunc(v + 32u32)
+        }
+        i = i + 1u32
+    }
+}
+
+fn mode_rule(row: &Row) -> Option<MatchRule> {
+    if field_is(row, 1u32, "std") || field_is(row, 1u32, "ci") || field_is(row, 1u32, "ci_no") || field_is(row, 1u32, "anch_std") {
+        return Option::Some(MatchRule::Standard)
+    }
+    if field_is(row, 1u32, "lmf") || field_is(row, 1u32, "anch_lmf") {
+        return Option::Some(MatchRule::LeftmostFirst)
+    }
+    if field_is(row, 1u32, "lml") || field_is(row, 1u32, "anch_lml") {
+        return Option::Some(MatchRule::LeftmostLongest)
+    }
+    if field_is(row, 1u32, "overlap") || field_is(row, 1u32, "ci_ov") {
+        return Option::Some(MatchRule::Overlapping)
+    }
+    Option::None
+}
+
+fn check_ac_row(row: &Row) -> Bool {
+    if row_fields(row) != 5u32 {
+        return false
+    }
+    let rule = match mode_rule(row) {
+        Some(found) => found
+        None => return false
+    }
+    let anchored = field_is(row, 1u32, "anch_std") || field_is(row, 1u32, "anch_lmf") || field_is(row, 1u32, "anch_lml")
+    let any_case = field_is(row, 1u32, "ci") || field_is(row, 1u32, "ci_no") || field_is(row, 1u32, "ci_ov")
+
+    let pats: Array<U8> = []
+    let off: Array<U32> = [0u32]
+    if !field_is(row, 2u32, "-") {
+        var from = row.bounds[4u32]
+        let end = row.bounds[5u32]
+        var i = from
+        while i <= end {
+            if i == end || row.text[i] == b',' {
+                if !decode_hex(&row.text, from, i, &pats) {
+                    return false
+                }
+                off.push(pats.len)
+                from = i + 1u32
+            }
+            i = i + 1u32
+        }
+    }
+    let text: Array<U8> = []
+    if !field_hex_bytes(row, 3u32, &text) {
+        return false
+    }
+    if any_case {
+        lower_ascii(&pats)
+        lower_ascii(&text)
+    }
+
+    let classes: Array<U32> = []
+    let trans: Array<U64> = []
+    let spans: Array<U32> = []
+    let outs: Array<U32> = []
+    ac_build(&classes, &trans, &spans, &outs, &pats, &off)
+    let all: Array<AcHit> = []
+    ac_scan_overlap(&classes, &trans, &spans, &outs, &text, &all)
+    let hits: Array<AcHit> = []
+    select_hits(&all, text.len, rule, anchored, &hits)
+
+    let shown: Array<U8> = []
+    for hit in &hits {
+        if shown.len > 0u32 {
+            shown.push(b';')
+        }
+        push_decimal(&shown, hit.pat)
+        shown.push(b',')
+        push_decimal(&shown, hit.start)
+        shown.push(b',')
+        push_decimal(&shown, hit.stop)
+    }
+    field_eq_bytes(row, 4u32, &shown)
+}
+
+fn check_hash_row(row: &Row) -> Bool {
+    if row_fields(row) != 4u32 {
+        return false
+    }
+    let input: Array<U8> = []
+    if !field_hex_bytes(row, 2u32, &input) {
+        return false
+    }
+    let want = match field_hex_u64(row, 3u32) {
+        Some(value) => value
+        None => return false
+    }
+    if field_is(row, 0u32, "ahash") {
+        let state = ah_bytes_state(&input, 0u32, input.len)
+        if field_is(row, 1u32, "bytes") {
+            return ah_finish(state) == want
+        }
+        if field_is(row, 1u32, "str") {
+            return ah_finish(folded_multiply(state ^ 0xffu64, AH_MULTIPLIER)) == want
+        }
+        if field_is(row, 1u32, "u64") && input.len == 8u32 {
+            return ah_finish(folded_multiply(load_u64(&input, 0u32) ^ AH_BUFFER, AH_MULTIPLIER)) == want
+        }
+        return false
+    }
+    if field_is(row, 0u32, "fxhash") {
+        let state = fx_bytes_state(&input, 0u32, input.len) * FX_MULTIPLIER
+        if field_is(row, 1u32, "bytes") {
+            return fx_finish(fx_bytes_state(&input, 0u32, input.len)) == want
+        }
+        if field_is(row, 1u32, "str") {
+            return fx_finish(state + 0xffu64) == want
+        }
+        if field_is(row, 1u32, "u64") && input.len == 8u32 {
+            return fx_finish(load_u64(&input, 0u32)) == want
+        }
+    }
+    false
+}
+
+fn push_entry(out: &Array<U8>, key: I64, value: U64) -> Unit {
+    if out.len > 0u32 {
+        out.push(b';')
+    }
+    push_hex_u64(out, reinterpret::<U64>(key))
+    out.push(b'=')
+    push_hex_u64(out, value)
+}
+
+// Writes the entries with `low <= key < high`. `bounded` off means all entries.
+fn show_entries(t: &Tree, bounded: Bool, low: I64, high: I64, out: &Array<U8>) -> Unit {
+    var id = tree_leftmost(t)
+    while id != BT_NIL {
+        var i = 0u32
+        while i < t.cnt[id] {
+            let key = t.keys[id * BT_KS + i]
+            if !bounded || (key >= low && key < high) {
+                push_entry(out, key, t.vals[id * BT_KS + i])
+            }
+            i = i + 1u32
+        }
+        id = t.next[id]
+    }
+}
+
+fn show_edge(t: &Tree, first: Bool, out: &Array<U8>) -> Unit {
+    var id = tree_leftmost(t)
+    if !first {
+        while t.next[id] != BT_NIL {
+            id = t.next[id]
+        }
+    }
+    let n = t.cnt[id]
+    if n > 0u32 {
+        let slot = id * BT_KS + (if first { 0u32 } else { n - 1u32 })
+        push_entry(out, t.keys[slot], t.vals[slot])
+    }
+}
+
+fn check_tree_row(t: &Tree, row: &Row) -> Bool {
+    if row_fields(row) != 5u32 {
+        return false
+    }
+    let shown: Array<U8> = []
+    if field_is(row, 1u32, "c") {
+        push_decimal(&shown, t.size)
+        return field_eq_bytes(row, 4u32, &shown)
+    }
+    if field_is(row, 1u32, "f") || field_is(row, 1u32, "l") {
+        show_edge(t, field_is(row, 1u32, "f"), &shown)
+        return field_eq_bytes(row, 4u32, &shown)
+    }
+    if field_is(row, 1u32, "d") {
+        show_entries(t, false, 0i64, 0i64, &shown)
+        return field_eq_bytes(row, 4u32, &shown)
+    }
+    let key = match field_hex_i64(row, 2u32) {
+        Some(value) => value
+        None => return false
+    }
+    if field_is(row, 1u32, "g") {
+        if tree_get(t, key) is Option::Some(value) {
+            push_hex_u64(&shown, value);
+        } else {
+            shown.push(b'-');
+        }
+        return field_eq_bytes(row, 4u32, &shown)
+    }
+    if field_is(row, 1u32, "r") {
+        return field_is(row, 4u32, if tree_remove(t, key) { "1" } else { "0" })
+    }
+    if field_is(row, 1u32, "R") {
+        let high = match field_hex_i64(row, 3u32) {
+            Some(value) => value
+            None => return false
+        }
+        show_entries(t, true, key, high, &shown)
+        return field_eq_bytes(row, 4u32, &shown)
+    }
+    if field_is(row, 1u32, "i") {
+        let value = match field_hex_u64(row, 3u32) {
+            Some(found) => found
+            None => return false
+        }
+        return field_is(row, 4u32, if tree_insert(t, key, value) { "1" } else { "0" })
+    }
+    false
+}
+
+fn check_file(mode: U32, file: &Array<U8>, w: &Writer) -> U32 {
+    let row = Row::{ text: []; bounds: [] }
+    let tree = tree_empty()
+    let group: Array<U8> = []
+    var rows = 0u32
+    var failed = 0u32
+    var skipped = 0u32
+    var from = 0u32
+    while from < file.len {
+        var to = from
+        while to < file.len && file[to] != b'\n' {
+            to = to + 1u32
+        }
+        row_from(&row, file, from, to)
+        from = to + 1u32
+        if row.text.len > 0u32 {
+            if mode == 2u32 && !field_eq_bytes(&row, 0u32, &group) {
+                field_copy(&row, 0u32, &group)
+                tree_init(&tree)
+            }
+            // The map has integer keys, so the group with text keys is not for it.
+            if mode == 2u32 && field_is(&row, 0u32, "str") {
+                skipped = skipped + 1u32
+            } else {
+                rows = rows + 1u32
+                let good = if mode == 0u32 {
+                    check_ac_row(&row)
+                } else if mode == 1u32 {
+                    check_hash_row(&row)
+                } else {
+                    check_tree_row(&tree, &row)
+                }
+                if !good {
+                    failed = failed + 1u32
+                }
+            }
+        }
+    }
+    let _a = w.write_str(if mode == 0u32 { "ac rows=" } else if mode == 1u32 { "hash rows=" } else { "btree rows=" })
+    let _b = w.write_dec_u64(u64_from_u32(rows))
+    let _c = w.write_str(" failed=")
+    let _d = w.write_dec_u64(u64_from_u32(failed))
+    if mode == 2u32 {
+        let _e = w.write_str(" skipped=")
+        let _f = w.write_dec_u64(u64_from_u32(skipped))
+    }
+    let _g = w.write_str("\n")
+    if rows == 0u32 || failed > 0u32 { 1u32 } else { 0u32 }
+}
+
+fn run_verify(w: &Writer) -> U32 {
+    let word: Array<U8> = []
+    let path: Array<U8> = []
+    let file: Array<U8> = []
+    if args_count() != 4u32 || !args_get(1u32, &word) || !args_buf_eq_str(&word, "verify") {
+        let _u = w.write_str("usage: dewdrop [verify ac|hash|btree FILE]\n")
+        return BAD_ARGUMENT
+    }
+    word.clear()
+    let _got = args_get(2u32, &word)
+    let mode = if args_buf_eq_str(&word, "ac") {
+        0u32
+    } else if args_buf_eq_str(&word, "hash") {
+        1u32
+    } else if args_buf_eq_str(&word, "btree") {
+        2u32
+    } else {
+        3u32
+    }
+    if mode == 3u32 || !args_get(3u32, &path) {
+        let _u = w.write_str("usage: dewdrop [verify ac|hash|btree FILE]\n")
+        return BAD_ARGUMENT
+    }
+    if fs_read_all_bytes(&path, &file, 268435456u32) is Result::Err(_e) {
+        let _u = w.write_str("cannot read the vector file\n")
+        return BAD_ARGUMENT
+    }
+    check_file(mode, &file, w)
+}

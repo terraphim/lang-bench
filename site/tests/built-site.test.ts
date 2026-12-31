@@ -126,8 +126,8 @@ describe('built site', () => {
 	}, BUILD_TIMEOUT);
 
 	test('the results page shows every cell of summarize.py, and benched cells show no number', () => {
-		// Thirteen sessions, eight metrics: Rust plus 3, 3, 6, 6, 7, 5, 5, 3, 3 and four times 3 ports.
-		expect(expected.size).toBe(8 * (4 + 4 + 7 + 7 + 8 + 6 + 6 + 4 + 4 + 4 * 4));
+		// 17 sessions, eight metrics: Rust plus 3, 3, 6, 6, 7, 5, 5, 3, 3 and eight times 3 ports.
+		expect(expected.size).toBe(8 * (4 + 4 + 7 + 7 + 8 + 6 + 6 + 4 + 4 + 8 * 4));
 		const cells = tableCells(readFileSync(join(dist, 'results/substrate/index.html'), 'utf8'));
 		const shown = new Map(cells.map((c) => [`${c.session}/${c.metric}/${c.port}`, c.text]));
 		expect(cells.length).toBe(expected.size);
@@ -194,8 +194,8 @@ describe('built site', () => {
 				}
 			}
 		}
-		// Eight metrics for the 41 ports of the nine older sessions and the 12 of the four Goose sessions.
-		expect(onResults).toBe(8 * (41 + 12));
+		// Eight metrics for the 41 ports of the nine older sessions and 12 each of the four Goose and four Dewdrop sessions.
+		expect(onResults).toBe(8 * (41 + 12 + 12));
 	});
 
 	test('every page has a Markdown version that llms.txt links', async () => {

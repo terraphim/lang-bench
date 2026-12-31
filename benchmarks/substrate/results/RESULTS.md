@@ -63,6 +63,34 @@ From the two Goose sessions of 30 December 2026. Cell values are the ratio, sess
 
 **The control.** We kept a session only if the medians of Rust and Blood were within 10 % of the published session on the same core with the same seeds, on all eight workloads. We set that rule before we recorded these sessions, and it does not look at Goose. A session began only when at most six threads ran on the host. While we recorded these four, 27 other sessions failed the control. Four sessions of 29 December ran before the rule existed, at a load of about 50. They fail it too. We do not publish the sessions that failed.
 
+## Published table: Dewdrop
+
+From the two Dewdrop sessions of 31 December 2026. Cell values are the ratio, session 1 / session 2. The Rust median is from session 1.
+
+| Workload | Rust median (ms) | Dewdrop | Blood | Rattle |
+|---|---|---|---|---|
+| AC build | 0.42 | 1.75 / 1.75 | 1.16 / 1.18 | 1.38 / 1.36 |
+| AC scan | 45.80 | 1.21 / 1.22 | 0.83 / 0.84 | 0.89 / 0.90 |
+| aHash | 2.65 | 1.58 / 1.57 | 0.77 / 0.75 | 0.86 / 0.86 |
+| FxHash | 2.57 | 1.38 / 1.37 | 0.86 / 0.84 | 0.87 / 0.88 |
+| Map insert | 23.20 | 1.13 / 1.13 | 0.78 / 0.78 | 0.69 / 0.69 |
+| Map get | 16.69 | 1.18 / 1.18 | 0.88 / 0.89 | 0.82 / 0.83 |
+| Map remove | 8.86 | 1.26 / 1.26 | 0.93 / 0.95 | 0.85 / 0.86 |
+| Ordered walk | 0.46 | 0.18 / 0.18 | 0.20 / 0.20 | 0.36 / 0.35 |
+
+These sessions had to pass the control above, and began under the same condition: at most six threads ran on the host. We compared each one with an older published session on the same core and seeds:
+
+| Dewdrop session | Compared with |
+|---|---|
+| `interleave-dewdrop-session1` | `interleave-rattle-session1` |
+| `interleave-dewdrop-session2` | `interleave-rattle-session2` |
+| `interleave-dewdrop-seeds-a` | `interleave-seeds-a` |
+| `interleave-dewdrop-seeds-b` | `interleave-seeds-b` |
+
+While we recorded the four, five other sessions failed it: four of session 1 and one of seed set B. The load on the other cores was higher than in the older sessions, between 7.31 and 13.46.
+
+We built the Rust reference and Rattle again for these sessions, with the versions in [ENVIRONMENT.md](../ENVIRONMENT.md). The Blood program is the same file as in the Goose sessions.
+
 ## Sink verification
 
 | Seed set | `ac_hits` | `hash_sink` (aHash : FxHash) | `bt_sink` (hit : removed : sum) |
@@ -73,7 +101,7 @@ From the two Goose sessions of 30 December 2026. Cell values are the ratio, sess
 
 Every round of the timing sessions checked the default sinks against Rust; no mismatch was recorded. The three rows above were reproduced from the Rust reference and the Blood port from the private working copy (Blood was checked on the default and A sets through the harness, and the Rust reference on default, A and B).
 
-The sessions `interleave-seeds-a` and `interleave-seeds-b` record sets A and B for Rust, Blood and both Rattle builds. The sessions `interleave-goose-seeds-a` and `interleave-goose-seeds-b` record them for Rust, Blood and both Goose builds. Every output matched in every round.
+The sessions `interleave-seeds-a` and `interleave-seeds-b` record sets A and B for Rust, Blood and both Rattle builds. The sessions `interleave-goose-seeds-a` and `interleave-goose-seeds-b` record them for Rust, Blood and both Goose builds. The sessions `interleave-dewdrop-seeds-a` and `interleave-dewdrop-seeds-b` record them for Rust, Blood, Rattle and Dewdrop. Every output matched in every round.
 
 ## Session records
 
@@ -91,6 +119,10 @@ The sessions `interleave-seeds-a` and `interleave-seeds-b` record sets A and B f
 | `raw/interleave-goose-session2.json` | Goose with the repaired tree, Linux, session 2 | Rust, Blood, Goose, Goose-pure | 11 | 3.87 to 4.04 | `08e122a1e13894b6f60bc9b54e6ed90c8f020939edbd5b880da7333c8959e5a5` |
 | `raw/interleave-goose-seeds-a.json` | Goose with the repaired tree, seed set A | Rust, Blood, Goose, Goose-pure | 11 | 3.21 to 3.43 | `f09bd8f7f678c41747c424278bee72dddf280b5d8fd2ad4a9e1c9520116855bb` |
 | `raw/interleave-goose-seeds-b.json` | Goose with the repaired tree, seed set B | Rust, Blood, Goose, Goose-pure | 11 | 1.69 to 1.72 | `372cafbb351cefe7434e725cccfe1dbecc44e31ef13f33105ce3421aa14ab8c9` |
+| `raw/interleave-dewdrop-session1.json` | Dewdrop, Linux, session 1 | Rust, Blood, Rattle, Dewdrop | 31 | 10.99 to 13.46. | `194221e7dde8ab6981c7d0b8ea1f285822b43438771db388cdc01a3504b80412` |
+| `raw/interleave-dewdrop-session2.json` | Dewdrop, Linux, session 2 | Rust, Blood, Rattle, Dewdrop | 11 | 9.68 to 10.35. | `bbf5d0fdbfad8fa1a3248d43a7263dea3791ba7b9d75f10ed53c39c61a2f1023` |
+| `raw/interleave-dewdrop-seeds-a.json` | Dewdrop, seed set A | Rust, Blood, Rattle, Dewdrop | 11 | 8.50 to 8.98. | `0e2fdf4a65c0c5e57e1063f20848e9501ae1f6a7697f1d835f8b3d4a867ceb77` |
+| `raw/interleave-dewdrop-seeds-b.json` | Dewdrop, seed set B | Rust, Blood, Rattle, Dewdrop | 11 | 7.31 to 8.40. | `864df5fa75642c771d6c21ebbd24f989ed4e64d2198fcb3b04106e675704ef80` |
 | `raw/interleave-macos-loaded.json` | Loaded Mac, indicative only | Rust, Goose, Goose-pure, V, Osprey, Cleverlang, Strata, Strata-inlined | 7 | 32.01 to 44.85 | `91e703776f612d5b509fc05e69f9f4552522308461fe9abd1c7f79d45c0862aa` |
 
 The companion `raw/run-*.log` files are the original run logs of the first four Linux sessions. The newer files need no log, because the harness writes the configuration, the order and the load into the JSON file. The macOS session ran under heavy load and is not comparable numerically with the Linux sessions; it is kept because Strata 0.5.8 ships for macOS arm64 only.
@@ -132,6 +164,66 @@ Packed scan (ac_packed_ns): Goose 42.76 ms, 0.93x of Rust AC scan; Goose-pure 82
 | Ordered walk (bt_iter_ns) | 0.43 | 0.09 (0.21x) | 0.13 (0.30x) | 0.13 (0.30x) |
 
 Packed scan (ac_packed_ns): Goose 42.83 ms, 0.93x of Rust AC scan; Goose-pure 82.26 ms, 1.79x of Rust AC scan.
+
+### interleave-dewdrop-seeds-a.json
+
+11 rounds; languages: Rust, Blood, Rattle, Dewdrop; load1 8.50 to 8.98.
+
+| Metric | Rust ms | Blood | Rattle | Dewdrop |
+|---|---|---|---|---|
+| AC build (ac_build_ns) | 0.41 | 0.46 (1.12x) | 0.55 (1.34x) | 0.71 (1.73x) |
+| AC scan (ac_scan_ns) | 45.35 | 37.94 (0.84x) | 40.42 (0.89x) | 54.74 (1.21x) |
+| aHash (ahash_ns) | 2.75 | 2.02 (0.74x) | 2.29 (0.83x) | 4.16 (1.51x) |
+| FxHash (fxhash_ns) | 2.68 | 2.21 (0.83x) | 2.24 (0.84x) | 3.48 (1.30x) |
+| Map insert (bt_insert_ns) | 23.30 | 18.17 (0.78x) | 15.98 (0.69x) | 26.16 (1.12x) |
+| Map get (bt_get_ns) | 16.61 | 14.66 (0.88x) | 13.67 (0.82x) | 19.55 (1.18x) |
+| Map remove (bt_remove_ns) | 6.19 | 5.81 (0.94x) | 5.24 (0.85x) | 7.77 (1.26x) |
+| Ordered walk (bt_iter_ns) | 0.47 | 0.09 (0.20x) | 0.17 (0.37x) | 0.08 (0.17x) |
+
+### interleave-dewdrop-seeds-b.json
+
+11 rounds; languages: Rust, Blood, Rattle, Dewdrop; load1 7.31 to 8.40.
+
+| Metric | Rust ms | Blood | Rattle | Dewdrop |
+|---|---|---|---|---|
+| AC build (ac_build_ns) | 0.40 | 0.46 (1.16x) | 0.54 (1.37x) | 0.70 (1.77x) |
+| AC scan (ac_scan_ns) | 45.10 | 37.49 (0.83x) | 40.39 (0.90x) | 54.80 (1.22x) |
+| aHash (ahash_ns) | 2.69 | 2.00 (0.74x) | 2.24 (0.83x) | 4.16 (1.55x) |
+| FxHash (fxhash_ns) | 2.60 | 2.17 (0.84x) | 2.23 (0.86x) | 3.59 (1.38x) |
+| Map insert (bt_insert_ns) | 23.33 | 18.02 (0.77x) | 15.86 (0.68x) | 26.18 (1.12x) |
+| Map get (bt_get_ns) | 16.56 | 14.57 (0.88x) | 13.70 (0.83x) | 19.47 (1.18x) |
+| Map remove (bt_remove_ns) | 4.49 | 4.17 (0.93x) | 3.74 (0.83x) | 5.51 (1.23x) |
+| Ordered walk (bt_iter_ns) | 0.48 | 0.10 (0.21x) | 0.17 (0.36x) | 0.09 (0.18x) |
+
+### interleave-dewdrop-session1.json
+
+31 rounds; languages: Rust, Blood, Rattle, Dewdrop; load1 10.99 to 13.46.
+
+| Metric | Rust ms | Blood | Rattle | Dewdrop |
+|---|---|---|---|---|
+| AC build (ac_build_ns) | 0.42 | 0.49 (1.16x) | 0.58 (1.38x) | 0.74 (1.75x) |
+| AC scan (ac_scan_ns) | 45.80 | 38.20 (0.83x) | 40.97 (0.89x) | 55.55 (1.21x) |
+| aHash (ahash_ns) | 2.65 | 2.03 (0.77x) | 2.27 (0.86x) | 4.18 (1.58x) |
+| FxHash (fxhash_ns) | 2.57 | 2.20 (0.86x) | 2.24 (0.87x) | 3.54 (1.38x) |
+| Map insert (bt_insert_ns) | 23.20 | 18.15 (0.78x) | 16.04 (0.69x) | 26.20 (1.13x) |
+| Map get (bt_get_ns) | 16.69 | 14.76 (0.88x) | 13.71 (0.82x) | 19.70 (1.18x) |
+| Map remove (bt_remove_ns) | 8.86 | 8.26 (0.93x) | 7.52 (0.85x) | 11.17 (1.26x) |
+| Ordered walk (bt_iter_ns) | 0.46 | 0.09 (0.20x) | 0.17 (0.36x) | 0.08 (0.18x) |
+
+### interleave-dewdrop-session2.json
+
+11 rounds; languages: Rust, Blood, Rattle, Dewdrop; load1 9.68 to 10.35.
+
+| Metric | Rust ms | Blood | Rattle | Dewdrop |
+|---|---|---|---|---|
+| AC build (ac_build_ns) | 0.42 | 0.49 (1.18x) | 0.57 (1.36x) | 0.73 (1.75x) |
+| AC scan (ac_scan_ns) | 45.15 | 37.78 (0.84x) | 40.74 (0.90x) | 55.22 (1.22x) |
+| aHash (ahash_ns) | 2.64 | 1.99 (0.75x) | 2.26 (0.86x) | 4.15 (1.57x) |
+| FxHash (fxhash_ns) | 2.56 | 2.16 (0.84x) | 2.24 (0.88x) | 3.51 (1.37x) |
+| Map insert (bt_insert_ns) | 23.10 | 18.04 (0.78x) | 16.04 (0.69x) | 26.07 (1.13x) |
+| Map get (bt_get_ns) | 16.45 | 14.64 (0.89x) | 13.65 (0.83x) | 19.45 (1.18x) |
+| Map remove (bt_remove_ns) | 8.71 | 8.25 (0.95x) | 7.48 (0.86x) | 10.98 (1.26x) |
+| Ordered walk (bt_iter_ns) | 0.44 | 0.09 (0.20x) | 0.15 (0.35x) | 0.08 (0.18x) |
 
 ### interleave-goose-seeds-a.json
 
@@ -322,4 +414,5 @@ Packed scan (ac_packed_ns): Goose 43.05 ms, 0.91x of Rust AC scan; Goose-pure 82
 - Ratios compare a tuned single-purpose port with Rust crate calls made the way an application would call them. Several rows, including Blood's match buffer reuse and its own B+ tree, differ from the Rust reference in implementation strategy.
 - Goose C tier differs from Goose-pure only in Aho-Corasick scanning and hashing; the B+ tree binary is shared. The Goose B+ tree had a defect in every session before `interleave-goose-*`. [The Goose README](../ports/goose/README.md#the-b-tree-defect) has the cause.
 - Osprey depends on a C bridge; Strata exists only on macOS arm64; Cleverlang's two rows differ only in the C compiler flags applied to the compiler's generated C.
+- Dewdrop ran on x86-64 Linux only. We did not test its other targets. The port has no proof statement.
 - Rattle ran on x86-64 Linux only. Its proofs cover memory safety, not the correctness of the results.

@@ -63,7 +63,7 @@ describe('equality with the Python reference summariser', () => {
 			.split(/^### /m)
 			.slice(1)
 			.map((section) => `### ${section}`);
-		expect(sections).toHaveLength(13);
+		expect(sections).toHaveLength(17);
 
 		let rustCells = 0;
 		let portCells = 0;
@@ -103,8 +103,8 @@ describe('equality with the Python reference summariser', () => {
 				}
 			}
 		}
-		expect(rustCells).toBe(8 * 13);
-		expect(portCells).toBe(8 * (41 + 12));
+		expect(rustCells).toBe(8 * 17);
+		expect(portCells).toBe(8 * (41 + 12 + 12));
 	});
 });
 
@@ -470,7 +470,7 @@ describe('checkVerdicts', () => {
 
 	test('throws when a cleared verdict lists a session with the default seeds', () => {
 		const defaults = rawFiles.filter((file) => !file.includes('-seeds-'));
-		expect(defaults).toHaveLength(9);
+		expect(defaults).toHaveLength(11);
 		for (const file of defaults) {
 			const wrong = verdict({ verdict: 'cleared', extraSeedFiles: [file] });
 			expect(() => checkVerdicts([wrong], PORTS, rawFiles, SESSIONS)).toThrow('records the default seeds');

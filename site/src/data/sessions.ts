@@ -58,6 +58,7 @@ const OLD_GOOSE_MAP: readonly BenchedCode[] = [{ language: 'goose', workload: 'm
 const BLOOD_PORTS = ['Blood', 'Goose', 'Goose-pure'];
 const RATTLE_PORTS = [...BLOOD_PORTS, 'Rattle', 'Rattle-unproved'];
 const SEED_PORTS = ['Blood', 'Rattle', 'Rattle-unproved'];
+const DEWDROP_PORTS = ['Blood', 'Rattle', 'Dewdrop'];
 const FOUR_LANGUAGES = ['Goose', 'Goose-pure', 'V', 'Osprey', 'Cleverlang', 'Cleverlang-O2'];
 
 /** Rounds and ports. Source: benchmarks/substrate/results/RESULTS.md, "Session records". */
@@ -154,6 +155,38 @@ export const SESSIONS: Record<string, SessionInfo> = {
 		platform: 'linux',
 		rounds: 11,
 		ports: BLOOD_PORTS,
+		reference: SEED_SET_B,
+	},
+	'interleave-dewdrop-session1': {
+		title: 'Dewdrop, Rattle and Blood, Linux session 1',
+		recorded: '2026-12-31',
+		platform: 'linux',
+		rounds: 31,
+		ports: DEWDROP_PORTS,
+		reference: DEFAULT_SEED_OUTPUTS,
+	},
+	'interleave-dewdrop-session2': {
+		title: 'Dewdrop, Rattle and Blood, Linux session 2',
+		recorded: '2026-12-31',
+		platform: 'linux',
+		rounds: 11,
+		ports: DEWDROP_PORTS,
+		reference: DEFAULT_SEED_OUTPUTS,
+	},
+	'interleave-dewdrop-seeds-a': {
+		title: 'Dewdrop, Rattle and Blood with seed set A, Linux',
+		recorded: '2026-12-31',
+		platform: 'linux',
+		rounds: 11,
+		ports: DEWDROP_PORTS,
+		reference: SEED_SET_A,
+	},
+	'interleave-dewdrop-seeds-b': {
+		title: 'Dewdrop, Rattle and Blood with seed set B, Linux',
+		recorded: '2026-12-31',
+		platform: 'linux',
+		rounds: 11,
+		ports: DEWDROP_PORTS,
 		reference: SEED_SET_B,
 	},
 	'interleave-macos-loaded': {

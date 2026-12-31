@@ -1,0 +1,24 @@
+// Number generator and pseudo-words shared by the workloads.
+
+const LCG_MUL: U64 = 6364136223846793005u64
+const LCG_INC: U64 = 1442695040888963407u64
+
+// Next state. The output word of a state is `state >> 11`.
+fn lcg_step(state: U64) -> U64 {
+    state * LCG_MUL + LCG_INC
+}
+
+fn lcg_word(state: U64) -> U64 {
+    state >> 11u64
+}
+
+// Appends the `len` lowercase letters of word `index`.
+fn append_word(index: U64, len: U32, seed_mul: U64, out: &Array<U8>) -> Unit {
+    var state = index * seed_mul
+    var j = 0u32
+    while j < len {
+        state = lcg_step(state)
+        out.push(u8_from_u32_trunc(97u32 + u32_low(lcg_word(state) % 26u64)))
+        j = j + 1u32
+    }
+}

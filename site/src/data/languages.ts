@@ -18,10 +18,12 @@ const bloodPost = postLink('blood');
 const goosePost = postLink('goose');
 const rattlePost = postLink('rattle');
 const rattleTimed = postLink('timed');
+const dewdropPost = postLink('dewdrop');
 
 export const LANGUAGE_ORDER = [
 	'blood',
 	'cleverlang',
+	'dewdrop',
 	'goose',
 	'osprey',
 	'rattle',
@@ -35,7 +37,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		slug: 'blood',
 		found: [
 			'The outputs match Rust on the default seeds and on two other seed sets.',
-			'Over four Linux sessions with the default seeds, Blood took 0.19 to 1.19 times as long as Rust.',
+			'Over eight Linux sessions with the default seeds, Blood took 0.19 to 1.19 times as long as Rust.',
 			'It builds the matcher about 20 times faster than Goose and scans about twice as fast.',
 			'Blood proves nothing about a function. It checks `requires` and `ensures` while the program runs.',
 		],
@@ -57,7 +59,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 			'Keys and patterns use flat byte buffers with side tables, not one vector per key.',
 			'The port reads the four optional seed variables.',
 		],
-		articles: [bloodPost, rattleTimed],
+		articles: [bloodPost, rattleTimed, dewdropPost],
 	},
 	cleverlang: {
 		slug: 'cleverlang',
@@ -85,6 +87,36 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 			'Both measured binaries keep the runtime checks on.',
 		],
 		articles: [six],
+	},
+	dewdrop: {
+		slug: 'dewdrop',
+		found: [
+			'The outputs match Rust on the default seeds and on two other seed sets. The raw files record every run.',
+			'Dewdrop took 0.18 to 1.75 times as long as Rust. It took longer on seven of the eight workloads.',
+			'The ordered walk is the exception. It took about as long as in Blood, and half as long as in Rattle.',
+			'The port builds in about 30 ms, without LLVM, a linker or a C library.',
+			'Dewdrop 0.8.0 also compiles Rust. It refused our Rust reference. Parts of the reference built without an error and printed wrong results.',
+		],
+		source: 'benchmarks/substrate/ports/dewdrop',
+		name: 'Dewdrop',
+		ported: [
+			'The port is 1,554 lines in six files of Dew, the own language of Dewdrop. It uses only the Dewdrop standard library.',
+			'It has no foreign code, no `unsafe` block and no proof statement.',
+			'It follows the algorithms of our Blood port, with a B+ tree of fanout 64 as the ordered map.',
+			'A coding agent wrote and tuned it in about 15 minutes. We then froze it and replayed 37,349 new rows. No row failed.',
+		],
+		version: [
+			'The compiler was Dewdrop 0.8.0, commit `f3488c99088d0a06550117cc831f30ed58cc9069`, from the release archive.',
+			'The project published it on 29 December 2026.',
+		],
+		limits: [
+			'The port proves nothing about itself. Dewdrop can prove statements, and we wrote none.',
+			'The program uses AVX2 and BMI2 instructions, which is the default of the compiler. We compiled the Rust reference for the x86-64 baseline.',
+			'We timed Dew only, not the Rust, Zig, C99, Lean 4 and K1 front ends.',
+			'The port reuses one match buffer across the ten timed scans. Rust allocates a fresh vector for each scan.',
+			'The port reads the four optional seed variables.',
+		],
+		articles: [dewdropPost],
 	},
 	goose: {
 		slug: 'goose',
@@ -139,7 +171,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 		slug: 'rattle',
 		found: [
 			'The outputs match Rust on the default seeds and on two other seed sets. The raw files record every run.',
-			'With proofs, Rattle took 0.37 to 1.36 times as long as Rust. It took less time on seven of the eight workloads.',
+			'With proofs, Rattle took 0.35 to 1.38 times as long as Rust over four Linux sessions with the default seeds. It took less time on seven of the eight workloads.',
 			'With and without proofs, the ratios differ by at most 0.03. The instruction listings of the port match, once the addresses of data are masked.',
 			'The proofs cost build time. The port builds in about 0.8 seconds without them, and in 8 to 13 seconds with them.',
 		],
@@ -161,7 +193,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 			'The port reuses one match buffer across the ten timed scans. Rust allocates a fresh vector for each scan.',
 			'The port reads the four optional seed variables.',
 		],
-		articles: [rattleTimed, rattlePost],
+		articles: [rattleTimed, rattlePost, dewdropPost],
 	},
 	'rust-reference': {
 		slug: 'rust-reference',
@@ -191,7 +223,7 @@ export const LANGUAGES: Record<(typeof LANGUAGE_ORDER)[number], LanguageInfo> = 
 			'The Mac session ran on Apple Silicon under heavy load. Its figures must not be compared with Linux.',
 			'Compiler, LLVM or libc changes can move the numbers.',
 		],
-		articles: [six, bloodPost, rattleTimed, goosePost],
+		articles: [six, bloodPost, rattleTimed, dewdropPost, goosePost],
 	},
 	strata: {
 		slug: 'strata',
