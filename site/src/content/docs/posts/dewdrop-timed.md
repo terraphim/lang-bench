@@ -94,13 +94,15 @@ One short program shows the causes:
 | What the program does | rustc 1.99.0 | Dewdrop 0.8.0 |
 |---|---|---|
 | Default 5 for a variable that is not set | 5 | 0 |
-| Turn the text "9" into a number | 9 | 0 |
-| `collect()` as the result of a function | 99 102 120 104 | 99 0 0 0 |
+| `parse` on a `String` that holds "9" | 9 | 0 |
+| `collect()` as the result of a function, with a closure that changes a local variable | 99 102 120 104 | 99 0 0 0 |
 | The same, through a typed `let` | 99 102 120 104 | 99 102 120 104 |
 | Walk over a `BTreeMap` with three entries | 3 steps | 0 steps |
 | Walk over a `Vec` with four entries | 4 steps | 4 steps |
 
-The optimised build gives the same results. The program is in the repository, so anyone can run it on a later version.
+Two of these faults are narrow. `parse` on a text literal is right, and so is `collect()` when the closure changes nothing. The other two are wider. A variable that is set also counts as not set. We tried four kinds of walk over a `BTreeMap`, and none visits an entry.
+
+The optimised build gives the same results. The programs are in [the notes of the port](https://github.com/terraphim/lang-bench/blob/main/benchmarks/substrate/ports/dewdrop/README.md), so anyone can run them on a later version.
 
 This is what one version did with our programs. It says nothing about the 500 libraries, and we did not run their tests. The first version came out on 9 December and nine more followed in three weeks, so this can change fast. For now, compare the output of each Rust program with `rustc` before you trust it.
 
