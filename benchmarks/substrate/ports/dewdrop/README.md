@@ -15,7 +15,7 @@ Dewdrop also has front ends for Rust, Zig, C99, Lean 4 and K1. We did not time t
 - `src/lcg.dew`: the shared number generator.
 - `src/verify.dew`: the `verify` mode.
 - `tests/port_test.dew`: six unit tests.
-- `rust-front-end/`: two small Rust programs for the last section.
+- `rust-front-end/`: three small Rust programs for the last section.
 
 ## Build and run
 
@@ -113,13 +113,28 @@ dew build -o check check.rs && ./check
 | Line | rustc 1.99.0 | Dewdrop 0.8.0 |
 |---|---|---|
 | Default of an environment variable that is not set, and `String::parse` | `seed 5 parse 9` | `seed 0 parse 0` |
-| `collect()` as the result of a function | `word 99 102 120 104` | `word 99 0 0 0` |
+| `collect()` as the result of a function, with a closure that changes a local variable | `word 99 102 120 104` | `word 99 0 0 0` |
 | The same, through a typed `let` | `named 99 102 120 104` | `named 99 102 120 104` |
 | `BTreeMap`: length and lookup | `map 3 20` | `map 3 20` |
 | `BTreeMap`: walk | `walk 3 62` | `walk 0 0` |
 | `Vec`: walk | `vec walk 4` | `vec walk 4` |
 
 `--opt release` gives the same output.
+
+`rust-front-end/limits.rs` shows more precisely when each fault occurs. We ran it with `SET=9`:
+
+| What it does | rustc 1.99.0 | Dewdrop 0.8.0 |
+|---|---|---|
+| `collect()` as the result of a function, `u8`, the closure changes nothing | `plain u8 7 8 9 10` | `plain u8 7 8 9 10` |
+| The same with `u64` | `plain u64 7 8 9 10` | `plain u64 7 8 9 10` |
+| The closure changes a local variable, `u8` | `count u8 8 9 10 11` | `count u8 8 0 0 0` |
+| The same with `u32` | `count u32 8 9 10 11` | `count u32 8 9 10 11` |
+| The same with `u64` | `count u64 right` | `count u64 wrong` |
+| `parse` on a text literal and on a `String` | `parse literal 9 String 9` | `parse literal 9 String 0` |
+| An environment variable that is set | `SET is set` | `SET is not set` |
+| `BTreeMap`: four kinds of walk over two entries | `walks 2 2 2 2` | `walks 0 0 0 0` |
+
+`--opt release` gives the same output here too.
 
 We also split the reference into its hash part and its map part. Both parts build. The hash part prints a wrong `hash_sink`. The map part prints `bt_sink,44380:0:0`: it runs with the seed 0 and without removals, and its walk visits nothing.
 

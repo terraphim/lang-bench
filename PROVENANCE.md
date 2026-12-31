@@ -269,6 +269,7 @@ SHA-256 of each source and raw file. Paths that begin with `subrosa/`, `antt-pro
 | `results/raw/interleave-goose-seeds-b.json` | `372cafbb351cefe7434e725cccfe1dbecc44e31ef13f33105ce3421aa14ab8c9` |
 | `ports/goose/libs/bbtree/test_btree_merge.goose` | `3d2655dc5f192945a198325970e88f285dd8b56fa6fa18cb34542b794d713b19` |
 | `ports/dewdrop/rust-front-end/check.rs` | `804d4d41c9c33f267f278e354c7fd8441860c60cb167957aa09b0e3c46761a0c` |
+| `ports/dewdrop/rust-front-end/limits.rs` | `91af084e277772dc51eb03c8d1582abb947d3b4e64b9c64700cf722f2dff2168` |
 | `ports/dewdrop/rust-front-end/newtype.rs` | `5dccdbc2e9c30baf975d1ee5cd59ae8773367a09fcb65503b1abe48b66839ea8` |
 | `ports/dewdrop/src/ac.dew` | `62b2bdedb179425fb11164d4971d4bb0f25d514fb6532770f486aad0be21f135` |
 | `ports/dewdrop/src/btree.dew` | `4a270d7ebd96c6b79b9ce2693ea3f653262dbc19e6ea5dc248340c9728859201` |
